@@ -1,0 +1,139 @@
+import { ArrowRight, Check, Flame, ShieldCheck, Sparkles } from 'lucide-react';
+import { SPOTLIGHT_PLANS } from '../data/catalog';
+import { useScrollReveal } from '../hooks/useScrollReveal';
+
+export default function SpotlightPlans({ onSelectProduct }) {
+  const [sectionRef, isVisible] = useScrollReveal();
+
+  return (
+    <section
+      ref={sectionRef}
+      className={`reveal ${isVisible ? 'is-visible' : ''} mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8`}
+    >
+      <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold tracking-wider text-amber-300 uppercase">
+            <Flame className="h-3.5 w-3.5" />
+            Most Popular in Pakistan
+          </span>
+          <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            Top 3 Bestselling Plans
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
+            Our highest-rated digital licenses trusted by designers, developers,
+            students, and remote teams across Pakistan.
+          </p>
+        </div>
+
+        <a
+          href="#catalog"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-400 transition hover:text-amber-300"
+        >
+          <span>View full catalog</span>
+          <ArrowRight className="h-4 w-4" />
+        </a>
+      </div>
+
+      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+        {SPOTLIGHT_PLANS.map((plan) => {
+          const isGold = plan.badgeVariant === 'gold';
+          const isTeal = plan.badgeVariant === 'teal';
+
+          const hoverClass = isGold
+            ? 'glass-card-hover'
+            : isTeal
+              ? 'glass-card-hover glass-card-teal'
+              : 'glass-card-hover glass-card-sky';
+
+          const badgeStyles = isGold
+            ? 'border-amber-500/35 bg-amber-500/15 text-amber-300'
+            : isTeal
+              ? 'border-teal-500/35 bg-teal-500/15 text-teal-300'
+              : 'border-sky-500/35 bg-sky-500/15 text-sky-300';
+
+          const checkStyles = isGold
+            ? 'text-amber-400 bg-amber-500/10 border-amber-500/25'
+            : isTeal
+              ? 'text-teal-400 bg-teal-500/10 border-teal-500/25'
+              : 'text-sky-400 bg-sky-500/10 border-sky-500/25';
+
+          const ctaStyles = isGold
+            ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 hover:from-amber-400 hover:to-yellow-300 shadow-[0_10px_28px_-8px_rgba(245,158,11,0.55)]'
+            : isTeal
+              ? 'border border-teal-500/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500 hover:text-slate-950'
+              : 'border border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-400 hover:text-slate-950';
+
+          return (
+            <article
+              key={plan.id}
+              style={{ borderTopColor: plan.topBorderColor, borderTopWidth: '3px' }}
+              className={`glass-card ${hoverClass} relative flex flex-col justify-between rounded-2xl p-6 sm:p-7`}
+            >
+              <div>
+                {/* Badge + Billing Note */}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${badgeStyles}`}
+                  >
+                    {isGold ? (
+                      <Sparkles className="h-3 w-3" />
+                    ) : (
+                      <ShieldCheck className="h-3 w-3" />
+                    )}
+                    {plan.badge}
+                  </span>
+                  <span className="text-xs font-medium text-slate-400">
+                    {plan.billingNote}
+                  </span>
+                </div>
+
+                {/* Title & Price */}
+                <h3 className="mt-5 font-display text-2xl font-bold text-white">
+                  {plan.name}
+                </h3>
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="font-mono-num text-3xl font-extrabold tracking-tight text-amber-400">
+                    {plan.price}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-slate-300">
+                  {plan.summary}
+                </p>
+
+                {/* Feature List */}
+                <ul className="mt-6 space-y-3 border-t border-[#1E293B] pt-5">
+                  {plan.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2.5 text-sm text-slate-300">
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${checkStyles}`}
+                      >
+                        <Check className="h-3.5 w-3.5" />
+                      </span>
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  onSelectProduct({
+                    id: plan.id,
+                    name: plan.name,
+                    price: plan.price,
+                    subtitle: plan.billingNote,
+                  })
+                }
+                className={`mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-bold transition ${ctaStyles}`}
+              >
+                <span>{plan.ctaLabel}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
