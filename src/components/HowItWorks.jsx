@@ -1,6 +1,7 @@
 import { CreditCard, KeyRound, MousePointerClick } from 'lucide-react';
 import { ORDER_STEPS } from '../data/catalog';
-import { useScrollReveal } from '../hooks/useScrollReveal';
+import { getStaggerStyle, useScrollReveal } from '../hooks/useScrollReveal';
+import MagicCard from './MagicCard';
 
 const STEP_ICONS = [MousePointerClick, CreditCard, KeyRound];
 
@@ -38,6 +39,7 @@ export default function HowItWorks() {
           <div className="grid gap-6 lg:grid-cols-3">
             {ORDER_STEPS.map((item, idx) => {
               const Icon = STEP_ICONS[idx];
+              const accent = idx === 0 ? 'gold' : idx === 1 ? 'teal' : 'sky';
               const stepAccent =
                 idx === 0
                   ? 'border-amber-500/40 text-amber-400 bg-amber-500/10'
@@ -48,31 +50,36 @@ export default function HowItWorks() {
               return (
                 <div
                   key={item.step}
-                  className="glass-card glass-card-hover relative rounded-2xl p-6 sm:p-7"
+                  style={getStaggerStyle(idx, 75)}
+                  className="reveal-stagger-item flex"
                 >
-                  <div className="flex items-center justify-between gap-4">
-                    <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-xl border ${stepAccent}`}
-                    >
-                      <Icon className="h-5 w-5" />
+                  <MagicCard accent={accent} className="w-full rounded-2xl p-6 sm:p-7">
+                    <div>
+                      <div className="flex items-center justify-between gap-4">
+                        <div
+                          className={`flex h-12 w-12 items-center justify-center rounded-xl border ${stepAccent}`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <span className="font-mono-num rounded-full border border-[#1E293B] bg-[#070B14] px-3 py-1 text-xs font-semibold text-slate-300">
+                          {item.badge}
+                        </span>
+                      </div>
+
+                      <div className="mt-5 flex items-baseline gap-2.5">
+                        <span className="font-mono-num text-sm font-bold text-amber-400">
+                          {item.step} ·
+                        </span>
+                        <h3 className="font-display text-xl font-bold text-white">
+                          {item.title}
+                        </h3>
+                      </div>
+
+                      <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
+                        {item.description}
+                      </p>
                     </div>
-                    <span className="font-mono-num rounded-full border border-[#1E293B] bg-[#070B14] px-3 py-1 text-xs font-semibold text-slate-300">
-                      {item.badge}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 flex items-baseline gap-2.5">
-                    <span className="font-mono-num text-sm font-bold text-amber-400">
-                      {item.step} ·
-                    </span>
-                    <h3 className="font-display text-xl font-bold text-white">
-                      {item.title}
-                    </h3>
-                  </div>
-
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-300">
-                    {item.description}
-                  </p>
+                  </MagicCard>
                 </div>
               );
             })}

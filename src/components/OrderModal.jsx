@@ -92,11 +92,11 @@ export default function OrderModal({ isOpen, product, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="order-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04070E]/80 p-4 backdrop-blur-md"
+      className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#04070E]/80 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="glass-card relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border-amber-500/35 p-6 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] sm:p-7"
+        className="modal-panel-enter glass-card relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border-amber-500/35 p-6 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Border */}
@@ -259,10 +259,10 @@ export default function OrderModal({ isOpen, product, onClose }) {
 
             <button
               type="submit"
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-8px_rgba(245,158,11,0.6)] transition hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300"
+              className="btn-shimmer mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95"
             >
-              <Sparkles className="h-4 w-4" />
-              <span>Generate WhatsApp Order Summary</span>
+              <Sparkles className="relative z-10 h-4 w-4" />
+              <span className="relative z-10">Generate WhatsApp Order Summary</span>
             </button>
           </form>
         ) : (
@@ -309,10 +309,10 @@ export default function OrderModal({ isOpen, product, onClose }) {
                 href={whatsappDeepLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-8px_rgba(245,158,11,0.6)] transition hover:from-amber-400 hover:to-yellow-300"
+                className="btn-shimmer inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_30px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:from-amber-400 hover:to-yellow-300 active:scale-95"
               >
-                <MessageCircle className="h-4 w-4" />
-                <span>Send Order on WhatsApp</span>
+                <MessageCircle className="relative z-10 h-4 w-4" />
+                <span className="relative z-10">Send Order on WhatsApp</span>
               </a>
               <button
                 type="button"

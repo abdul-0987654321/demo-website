@@ -1,15 +1,21 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, Layers, Tag } from 'lucide-react';
 import { CATALOG_CATEGORIES, CATALOG_PRODUCTS } from '../data/catalog';
-import { useScrollReveal } from '../hooks/useScrollReveal';
+import { getStaggerStyle, useScrollReveal } from '../hooks/useScrollReveal';
+import MagicCard from './MagicCard';
 
 export default function CatalogSection({ onSelectProduct }) {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [hasFiltered, setHasFiltered] = useState(false);
   const [sectionRef, isVisible] = useScrollReveal();
+
+  const handleCategoryChange = (category) => {
+    setHasFiltered(true);
+    setActiveCategory(category);
+  };
 
   const filteredProducts = useMemo(() => {
     if (activeCategory === 'All') {
-      // Show the 5 core catalog items prominently first, followed by the rest
       return CATALOG_PRODUCTS;
     }
     return CATALOG_PRODUCTS.filter((item) => item.category === activeCategory);
@@ -52,8 +58,8 @@ export default function CatalogSection({ onSelectProduct }) {
                   role="tab"
                   aria-selected={isActive}
                   type="button"
-                  onClick={() => setActiveCategory(category)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+                  onClick={() => handleCategoryChange(category)}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-250 active:scale-95 sm:text-sm ${
                     isActive
                       ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-[0_6px_20px_-6px_rgba(245,158,11,0.6)]'
                       : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
@@ -66,12 +72,9 @@ export default function CatalogSection({ onSelectProduct }) {
           </div>
         </div>
 
-        {/* Horizontal Split Rows */}
-        <div
-          key={activeCategory}
-          className="mt-10 space-y-4 transition-opacity duration-300"
-        >
-          {filteredProducts.map((product) => {
+        {/* Horizontal Split Rows with Staggered Reveal */}
+        <div key={activeCategory} className="mt-10 space-y-4">
+          {filteredProducts.map((product, idx) => {
             const accentBadge =
               product.accent === 'teal'
                 ? 'border-teal-500/30 bg-teal-500/10 text-teal-300'
@@ -82,74 +85,84 @@ export default function CatalogSection({ onSelectProduct }) {
             return (
               <div
                 key={product.id}
-                className="glass-card glass-card-hover group rounded-2xl p-5 sm:p-6"
+                style={
+                  hasFiltered
+                    ? { animationDelay: `${idx * 65}ms` }
+                    : getStaggerStyle(idx, 75)
+                }
+                className={hasFiltered ? 'hero-stagger' : 'reveal-stagger-item'}
               >
-                <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-                  {/* Left Split: Info & Highlights */}
-                  <div className="flex-1 space-y-2.5">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="font-display text-lg font-bold text-white transition group-hover:text-amber-300 sm:text-xl">
-                        {product.name}
-                      </h3>
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${accentBadge}`}
-                      >
-                        <Tag className="h-3 w-3" />
-                        {product.badge}
-                      </span>
-                      <span className="rounded-full border border-[#1E293B] bg-[#070B14] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
-                        {product.licenseType}
-                      </span>
-                    </div>
-
-                    <p className="max-w-3xl text-sm leading-relaxed text-slate-300">
-                      {product.description}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-slate-400">
-                      <span className="font-medium text-sky-300">
-                        {product.activation}
-                      </span>
-                      {product.highlights.map((item) => (
+                <MagicCard
+                  accent={product.accent}
+                  className="group rounded-2xl p-5 sm:p-6"
+                >
+                  <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+                    {/* Left Split: Info & Highlights */}
+                    <div className="flex-1 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h3 className="font-display text-lg font-bold text-white transition-colors group-hover:text-amber-300 sm:text-xl">
+                          {product.name}
+                        </h3>
                         <span
-                          key={item}
-                          className="inline-flex items-center gap-1 text-slate-300"
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${accentBadge}`}
                         >
-                          <CheckCircle2 className="h-3.5 w-3.5 text-teal-400" />
-                          {item}
+                          <Tag className="h-3 w-3" />
+                          {product.badge}
                         </span>
-                      ))}
+                        <span className="rounded-full border border-[#1E293B] bg-[#070B14] px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                          {product.licenseType}
+                        </span>
+                      </div>
+
+                      <p className="max-w-3xl text-sm leading-relaxed text-slate-300">
+                        {product.description}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-slate-400">
+                        <span className="font-medium text-sky-300">
+                          {product.activation}
+                        </span>
+                        {product.highlights.map((item) => (
+                          <span
+                            key={item}
+                            className="inline-flex items-center gap-1 text-slate-300"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5 text-teal-400" />
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Right Split: Price & Order CTA */}
+                    <div className="flex shrink-0 items-center justify-between gap-5 border-t border-[#1E293B] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                      <div className="lg:text-right">
+                        <div className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
+                          Demo Price
+                        </div>
+                        <div className="font-mono-num mt-0.5 text-2xl font-extrabold text-amber-400">
+                          {product.price}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectProduct({
+                            id: product.id,
+                            name: product.name,
+                            price: product.price,
+                            subtitle: product.licenseType,
+                          })
+                        }
+                        className="btn-shimmer inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_24px_-8px_rgba(245,158,11,0.55)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95"
+                      >
+                        <span className="relative z-10">Order Now</span>
+                        <ArrowRight className="relative z-10 h-4 w-4" />
+                      </button>
                     </div>
                   </div>
-
-                  {/* Right Split: Price & Order CTA */}
-                  <div className="flex shrink-0 items-center justify-between gap-5 border-t border-[#1E293B] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
-                    <div className="lg:text-right">
-                      <div className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
-                        Demo Price
-                      </div>
-                      <div className="font-mono-num mt-0.5 text-2xl font-extrabold text-amber-400">
-                        {product.price}
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onSelectProduct({
-                          id: product.id,
-                          name: product.name,
-                          price: product.price,
-                          subtitle: product.licenseType,
-                        })
-                      }
-                      className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_8px_24px_-8px_rgba(245,158,11,0.55)] transition hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300"
-                    >
-                      <span>Order Now</span>
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
+                </MagicCard>
               </div>
             );
           })}
