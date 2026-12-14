@@ -28,8 +28,8 @@ export default function App() {
     openOrderModal({
       id: 'business-bulk-quote',
       name: 'Volume Licensing (5+ Seats)',
-      price: 'Custom Bulk PKR',
-      subtitle: 'Windows · M365 · Office · Adobe + Official Invoice',
+      price: 'Custom Bulk Quote',
+      subtitle: 'Workstation OS · CloudOffice · Desktop Plus · DesignSuite + Invoice',
       isBusinessQuote: true,
     });
   };

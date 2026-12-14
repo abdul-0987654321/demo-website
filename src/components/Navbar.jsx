@@ -11,13 +11,13 @@ const NAV_LINKS = [
 ];
 
 const TICKER_TEXT =
-  '100% Genuine Licenses · Instant Delivery · 1-Year Warranty · 5,000+ Customers Across Pakistan';
+  '100% Genuine Demo Licenses · Instant Delivery · 1-Year Warranty · 5,000+ Demo Users Worldwide';
 
 export default function Navbar({ onOpenQuickOrder }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const whatsappDirectUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Assalam-o-Alaikum Tecvane Solutions! I would like to order a genuine software license.'
+    'Hello NovaKey Digital (Demo)! I would like to order a demo software license.'
   )}`;
 
   return (
@@ -47,10 +47,10 @@ export default function Navbar({ onOpenQuickOrder }) {
             </div>
             <div className="flex flex-col leading-none">
               <span className="font-display text-base font-bold tracking-tight text-white sm:text-lg">
-                Tecvane <span className="text-amber-400">Solutions</span>
+                NovaKey <span className="text-amber-400">Digital</span>
               </span>
               <span className="text-[10px] font-medium tracking-wider text-teal-400/90 uppercase">
-                Verified Digital Partner
+                Demo Storefront
               </span>
             </div>
           </a>

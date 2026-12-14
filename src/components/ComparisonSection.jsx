@@ -20,8 +20,8 @@ export default function ComparisonSection() {
           Genuine vs. Cracked Software
         </h2>
         <p className="mt-3 text-sm text-slate-400 sm:text-base">
-          Why 5,000+ Pakistani freelancers, agencies, and students switched from risky
-          pirated activators to Tecvane Genuine Licenses.
+          Why 5,000+ demo freelancers, agencies, and students choose official
+          licenses over risky pirated activators.
         </p>
       </div>
 
@@ -63,7 +63,7 @@ export default function ComparisonSection() {
           </ul>
         </div>
 
-        {/* Right Card: Tecvane Genuine Guarantee (Teal/Emerald tint) */}
+        {/* Right Card: NovaKey Genuine Guarantee (Teal/Emerald tint) */}
         <div className="glass-card relative overflow-hidden rounded-2xl border-teal-500/35 bg-gradient-to-br from-teal-950/35 via-[#0F172A]/90 to-emerald-950/25 p-6 sm:p-8 shadow-[0_0_40px_-18px_rgba(20,184,166,0.35)]">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-400 via-emerald-400 to-transparent" />
 
@@ -74,10 +74,10 @@ export default function ComparisonSection() {
               </div>
               <div>
                 <h3 className="font-display text-xl font-bold text-white">
-                  Tecvane Genuine Guarantee
+                  NovaKey Genuine Guarantee
                 </h3>
                 <p className="text-xs font-medium text-teal-300/90">
-                  Official keys, cloud sync &amp; local Pakistani support
+                  Official keys, cloud sync &amp; 7-day support
                 </p>
               </div>
             </div>

@@ -14,14 +14,14 @@ export default function SpotlightPlans({ onSelectProduct }) {
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold tracking-wider text-amber-300 uppercase">
             <Flame className="h-3.5 w-3.5" />
-            Most Popular in Pakistan
+            Most Popular Plans
           </span>
           <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
             Top 3 Bestselling Plans
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-            Our highest-rated digital licenses trusted by designers, developers,
-            students, and remote teams across Pakistan.
+            Our highest-rated demo licenses built for designers, developers,
+            students, and remote teams.
           </p>
         </div>
 

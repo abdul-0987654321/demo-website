@@ -12,7 +12,7 @@ import {
 import { DISPLAY_WHATSAPP, HERO_QUICK_DEALS, WHATSAPP_NUMBER } from '../data/catalog';
 
 const TRUST_ITEMS = [
-  { icon: Users, label: '5,000+ Customers', color: 'text-amber-400' },
+  { icon: Users, label: '5,000+ Demo Users', color: 'text-amber-400' },
   { icon: ShieldCheck, label: '100% Genuine', color: 'text-teal-400' },
   { icon: Award, label: '1 Year Warranty', color: 'text-sky-400' },
   { icon: Headphones, label: '7 Days Support', color: 'text-amber-300' },
@@ -20,7 +20,7 @@ const TRUST_ITEMS = [
 
 export default function Hero({ onSelectProduct }) {
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Assalam-o-Alaikum! I want to inquire about genuine software licenses from Tecvane Solutions.'
+    'Hello! I want to inquire about demo software licenses from NovaKey Digital.'
   )}`;
 
   return (
@@ -67,7 +67,7 @@ export default function Hero({ onSelectProduct }) {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-teal-400" />
               </span>
-              <span>Pakistan&apos;s Trusted Digital Solutions Partner</span>
+              <span>NovaKey Digital · Demo Digital Solutions Storefront</span>
             </div>
 
             {/* Headline */}
@@ -80,11 +80,11 @@ export default function Hero({ onSelectProduct }) {
 
             {/* Subtext */}
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              Skip risky cracks and overpriced USD renewals. Get 100% genuine Adobe,
-              Microsoft, Windows, and Canva Pro licenses priced transparently in{' '}
-              <span className="font-semibold text-white">PKR</span> — pay easily via{' '}
+              Skip risky cracks and overpriced renewals. Get genuine DesignSuite Pro,
+              CloudOffice 365, OS Pro Workstation, and CanvasMagic Pro demo licenses
+              with transparent pricing — pay easily via{' '}
               <span className="font-medium text-amber-300">
-                NayaPay, SadaPay, Easypaisa, or Bank Transfer
+                Mobile Wallet, Bank Transfer, or Card
               </span>{' '}
               with instant digital delivery.
             </p>
@@ -136,7 +136,7 @@ export default function Hero({ onSelectProduct }) {
                 <div>
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-amber-400 uppercase">
                     <Zap className="h-3.5 w-3.5" />
-                    <span>Instant Activation · PKR Deals</span>
+                    <span>Instant Activation · Featured Deals</span>
                   </div>
                   <p className="mt-1 text-xs text-slate-400">
                     Click any deal to reserve your Order ID immediately
@@ -196,7 +196,7 @@ export default function Hero({ onSelectProduct }) {
               <div className="mt-4 flex items-center justify-between rounded-xl border border-[#1E293B] bg-[#070B14]/60 px-3.5 py-2.5 text-xs text-slate-400">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                  Pay via NayaPay · SadaPay · Easypaisa · Bank
+                  Pay via Mobile Wallet · Bank Transfer · Card
                 </span>
                 <span className="font-mono-num text-teal-400">5–15 min</span>
               </div>

@@ -33,7 +33,7 @@ export default function CatalogSection({ onSelectProduct }) {
               Genuine Licenses for Every Workflow
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-              Transparent PKR pricing with local payment support and 1-year warranty.
+              Transparent demo pricing with flexible payment support and 1-year warranty.
               Filter by category to find your exact license.
             </p>
           </div>
@@ -126,7 +126,7 @@ export default function CatalogSection({ onSelectProduct }) {
                   <div className="flex shrink-0 items-center justify-between gap-5 border-t border-[#1E293B] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
                     <div className="lg:text-right">
                       <div className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
-                        PKR Price
+                        Demo Price
                       </div>
                       <div className="font-mono-num mt-0.5 text-2xl font-extrabold text-amber-400">
                         {product.price}

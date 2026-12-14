@@ -12,14 +12,14 @@ import { PAYMENT_METHODS, WHATSAPP_NUMBER } from '../data/catalog';
 
 function generateOrderRef() {
   const num = Math.floor(100000 + Math.random() * 900000);
-  return `TS-${num}`;
+  return `NK-${num}`;
 }
 
 export default function OrderModal({ isOpen, product, onClose }) {
   const [orderRef, setOrderRef] = useState(generateOrderRef);
   const [name, setName] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('NayaPay');
+  const [paymentMethod, setPaymentMethod] = useState('Mobile Wallet');
   const [seats, setSeats] = useState('5');
   const [organization, setOrganization] = useState('');
   const [submittedSummary, setSubmittedSummary] = useState('');
@@ -50,7 +50,7 @@ export default function OrderModal({ isOpen, product, onClose }) {
     e.preventDefault();
     const lines = isBusinessQuote
       ? [
-          `*Tecvane Solutions — Business Quote Request*`,
+          `*NovaKey Digital (Demo) — Business Quote Request*`,
           `Quote Ref: ${orderRef}`,
           `Package: ${product.name}`,
           `Estimated Seats: ${seats}+ licenses`,
@@ -60,14 +60,14 @@ export default function OrderModal({ isOpen, product, onClose }) {
           `Preferred Payment: ${paymentMethod}`,
         ]
       : [
-          `*Tecvane Solutions — New Order*`,
+          `*NovaKey Digital (Demo) — New Order*`,
           `Order ID: ${orderRef}`,
           `Product: ${product.name}`,
           `Price: ${product.price}`,
           `Customer Name: ${name.trim()}`,
           `WhatsApp: ${whatsapp.trim()}`,
           `Payment Method: ${paymentMethod}`,
-          `Please share payment details to activate my license.`,
+          `Please share payment details to activate my demo license.`,
         ];
 
     setSubmittedSummary(lines.filter(Boolean).join('\n'));
@@ -187,7 +187,7 @@ export default function OrderModal({ isOpen, product, onClose }) {
                 required
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
-                placeholder="e.g. 0300 1234567"
+                placeholder="e.g. +92 300 0000000"
                 className="font-mono-num w-full rounded-xl border border-[#1E293B] bg-[#070B14] px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-amber-400 focus:ring-1 focus:ring-amber-400/50"
               />
             </div>
@@ -233,9 +233,9 @@ export default function OrderModal({ isOpen, product, onClose }) {
             {/* Payment Method */}
             <div>
               <span className="mb-2 block text-xs font-semibold tracking-wide text-slate-300 uppercase">
-                Preferred Payment Method (PKR)
+                Preferred Payment Method
               </span>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {PAYMENT_METHODS.map((method) => {
                   const selected = paymentMethod === method.id;
                   return (

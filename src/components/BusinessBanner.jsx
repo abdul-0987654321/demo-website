@@ -29,9 +29,9 @@ export default function BusinessBanner({ onRequestBusinessQuote }) {
             </h2>
 
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-              Unlock special bulk PKR pricing on{' '}
+              Unlock special bulk demo pricing on{' '}
               <span className="font-semibold text-white">5+ licences</span> across
-              Windows 11 Pro, Microsoft 365, Office Pro Plus, and Adobe Creative Cloud —
+              OS Pro Workstation, CloudOffice 365, Office Desktop Plus, and DesignSuite Pro —
               complete with official invoices and dedicated onboarding support.
             </p>
 

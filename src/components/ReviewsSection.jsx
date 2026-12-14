@@ -18,10 +18,10 @@ export default function ReviewsSection() {
               Verified Customer Reviews
             </span>
             <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Trusted by 5,000+ Customers Across Pakistan
+              Trusted by 5,000+ Demo Users
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-              Real feedback from verified Instagram buyers on{' '}
+              Sample feedback from demo community buyers on{' '}
               <span className="font-semibold text-amber-300">{INSTAGRAM_HANDLE}</span>.
             </p>
           </div>

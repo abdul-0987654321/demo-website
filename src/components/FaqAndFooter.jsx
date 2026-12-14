@@ -21,7 +21,7 @@ export default function FaqAndFooter({ onOpenQuickOrder }) {
   const [sectionRef, isVisible] = useScrollReveal();
 
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Assalam-o-Alaikum Tecvane Solutions! I have a question about a software license.'
+    'Hello NovaKey Digital (Demo)! I have a question about a demo software license.'
   )}`;
 
   const toggleFaq = (idx) => {
@@ -45,8 +45,8 @@ export default function FaqAndFooter({ onOpenQuickOrder }) {
             Frequently Asked Questions
           </h2>
           <p className="mt-3 text-sm text-slate-400 sm:text-base">
-            Everything you need to know about authenticity, activation, local PKR
-            payments, and our 1-year warranty.
+            Everything you need to know about authenticity, activation, payment
+            options, and our 1-year warranty.
           </p>
         </div>
 
@@ -103,7 +103,7 @@ export default function FaqAndFooter({ onOpenQuickOrder }) {
                 </div>
                 <div>
                   <span className="font-display text-lg font-bold text-white">
-                    Tecvane <span className="text-amber-400">Solutions</span>
+                    NovaKey <span className="text-amber-400">Digital</span>
                   </span>
                   <p className="text-[11px] font-medium tracking-wider text-teal-400 uppercase">
                     Authentic Software. Unbeatable Prices.
@@ -112,8 +112,8 @@ export default function FaqAndFooter({ onOpenQuickOrder }) {
               </a>
 
               <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-                Pakistan&apos;s trusted source for 100% genuine Adobe, Microsoft,
-                Windows, and Canva Pro digital licenses with instant delivery and
+                Demo digital storefront for DesignSuite Pro, CloudOffice 365, OS Pro
+                Workstation, and CanvasMagic Pro licenses with instant delivery and
                 1-year warranty.
               </p>
 
@@ -188,7 +188,7 @@ export default function FaqAndFooter({ onOpenQuickOrder }) {
                 </li>
                 <li>
                   <a
-                    href="https://instagram.com/tecvane_solutions"
+                    href="https://instagram.com/novakey.demo"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2.5 text-slate-300 transition hover:text-sky-300"
@@ -202,8 +202,8 @@ export default function FaqAndFooter({ onOpenQuickOrder }) {
           </div>
 
           <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#1E293B] pt-6 text-xs text-slate-500 sm:flex-row">
-            <p>© 2026 Tecvane Solutions. All rights reserved.</p>
-            <p>Payments accepted: NayaPay · SadaPay · Easypaisa · Bank Transfer</p>
+            <p>© 2026 NovaKey Digital (Demo). All rights reserved.</p>
+            <p>Payments accepted: Mobile Wallet · Bank Transfer · Card</p>
           </div>
         </div>
       </footer>
