@@ -26,17 +26,17 @@ export default function ComparisonSection() {
         </p>
       </div>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+      <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Left Card: Cracked Software Risks (Rose/Red tint) */}
-        <div style={getStaggerStyle(0, 75)} className="reveal-stagger-item flex">
+        <div style={getStaggerStyle(0, 75)} className="reveal-stagger-item flex min-w-0 w-full">
           <MagicCard
             accent="rose"
-            className="w-full rounded-2xl border-rose-500/30 bg-gradient-to-br from-rose-950/35 via-[#0F172A]/90 to-[#0F172A]/90 p-6 sm:p-8"
+            className="w-full rounded-2xl border-rose-500/30 bg-gradient-to-br from-rose-950/35 via-[#0F172A]/90 to-[#0F172A]/90 p-5 sm:p-8"
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-rose-500/80 via-red-500/60 to-transparent" />
 
             <div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
                     <ShieldAlert className="h-5 w-5" />
@@ -72,15 +72,15 @@ export default function ComparisonSection() {
         </div>
 
         {/* Right Card: NovaKey Genuine Guarantee (Teal/Emerald tint) */}
-        <div style={getStaggerStyle(1, 75)} className="reveal-stagger-item flex">
+        <div style={getStaggerStyle(1, 75)} className="reveal-stagger-item flex min-w-0 w-full">
           <MagicCard
             accent="teal"
-            className="w-full rounded-2xl border-teal-500/35 bg-gradient-to-br from-teal-950/35 via-[#0F172A]/90 to-emerald-950/25 p-6 shadow-[0_0_40px_-18px_rgba(20,184,166,0.35)] sm:p-8"
+            className="w-full rounded-2xl border-teal-500/35 bg-gradient-to-br from-teal-950/35 via-[#0F172A]/90 to-emerald-950/25 p-5 shadow-[0_0_40px_-18px_rgba(20,184,166,0.35)] sm:p-8"
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-400 via-emerald-400 to-transparent" />
 
             <div>
-              <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-teal-500/30 bg-teal-500/15 text-teal-300">
                     <ShieldCheck className="h-5 w-5" />

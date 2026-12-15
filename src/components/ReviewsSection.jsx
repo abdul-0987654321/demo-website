@@ -38,20 +38,20 @@ export default function ReviewsSection() {
         </div>
 
         {/* 2x2 Grid with Staggered Reveal & Magic Card Spotlights */}
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
           {REVIEWS.map((review, idx) => (
             <div
               key={review.handle}
               style={getStaggerStyle(idx, 75)}
-              className="reveal-stagger-item flex"
+              className="reveal-stagger-item flex min-w-0 w-full"
             >
               <MagicCard
                 as="article"
                 accent="teal"
-                className="w-full rounded-2xl p-6 sm:p-7"
+                className="w-full rounded-2xl p-5 sm:p-7"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-500/30 bg-gradient-to-br from-amber-500/20 to-teal-500/20 font-mono-num text-sm font-bold text-amber-300">
                         {review.handle.slice(1, 3).toUpperCase()}

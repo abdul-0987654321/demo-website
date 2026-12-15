@@ -28,14 +28,14 @@ export default function SpotlightPlans({ onSelectProduct }) {
 
         <a
           href="#catalog"
-          className="nav-link-underline inline-flex items-center gap-1.5 text-sm font-semibold text-amber-400 transition hover:text-amber-300"
+          className="nav-link-underline inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-amber-400 transition hover:text-amber-300"
         >
           <span>View full catalog</span>
-          <ArrowRight className="h-4 w-4" />
+          <ArrowRight className="h-4 w-4 shrink-0" />
         </a>
       </div>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
         {SPOTLIGHT_PLANS.map((plan, idx) => {
           const isGold = plan.badgeVariant === 'gold';
           const isTeal = plan.badgeVariant === 'teal';
@@ -63,7 +63,9 @@ export default function SpotlightPlans({ onSelectProduct }) {
             <div
               key={plan.id}
               style={getStaggerStyle(idx, 75)}
-              className="reveal-stagger-item flex"
+              className={`reveal-stagger-item flex min-w-0 w-full ${
+                idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
+              }`}
             >
               <MagicCard
                 as="article"

@@ -252,7 +252,6 @@
 /* Navbar Link Left-to-Right Animated Gold Underline */
 .nav-link-underline {
   position: relative;
-  display: inline-block;
   padding-bottom: 2px;
 }
 

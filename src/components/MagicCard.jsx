@@ -55,11 +55,11 @@ export default function MagicCard({
         '--border-glow': palette.borderGlow,
         ...style,
       }}
-      className={`magic-card glass-card glass-card-hover ${palette.hoverClass} ${className}`}
+      className={`magic-card glass-card glass-card-hover min-w-0 ${palette.hoverClass} ${className}`}
     >
       <span aria-hidden="true" className="magic-card-glow" />
       <span aria-hidden="true" className="magic-card-border" />
-      <div className="relative z-10 flex h-full flex-col justify-between">
+      <div className="relative z-10 flex h-full w-full min-w-0 flex-col justify-between">
         {children}
       </div>
     </Component>

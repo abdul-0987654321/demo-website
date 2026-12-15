@@ -18,7 +18,7 @@ export default function BusinessBanner({ onRequestBusinessQuote }) {
         />
 
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
+          <div className="min-w-0 lg:col-span-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-amber-400/35 bg-amber-500/15 px-3.5 py-1 text-xs font-semibold tracking-wider text-amber-300 uppercase">
               <Building2 className="h-3.5 w-3.5" />
               For Businesses, Agencies &amp; Schools

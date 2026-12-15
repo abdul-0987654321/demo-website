@@ -36,7 +36,7 @@ export default function HowItWorks() {
             className="pointer-events-none absolute top-11 right-16 left-16 hidden h-px bg-gradient-to-r from-amber-500/40 via-teal-400/40 to-sky-400/40 lg:block"
           />
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {ORDER_STEPS.map((item, idx) => {
               const Icon = STEP_ICONS[idx];
               const accent = idx === 0 ? 'gold' : idx === 1 ? 'teal' : 'sky';
@@ -51,7 +51,9 @@ export default function HowItWorks() {
                 <div
                   key={item.step}
                   style={getStaggerStyle(idx, 75)}
-                  className="reveal-stagger-item flex"
+                  className={`reveal-stagger-item flex min-w-0 w-full ${
+                    idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
+                  }`}
                 >
                   <MagicCard accent={accent} className="w-full rounded-2xl p-6 sm:p-7">
                     <div>

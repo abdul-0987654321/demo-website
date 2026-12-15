@@ -86,13 +86,13 @@ export default function Navbar({ onOpenQuickOrder }) {
             </div>
           </a>
 
-          {/* Desktop Links with Animated Gold Underline */}
-          <div className="hidden items-center gap-7 md:flex">
+          {/* Desktop Links with Animated Gold Underline (lg+ so tablet stays clean) */}
+          <div className="hidden items-center gap-7 lg:flex">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="nav-link-underline text-sm font-medium text-slate-300 transition-colors hover:text-amber-300"
+                className="nav-link-underline whitespace-nowrap text-sm font-medium text-slate-300 transition-colors hover:text-amber-300"
               >
                 {link.label}
               </a>
@@ -114,9 +114,9 @@ export default function Navbar({ onOpenQuickOrder }) {
               href={whatsappDirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-shimmer btn-shimmer-auto hidden items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.55)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:inline-flex"
+              className="btn-shimmer btn-shimmer-auto hidden items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_8px_24px_-6px_rgba(245,158,11,0.55)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:inline-flex"
             >
-              <MessageCircle className="relative z-10 h-4 w-4" />
+              <MessageCircle className="relative z-10 h-4 w-4 shrink-0" />
               <span className="relative z-10">Order on WhatsApp</span>
             </a>
 
@@ -125,7 +125,7 @@ export default function Navbar({ onOpenQuickOrder }) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label="Toggle navigation menu"
               aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#1E293B] bg-[#0F172A]/85 text-slate-200 transition hover:border-amber-500/40 active:scale-95 md:hidden"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#1E293B] bg-[#0F172A]/85 text-slate-200 transition hover:border-amber-500/40 active:scale-95 lg:hidden"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -143,9 +143,9 @@ export default function Navbar({ onOpenQuickOrder }) {
           />
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Mobile & Tablet Drawer */}
         {mobileOpen && (
-          <div className="mobile-drawer-enter border-t border-[#1E293B] bg-[#070B14]/98 px-4 py-4 backdrop-blur-xl md:hidden">
+          <div className="mobile-drawer-enter border-t border-[#1E293B] bg-[#070B14]/98 px-4 py-4 backdrop-blur-xl lg:hidden">
             <div className="flex flex-col gap-1.5">
               {NAV_LINKS.map((link) => (
                 <a

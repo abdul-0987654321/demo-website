@@ -100,7 +100,7 @@ export default function Hero({ onSelectProduct }) {
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="grid items-center gap-9 sm:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column with Staggered Load Entrances */}
-          <div className="lg:col-span-7">
+          <div className="min-w-0 lg:col-span-7">
             {/* Eyebrow Badge with Pulsing Live Status Dot */}
             <div
               style={{ animationDelay: '0ms' }}
@@ -170,10 +170,10 @@ export default function Hero({ onSelectProduct }) {
               {TRUST_ITEMS.map(({ icon: Icon, target, suffix, color }) => (
                 <div
                   key={suffix}
-                  className="flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#0F172A]/70 px-3 py-2.5 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/40 sm:gap-2.5 sm:px-3.5"
+                  className="flex min-w-0 items-center gap-2 rounded-xl border border-[#1E293B] bg-[#0F172A]/70 px-3 py-2.5 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/40 sm:gap-2.5 sm:px-3.5"
                 >
                   <Icon className={`h-4 w-4 shrink-0 ${color}`} />
-                  <span className="text-xs font-semibold text-slate-200 sm:text-sm">
+                  <span className="text-[11px] font-semibold leading-tight text-slate-200 sm:text-xs md:text-sm">
                     <AnimatedCounter target={target} suffix={suffix} />
                   </span>
                 </div>
@@ -182,29 +182,32 @@ export default function Hero({ onSelectProduct }) {
           </div>
 
           {/* Right Column: Floating Glassmorphic Instant Activation Quick-Pick Card */}
-          <div style={{ animationDelay: '250ms' }} className="hero-stagger lg:col-span-5">
-            <div className="animate-float">
-              <div className="glass-card relative rounded-2xl p-5 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-amber-400/40 sm:p-6">
+          <div
+            style={{ animationDelay: '250ms' }}
+            className="hero-stagger min-w-0 w-full lg:col-span-5"
+          >
+            <div className="animate-float min-w-0 w-full">
+              <div className="glass-card relative min-w-0 w-full rounded-2xl p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-amber-400/40 sm:p-6">
                 {/* Top Accent Line */}
                 <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
 
-                <div className="flex items-center justify-between gap-3 border-b border-[#1E293B] pb-4">
-                  <div>
-                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-amber-400 uppercase">
-                      <Zap className="h-3.5 w-3.5" />
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#1E293B] pb-4">
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-amber-400 uppercase sm:text-xs">
+                      <Zap className="h-3.5 w-3.5 shrink-0" />
                       <span>Instant Activation · Featured Deals</span>
                     </div>
                     <p className="mt-1 text-xs text-slate-400">
                       Click any deal to reserve your Order ID immediately
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-1 text-[11px] font-semibold text-teal-300">
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-1 text-[11px] font-semibold text-teal-300">
                     <CheckCircle2 className="h-3 w-3" />
                     Live Stock
                   </span>
                 </div>
 
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 space-y-2.5 sm:space-y-3">
                   {HERO_QUICK_DEALS.map((deal) => {
                     const badgeColors =
                       deal.accent === 'teal'
@@ -218,10 +221,10 @@ export default function Hero({ onSelectProduct }) {
                         key={deal.id}
                         type="button"
                         onClick={() => onSelectProduct(deal)}
-                        className="group flex w-full items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#070B14]/75 px-4 py-3.5 text-left transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.01] hover:border-amber-400/50 hover:bg-[#0F172A] hover:shadow-[0_10px_28px_-10px_rgba(245,158,11,0.28)] active:scale-[0.98]"
+                        className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#070B14]/75 px-3.5 py-3 text-left transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.01] hover:border-amber-400/50 hover:bg-[#0F172A] hover:shadow-[0_10px_28px_-10px_rgba(245,158,11,0.28)] active:scale-[0.98] sm:px-4 sm:py-3.5"
                       >
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                             <span className="font-display text-sm font-bold text-white transition-colors group-hover:text-amber-300 sm:text-base">
                               {deal.name}
                             </span>
@@ -231,12 +234,12 @@ export default function Hero({ onSelectProduct }) {
                               {deal.tag}
                             </span>
                           </div>
-                          <p className="mt-0.5 truncate text-xs text-slate-400">
+                          <p className="mt-1 line-clamp-2 text-xs text-slate-400 sm:truncate">
                             {deal.subtitle}
                           </p>
                         </div>
 
-                        <div className="flex shrink-0 items-center gap-2.5">
+                        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
                           <span className="font-mono-num text-sm font-bold text-amber-400 sm:text-base">
                             {deal.price}
                           </span>
@@ -249,12 +252,12 @@ export default function Hero({ onSelectProduct }) {
                   })}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between rounded-xl border border-[#1E293B] bg-[#070B14]/60 px-3.5 py-2.5 text-xs text-slate-400">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E293B] bg-[#070B14]/60 px-3.5 py-2.5 text-xs text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-400" />
-                    Pay via Mobile Wallet · Bank Transfer · Card
+                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    <span>Pay via Mobile Wallet · Bank Transfer · Card</span>
                   </span>
-                  <span className="font-mono-num text-teal-400">5–15 min</span>
+                  <span className="font-mono-num shrink-0 text-teal-400">5–15 min</span>
                 </div>
               </div>
             </div>

@@ -30,7 +30,7 @@ export default function CatalogSection({ onSelectProduct }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header & Category Filter Tabs */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <div>
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-500/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold tracking-wider text-sky-300 uppercase">
               <Layers className="h-3.5 w-3.5" />
               Complete Software Catalog
@@ -44,11 +44,11 @@ export default function CatalogSection({ onSelectProduct }) {
             </p>
           </div>
 
-          {/* Interactive Category Filter Tabs (Horizontally Scrollable on Mobile) */}
+          {/* Interactive Category Filter Tabs */}
           <div
             role="tablist"
             aria-label="Software categories"
-            className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto rounded-2xl border border-[#1E293B] bg-[#0F172A]/85 p-1.5 backdrop-blur-md sm:flex-wrap"
+            className="flex w-full flex-wrap gap-1.5 rounded-2xl border border-[#1E293B] bg-[#0F172A]/85 p-1.5 backdrop-blur-md sm:gap-2 lg:w-auto"
           >
             {CATALOG_CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -59,7 +59,7 @@ export default function CatalogSection({ onSelectProduct }) {
                   aria-selected={isActive}
                   type="button"
                   onClick={() => handleCategoryChange(category)}
-                  className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-250 active:scale-95 sm:text-sm ${
+                  className={`rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-250 active:scale-95 sm:px-3.5 sm:text-sm ${
                     isActive
                       ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-[0_6px_20px_-6px_rgba(245,158,11,0.6)]'
                       : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
@@ -90,15 +90,15 @@ export default function CatalogSection({ onSelectProduct }) {
                     ? { animationDelay: `${idx * 65}ms` }
                     : getStaggerStyle(idx, 75)
                 }
-                className={hasFiltered ? 'hero-stagger' : 'reveal-stagger-item'}
+                className={`min-w-0 w-full ${hasFiltered ? 'hero-stagger' : 'reveal-stagger-item'}`}
               >
                 <MagicCard
                   accent={product.accent}
-                  className="group rounded-2xl p-5 sm:p-6"
+                  className="group w-full rounded-2xl p-5 sm:p-6"
                 >
                   <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
                     {/* Left Split: Info & Highlights */}
-                    <div className="flex-1 space-y-2.5">
+                    <div className="min-w-0 flex-1 space-y-2.5">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <h3 className="font-display text-lg font-bold text-white transition-colors group-hover:text-amber-300 sm:text-xl">
                           {product.name}
