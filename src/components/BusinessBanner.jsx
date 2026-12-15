@@ -55,7 +55,7 @@ export default function BusinessBanner({ onRequestBusinessQuote }) {
             <button
               type="button"
               onClick={onRequestBusinessQuote}
-              className="btn-shimmer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-4 text-sm font-bold text-slate-950 shadow-[0_12px_32px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:w-auto sm:text-base"
+              className="btn-shimmer btn-shimmer-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-4 text-sm font-bold text-slate-950 shadow-[0_12px_32px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:w-auto sm:text-base"
             >
               <span className="relative z-10">Request Business Quote</span>
               <ArrowRight className="relative z-10 h-4 w-4" />

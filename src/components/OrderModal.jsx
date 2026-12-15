@@ -92,13 +92,19 @@ export default function OrderModal({ isOpen, product, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="order-modal-title"
-      className="modal-backdrop-enter fixed inset-0 z-50 flex items-center justify-center bg-[#04070E]/80 p-4 backdrop-blur-md"
+      className="modal-backdrop-enter fixed inset-0 z-50 flex items-end justify-center bg-[#04070E]/80 p-0 backdrop-blur-md sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="modal-panel-enter glass-card relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border-amber-500/35 p-6 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] sm:p-7"
+        className="modal-panel-enter glass-card relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border-amber-500/35 p-5 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.85)] sm:rounded-2xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile Bottom-Sheet Drag Handle */}
+        <div
+          aria-hidden="true"
+          className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-700 sm:hidden"
+        />
+
         {/* Top Accent Border */}
         <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-400 to-transparent" />
 

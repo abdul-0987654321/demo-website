@@ -97,8 +97,8 @@ export default function Hero({ onSelectProduct }) {
         className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-teal-500/10 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+        <div className="grid items-center gap-9 sm:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column with Staggered Load Entrances */}
           <div className="lg:col-span-7">
             {/* Eyebrow Badge with Pulsing Live Status Dot */}
@@ -116,7 +116,7 @@ export default function Hero({ onSelectProduct }) {
             {/* Headline */}
             <h1
               style={{ animationDelay: '100ms' }}
-              className="hero-stagger mt-6 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl lg:leading-[1.08]"
+              className="hero-stagger mt-5 font-display text-3xl font-extrabold tracking-tight text-white sm:mt-6 sm:text-5xl lg:text-6xl lg:leading-[1.08]"
             >
               Authentic Software.{' '}
               <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 bg-clip-text text-transparent">
@@ -141,11 +141,11 @@ export default function Hero({ onSelectProduct }) {
             {/* Primary & Ghost CTAs */}
             <div
               style={{ animationDelay: '300ms' }}
-              className="hero-stagger mt-8 flex flex-wrap items-center gap-4"
+              className="hero-stagger mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
             >
               <a
                 href="#catalog"
-                className="btn-shimmer inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_32px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:text-base"
+                className="btn-shimmer btn-shimmer-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_32px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:w-auto sm:text-base"
               >
                 <span className="relative z-10">Explore Catalog</span>
                 <ArrowRight className="relative z-10 h-4 w-4" />
@@ -155,7 +155,7 @@ export default function Hero({ onSelectProduct }) {
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#0F172A]/75 px-5 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-teal-400/50 hover:text-teal-300 active:scale-95 sm:text-base"
+                className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#0F172A]/75 px-5 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-teal-400/50 hover:text-teal-300 active:scale-95 sm:w-auto sm:text-base"
               >
                 <MessageCircle className="h-4 w-4 text-teal-400" />
                 <span>WhatsApp: {DISPLAY_WHATSAPP}</span>
@@ -165,12 +165,12 @@ export default function Hero({ onSelectProduct }) {
             {/* 4-Item Trust Bar with Animated Counters */}
             <div
               style={{ animationDelay: '400ms' }}
-              className="hero-stagger mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4"
+              className="hero-stagger mt-8 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-4 sm:gap-3"
             >
               {TRUST_ITEMS.map(({ icon: Icon, target, suffix, color }) => (
                 <div
                   key={suffix}
-                  className="flex items-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#0F172A]/70 px-3.5 py-2.5 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/40"
+                  className="flex items-center gap-2 rounded-xl border border-[#1E293B] bg-[#0F172A]/70 px-3 py-2.5 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/40 sm:gap-2.5 sm:px-3.5"
                 >
                   <Icon className={`h-4 w-4 shrink-0 ${color}`} />
                   <span className="text-xs font-semibold text-slate-200 sm:text-sm">

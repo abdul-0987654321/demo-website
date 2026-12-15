@@ -44,11 +44,11 @@ export default function CatalogSection({ onSelectProduct }) {
             </p>
           </div>
 
-          {/* Interactive Category Filter Tabs */}
+          {/* Interactive Category Filter Tabs (Horizontally Scrollable on Mobile) */}
           <div
             role="tablist"
             aria-label="Software categories"
-            className="flex flex-wrap gap-2 rounded-2xl border border-[#1E293B] bg-[#0F172A]/85 p-1.5 backdrop-blur-md"
+            className="no-scrollbar flex flex-nowrap gap-2 overflow-x-auto rounded-2xl border border-[#1E293B] bg-[#0F172A]/85 p-1.5 backdrop-blur-md sm:flex-wrap"
           >
             {CATALOG_CATEGORIES.map((category) => {
               const isActive = activeCategory === category;
@@ -59,7 +59,7 @@ export default function CatalogSection({ onSelectProduct }) {
                   aria-selected={isActive}
                   type="button"
                   onClick={() => handleCategoryChange(category)}
-                  className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-250 active:scale-95 sm:text-sm ${
+                  className={`shrink-0 rounded-xl px-3.5 py-2 text-xs font-semibold whitespace-nowrap transition-all duration-250 active:scale-95 sm:text-sm ${
                     isActive
                       ? 'bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 shadow-[0_6px_20px_-6px_rgba(245,158,11,0.6)]'
                       : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'
@@ -135,7 +135,7 @@ export default function CatalogSection({ onSelectProduct }) {
                     </div>
 
                     {/* Right Split: Price & Order CTA */}
-                    <div className="flex shrink-0 items-center justify-between gap-5 border-t border-[#1E293B] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+                    <div className="flex w-full shrink-0 items-center justify-between gap-4 border-t border-[#1E293B] pt-4 lg:w-auto lg:gap-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
                       <div className="lg:text-right">
                         <div className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
                           Demo Price

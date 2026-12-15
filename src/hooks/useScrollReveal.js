@@ -24,8 +24,8 @@ export function useScrollReveal(options = {}) {
         }
       },
       {
-        threshold: options.threshold ?? 0.1,
-        rootMargin: options.rootMargin ?? '0px 0px -36px 0px',
+        threshold: options.threshold ?? 0.04,
+        rootMargin: options.rootMargin ?? '0px 0px -20px 0px',
       }
     );
 
@@ -36,7 +36,7 @@ export function useScrollReveal(options = {}) {
   return [ref, isVisible];
 }
 
-export function getStaggerStyle(index, stepMs = 75) {
+export function getStaggerStyle(index, stepMs = 70) {
   return {
     transitionDelay: `${index * stepMs}ms`,
   };

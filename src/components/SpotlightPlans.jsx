@@ -54,7 +54,7 @@ export default function SpotlightPlans({ onSelectProduct }) {
               : 'text-sky-400 bg-sky-500/10 border-sky-500/25';
 
           const ctaStyles = isGold
-            ? 'btn-shimmer bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 hover:from-amber-400 hover:to-yellow-300 shadow-[0_10px_28px_-8px_rgba(245,158,11,0.55)]'
+            ? 'btn-shimmer btn-shimmer-auto bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 hover:from-amber-400 hover:to-yellow-300 shadow-[0_10px_28px_-8px_rgba(245,158,11,0.55)]'
             : isTeal
               ? 'border border-teal-500/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500 hover:text-slate-950'
               : 'border border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-400 hover:text-slate-950';

@@ -20,6 +20,12 @@
     color: #F8FAFC;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -30,6 +36,16 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Hide scrollbars cleanly for mobile horizontal pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Aurora Hero Background */
@@ -51,7 +67,32 @@
       transparent 72%
     );
   transition: opacity 300ms ease;
-  will-change: background;
+  will-change: background, opacity;
+}
+
+/* Touch / Mobile Ambient Breathing Glow when cursor isn't present */
+@keyframes auroraBreath {
+  0%, 100% {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(0, -12px, 0) scale(1.06);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-spotlight {
+    background:
+      radial-gradient(
+        420px circle at 50% 25%,
+        rgba(245, 158, 11, 0.15),
+        rgba(20, 184, 166, 0.11) 42%,
+        transparent 75%
+      );
+    animation: auroraBreath 7s ease-in-out infinite;
+  }
 }
 
 /* Glassmorphic Slate Surface */
@@ -62,7 +103,7 @@
   border: 1px solid #1E293B;
 }
 
-/* Juicy 3D Lift & Magnetic Hover on Cards */
+/* Juicy 3D Lift & Magnetic Hover on Cards (hover-capable pointers) + Tactile Tap on Touch */
 .glass-card-hover {
   transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
               border-color 300ms ease-out,
@@ -70,29 +111,35 @@
   will-change: transform;
 }
 
-.glass-card-hover:hover {
-  transform: translateY(-6px) scale(1.015);
-  border-color: rgba(251, 191, 36, 0.5);
-  box-shadow: 0 12px 35px -10px rgba(245, 158, 11, 0.25),
-              0 20px 45px -18px rgba(0, 0, 0, 0.7);
+@media (hover: hover) and (pointer: fine) {
+  .glass-card-hover:hover {
+    transform: translateY(-6px) scale(1.015);
+    border-color: rgba(251, 191, 36, 0.5);
+    box-shadow: 0 12px 35px -10px rgba(245, 158, 11, 0.25),
+                0 20px 45px -18px rgba(0, 0, 0, 0.7);
+  }
+
+  .glass-card-teal:hover {
+    border-color: rgba(20, 184, 166, 0.55);
+    box-shadow: 0 12px 35px -10px rgba(20, 184, 166, 0.28),
+                0 20px 45px -18px rgba(0, 0, 0, 0.7);
+  }
+
+  .glass-card-sky:hover {
+    border-color: rgba(56, 189, 248, 0.55);
+    box-shadow: 0 12px 35px -10px rgba(56, 189, 248, 0.28),
+                0 20px 45px -18px rgba(0, 0, 0, 0.7);
+  }
+
+  .glass-card-rose:hover {
+    border-color: rgba(244, 63, 94, 0.55);
+    box-shadow: 0 12px 35px -10px rgba(244, 63, 94, 0.24),
+                0 20px 45px -18px rgba(0, 0, 0, 0.7);
+  }
 }
 
-.glass-card-teal:hover {
-  border-color: rgba(20, 184, 166, 0.55);
-  box-shadow: 0 12px 35px -10px rgba(20, 184, 166, 0.28),
-              0 20px 45px -18px rgba(0, 0, 0, 0.7);
-}
-
-.glass-card-sky:hover {
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 12px 35px -10px rgba(56, 189, 248, 0.28),
-              0 20px 45px -18px rgba(0, 0, 0, 0.7);
-}
-
-.glass-card-rose:hover {
-  border-color: rgba(244, 63, 94, 0.55);
-  box-shadow: 0 12px 35px -10px rgba(244, 63, 94, 0.24),
-              0 20px 45px -18px rgba(0, 0, 0, 0.7);
+.glass-card-hover:active {
+  transform: scale(0.99);
 }
 
 /* Mouse-Tracking Magic Card Surface & Border Glow */
@@ -116,10 +163,6 @@
   z-index: 0;
 }
 
-.magic-card:hover .magic-card-glow {
-  opacity: 1;
-}
-
 .magic-card-border {
   position: absolute;
   inset: 0;
@@ -139,8 +182,23 @@
   z-index: 1;
 }
 
-.magic-card:hover .magic-card-border {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .magic-card:hover .magic-card-glow,
+  .magic-card:hover .magic-card-border {
+    opacity: 1;
+  }
+}
+
+/* Subtle ambient card glow on mobile touch screens */
+@media (hover: none), (pointer: coarse) {
+  .magic-card-glow {
+    opacity: 0.45;
+    background: radial-gradient(
+      280px circle at 85% 15%,
+      var(--spotlight-color, rgba(245, 158, 11, 0.12)),
+      transparent 70%
+    );
+  }
 }
 
 /* Diagonal Light-Shimmer Sweep on Primary Gold CTAs */
@@ -173,6 +231,22 @@
 
 .btn-shimmer:hover::before {
   left: 150%;
+}
+
+/* Periodic gentle CTA shimmer on mobile touch devices */
+@keyframes mobileAutoShimmer {
+  0%, 72% {
+    left: -130%;
+  }
+  100% {
+    left: 150%;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .btn-shimmer-auto::before {
+    animation: mobileAutoShimmer 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
 }
 
 /* Navbar Link Left-to-Right Animated Gold Underline */
@@ -220,28 +294,59 @@
 /* Ambient Float for Hero Quick-Pick Card */
 @keyframes floatAmbient {
   0%, 100% {
-    transform: translateY(0px);
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    transform: translateY(-9px);
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes floatAmbientMobile {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
   }
 }
 
 .animate-float {
-  animation: floatAmbient 6s ease-in-out infinite;
+  animation: floatAmbientMobile 5.5s ease-in-out infinite;
   will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .animate-float {
+    animation: floatAmbient 6s ease-in-out infinite;
+  }
 }
 
 .animate-float:hover {
   animation-play-state: paused;
 }
 
+/* Mobile Drawer Slide-Down Animation */
+@keyframes drawerSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.mobile-drawer-enter {
+  animation: drawerSlideDown 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 /* Scroll Reveal & Staggered Grid Children */
 .reveal {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(20px);
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal.is-visible {
@@ -251,9 +356,9 @@
 
 .reveal-stagger-item {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
-              transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(16px);
+  transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1),
+              transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .is-visible .reveal-stagger-item {
@@ -274,7 +379,7 @@
 .animate-ticker {
   display: flex;
   width: max-content;
-  animation: ticker-scroll 30s linear infinite;
+  animation: ticker-scroll 28s linear infinite;
   will-change: transform;
 }
 
@@ -300,13 +405,24 @@
   overflow: hidden;
 }
 
-/* Modal Backdrop & Panel Animations */
+/* Modal Backdrop & Panel / Bottom-Sheet Animations */
 @keyframes modalBackdropFade {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes modalSheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -326,7 +442,13 @@
 }
 
 .modal-panel-enter {
-  animation: modalPanelScale 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: modalSheetUp 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (min-width: 640px) {
+  .modal-panel-enter {
+    animation: modalPanelScale 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
 }
 
 /* Floating WhatsApp Pulse Ring */
@@ -385,6 +507,9 @@
   .animate-float,
   .animate-ticker,
   .animate-pulse-ring,
+  .cursor-spotlight,
+  .btn-shimmer-auto::before,
+  .mobile-drawer-enter,
   .modal-backdrop-enter,
   .modal-panel-enter {
     animation: none !important;

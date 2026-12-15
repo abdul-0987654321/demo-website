@@ -46,7 +46,7 @@ export default function App() {
   return (
     <div
       onMouseMove={handlePageMouseMove}
-      className="relative min-h-screen bg-[#070B14] text-slate-100"
+      className="relative min-h-screen overflow-x-clip bg-[#070B14] text-slate-100"
     >
       {/* Global Fixed Cursor Aurora Spotlight */}
       <div
