@@ -1,5 +1,5 @@
 import { MessageCircle, Mail, Instagram, Facebook, ShieldCheck, ArrowRight } from 'lucide-react';
-import { go } from '../lib/hooks';
+import { go, asset } from '../lib/hooks';
 import { CATEGORIES } from '../lib/seed';
 
 export function PageHead({ eyebrow, title, accent, lead, children }) {
@@ -93,7 +93,7 @@ export function Footer({ settings, products }) {
         <div>
           <div className="flex items-center gap-2.5">
             {settings.logo_url
-              ? <img src={settings.logo_url} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
+              ? <img src={asset(settings.logo_url)} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
               : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>}
             <span className="font-display text-lg font-extrabold text-white">{settings.store_name} <span className="text-amber-400/80">{settings.store_suffix}</span></span>
           </div>

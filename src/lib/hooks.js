@@ -164,3 +164,10 @@ export function useBodyLock(active) {
     return () => { document.body.style.overflow = prev; };
   }, [active]);
 }
+
+/* ---------- asset path (handles the GitHub Pages subpath) ---------- */
+export function asset(p) {
+  if (!p) return p;
+  if (/^(https?:|data:|blob:)/i.test(p)) return p;
+  return `${import.meta.env.BASE_URL}${String(p).replace(/^\.?\//, '')}`;
+}

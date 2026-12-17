@@ -222,7 +222,7 @@ insert into public.products (
     'Best seller',
     true,
     true,
-    '',
+    'brand/products/design-suite.svg',
     '["20+ desktop apps","Windows & Mac","1 to 12 months","WhatsApp support"]'::jsonb,
     'In stock',
     1
@@ -240,7 +240,7 @@ insert into public.products (
     'Featured deal',
     true,
     true,
-    '',
+    'brand/products/cloud-office.svg',
     '["Docs, Sheets, Slides, Mail","1TB cloud storage","PC, Mac, phone & tablet","Login provided instantly"]'::jsonb,
     'In stock',
     2
@@ -258,7 +258,7 @@ insert into public.products (
     null,
     true,
     true,
-    '',
+    'brand/products/os-pro.svg',
     '["Lifetime activation","Retail-grade key","Clean install support","Warranty included"]'::jsonb,
     'In stock',
     3
@@ -276,7 +276,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/os-home.svg',
     '["Lifetime activation","One device","Install support","Warranty included"]'::jsonb,
     'In stock',
     4
@@ -294,7 +294,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/canvas-magic.svg',
     '["Unlimited templates","Brand kit","AI background tools","Team invite"]'::jsonb,
     'In stock',
     5
@@ -312,7 +312,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/videocut.svg',
     '["4K timeline editing","Motion title packs","Colour grading","Export presets"]'::jsonb,
     'In stock',
     6
@@ -330,7 +330,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/office-desktop.svg',
     '["One-time payment","Word, Sheet, Slide, Mail apps","Offline install","Warranty included"]'::jsonb,
     'In stock',
     7
@@ -348,7 +348,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/writer-ai.svg',
     '["Unlimited prompts","Long-document mode","File uploads","Priority speed"]'::jsonb,
     'In stock',
     8
@@ -366,7 +366,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/imagegen.svg',
     '["Unlimited generations","Commercial rights","Upscaling","Private mode"]'::jsonb,
     'In stock',
     9
@@ -384,7 +384,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/shieldguard.svg',
     '["5 devices","Real-time protection","Built-in VPN","Auto updates"]'::jsonb,
     'In stock',
     10
@@ -402,7 +402,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/vaultvpn.svg',
     '["60+ countries","10 devices","No activity logs","Fast streaming servers"]'::jsonb,
     'In stock',
     11
@@ -420,7 +420,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/stockvault.svg',
     '["Millions of assets","Commercial licence","Photos, vectors, video","Unlimited downloads"]'::jsonb,
     'In stock',
     12
@@ -438,7 +438,7 @@ insert into public.products (
     null,
     false,
     false,
-    '',
+    'brand/products/fontforge.svg',
     '["300+ font families","Mockup packs","Commercial use","Lifetime access"]'::jsonb,
     'In stock',
     13
@@ -456,7 +456,7 @@ insert into public.products (
     'Save 52%',
     true,
     false,
-    '',
+    'brand/products/mega-bundle.svg',
     '["3 products in one","Single invoice","Priority support","Best value per app"]'::jsonb,
     'In stock',
     14
@@ -474,7 +474,7 @@ insert into public.products (
     'Save 52%',
     false,
     false,
-    '',
+    'brand/products/office-security.svg',
     '["2 products in one","Single invoice","Covers 5 devices","Priority support"]'::jsonb,
     'In stock',
     15

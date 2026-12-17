@@ -1,4 +1,5 @@
 import { Package } from 'lucide-react';
+import { asset } from '../lib/hooks';
 
 /* Product artwork. Uploaded image when present, neutral placeholder otherwise. */
 export default function ProductImage({ src, name = '', size = 56, rounded = '22%', className = '' }) {
@@ -8,7 +9,7 @@ export default function ProductImage({ src, name = '', size = 56, rounded = '22%
       style={{ width: size, height: size, borderRadius: rounded }}
     >
       {src ? (
-        <img src={src} alt={name} loading="lazy" className="h-full w-full object-contain p-[12%]" />
+        <img src={asset(src)} alt={name} loading="lazy" className="h-full w-full object-contain p-[12%]" />
       ) : (
         <Package size={size * 0.42} className="text-slate-500" strokeWidth={1.6} />
       )}

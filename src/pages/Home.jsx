@@ -2,7 +2,7 @@ import { ArrowRight, MessageCircle, Star, ShieldCheck, Zap, Check, X, Clock, Bad
 import ProductImage from '../components/ProductImage';
 import ProductCard from '../components/ProductCard';
 import { SectionHead, MissingSoftware, FinalCta } from '../components/Shared';
-import { go, useCounter, useReveal, useParallax, cardSpotlight } from '../lib/hooks';
+import { go, useCounter, useReveal, useParallax, cardSpotlight, asset } from '../lib/hooks';
 import { CATEGORIES } from '../lib/seed';
 
 function Stat({ to, suffix, label }) {
@@ -79,7 +79,7 @@ function Hero({ settings, products }) {
             <div className="bob absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               <div className="pulse-ring relative grid h-28 w-28 place-items-center rounded-[26%] bg-gradient-to-br from-violet-400 via-violet-500 to-indigo-700 shadow-[0_30px_70px_-20px_rgba(124,58,237,.8)] ring-1 ring-white/20 sm:h-36 sm:w-36">
                 {settings.logo_url
-                  ? <img src={settings.logo_url} alt="" className="h-[55%] w-[55%] object-contain" />
+                  ? <img src={asset(settings.logo_url)} alt="" className="h-[55%] w-[55%] object-contain" />
                   : <span className="font-display text-5xl font-extrabold text-white sm:text-6xl">{settings.store_name.charAt(0)}</span>}
               </div>
             </div>

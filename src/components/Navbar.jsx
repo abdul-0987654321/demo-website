@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X, MessageCircle, Search as SearchIcon, ChevronDown, Check } from 'lucide-react';
-import { go, useScrollProgress, useBodyLock, useRoute } from '../lib/hooks';
+import { go, useScrollProgress, useBodyLock, useRoute, asset } from '../lib/hooks';
 import { CATEGORIES } from '../lib/seed';
 
 const TICKER = ['100% Genuine', 'Instant Delivery', 'Warranty on Every Order', '5,000+ Customers'];
@@ -56,7 +56,7 @@ export default function Navbar({ settings, products, onSearch }) {
         <div className="shell flex h-16 items-center justify-between gap-3 md:h-[68px]">
           <button onClick={() => go('/')} className="flex shrink-0 items-center gap-2.5">
             {settings.logo_url
-              ? <img src={settings.logo_url} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
+              ? <img src={asset(settings.logo_url)} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
               : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>}
             <span className="text-left leading-tight">
               <span className="block font-display text-[15px] font-extrabold tracking-tight text-white md:text-[17px]">{settings.store_name}</span>
