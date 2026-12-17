@@ -3,7 +3,7 @@ import { Lock, Plus, Trash2, Save, ArrowLeft, Package, Settings as Cog, Receipt,
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
 import { go } from '../lib/hooks';
-import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, adminSignIn, adminSignOut, restoreSession, MODE } from '../lib/db';
+import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, adminSignIn, adminSignOut, restoreSession, onAuthExpired, MODE } from '../lib/db';
 import { CATEGORIES } from '../lib/seed';
 
 const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400/50';
@@ -109,6 +109,7 @@ export default function Admin({ products, settings, orders }) {
   const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [error, setError] = useState('');
+  const [expiredNotice, setExpiredNotice] = useState('');
   const [tab, setTab] = useState('products');
   const [editing, setEditing] = useState(null);
   const [draft, setDraft] = useState(settings);
@@ -121,6 +122,13 @@ export default function Admin({ products, settings, orders }) {
       sessionStorage.removeItem(SESSION);
       setAuthed(false);
     }
+    return onAuthExpired((msg) => {
+      sessionStorage.removeItem(SESSION);
+      setAuthed(false);
+      setPw('');
+      setError('');
+      setExpiredNotice(msg || 'Your admin session expired. Please sign in again.');
+    });
   }, []);
 
   useEffect(() => { setDraft(settings); }, [settings]);
@@ -130,41 +138,49 @@ export default function Admin({ products, settings, orders }) {
   if (!authed) {
     return (
       <section className="shell grid min-h-screen place-items-center py-24">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (busy) return;
-            setError('');
-            setBusy(true);
-            try {
-              const res = await adminSignIn(email.trim(), pw);
-              if (res.ok) {
-                sessionStorage.setItem(SESSION, 'ok');
-                setAuthed(true);
-              } else setError(res.error || 'Incorrect password.');
-            } catch (err) {
-              setError(err.message || 'Could not sign in.');
-            } finally {
-              setBusy(false);
-            }
-          }}
-          className="sheet-up glass relative w-full max-w-sm p-7"
-        >
-          <span className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25"><Lock size={20} /></span>
-          <h1 className="mt-4 font-display text-xl font-extrabold text-white">Admin dashboard</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            {MODE === 'supabase' ? 'Sign in with your admin email and password.' : 'Enter your password to continue.'}
-          </p>
-          {MODE === 'supabase' && (
-            <input className={`${FIELD} mt-5`} value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Admin email" autoFocus autoComplete="email" />
+        <div className="w-full max-w-sm">
+          {expiredNotice && (
+            <p className="mb-4 rounded-xl bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300 ring-1 ring-rose-400/25">
+              {expiredNotice}
+            </p>
           )}
-          <input className={`${FIELD} ${MODE === 'supabase' ? 'mt-3' : 'mt-5'}`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" required placeholder="Password" autoFocus={MODE !== 'supabase'} autoComplete="current-password" />
-          {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
-          <button disabled={busy} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] disabled:opacity-70">
-            {busy && <Loader2 size={15} className="animate-spin" />} Unlock
-          </button>
-          <button type="button" onClick={() => go('/')} className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-300">Back to store</button>
-        </form>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (busy) return;
+              setError('');
+              setExpiredNotice('');
+              setBusy(true);
+              try {
+                const res = await adminSignIn(email.trim(), pw);
+                if (res.ok) {
+                  sessionStorage.setItem(SESSION, 'ok');
+                  setAuthed(true);
+                } else setError(res.error || 'Incorrect password.');
+              } catch (err) {
+                setError(err.message || 'Could not sign in.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+            className="sheet-up glass relative w-full p-7"
+          >
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25"><Lock size={20} /></span>
+            <h1 className="mt-4 font-display text-xl font-extrabold text-white">Admin dashboard</h1>
+            <p className="mt-1 text-sm text-slate-400">
+              {MODE === 'supabase' ? 'Sign in with your admin email and password.' : 'Enter your password to continue.'}
+            </p>
+            {MODE === 'supabase' && (
+              <input className={`${FIELD} mt-5`} value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Admin email" autoFocus autoComplete="email" />
+            )}
+            <input className={`${FIELD} ${MODE === 'supabase' ? 'mt-3' : 'mt-5'}`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" required placeholder="Password" autoFocus={MODE !== 'supabase'} autoComplete="current-password" />
+            {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
+            <button disabled={busy} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] disabled:opacity-70">
+              {busy && <Loader2 size={15} className="animate-spin" />} Unlock
+            </button>
+            <button type="button" onClick={() => go('/')} className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-300">Back to store</button>
+          </form>
+        </div>
       </section>
     );
   }

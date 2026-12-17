@@ -8,15 +8,31 @@ import { SEED_PRODUCTS, SEED_SETTINGS } from './seed';
 
 const LOCAL_KEY = 'novakey.store.v2';
 const TOKEN_KEY = 'novakey.admin.token';
+const REFRESH_KEY = 'novakey.admin.refresh';
 const LOCAL_ADMIN_PASSWORD = 'demo123';
+const SESSION_EXPIRED_MSG = 'Your admin session expired. Please sign in again.';
 export const MODE = IS_CONFIGURED ? 'supabase' : 'local';
 
 let accessToken = null;
+let refreshToken = null;
+let refreshInFlight = null;
+
 export function setAccessToken(token) {
   accessToken = token || null;
 }
 export function getAccessToken() {
   return accessToken;
+}
+
+const authExpiredListeners = new Set();
+export function onAuthExpired(cb) {
+  authExpiredListeners.add(cb);
+  return () => authExpiredListeners.delete(cb);
+}
+function emitAuthExpired() {
+  authExpiredListeners.forEach((cb) => {
+    try { cb(SESSION_EXPIRED_MSG); } catch { /* ignore */ }
+  });
 }
 
 /* ---------- events ---------- */
@@ -32,17 +48,75 @@ export function onChange(cb) {
 function emit() { window.dispatchEvent(new Event(EVENT)); }
 
 /* ---------- supabase REST ---------- */
+async function refreshSession() {
+  if (!refreshToken) return false;
+  if (refreshInFlight) return refreshInFlight;
+
+  refreshInFlight = (async () => {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.access_token) return false;
+
+      setAccessToken(data.access_token);
+      refreshToken = data.refresh_token || refreshToken;
+      try {
+        sessionStorage.setItem(TOKEN_KEY, data.access_token);
+        if (refreshToken) sessionStorage.setItem(REFRESH_KEY, refreshToken);
+      } catch { /* private mode */ }
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
+}
+
+async function fetchWithAuthRetry(doFetch) {
+  const usedAccessToken = Boolean(accessToken);
+  let res = await doFetch();
+
+  if ((res.status === 401 || res.status === 403) && usedAccessToken) {
+    const refreshed = await refreshSession();
+    if (!refreshed) {
+      adminSignOut();
+      emitAuthExpired();
+      throw new Error(SESSION_EXPIRED_MSG);
+    }
+    res = await doFetch();
+    if (res.status === 401 || res.status === 403) {
+      adminSignOut();
+      emitAuthExpired();
+      throw new Error(SESSION_EXPIRED_MSG);
+    }
+  }
+
+  return res;
+}
+
 async function sb(path, options = {}) {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...options,
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
-      'Content-Type': 'application/json',
-      Prefer: 'return=representation',
-      ...(options.headers || {}),
-    },
-  });
+  const res = await fetchWithAuthRetry(() =>
+    fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...options,
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+        ...(options.headers || {}),
+      },
+    })
+  );
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
   return res.status === 204 ? null : res.json();
 }
@@ -166,7 +240,12 @@ export async function adminSignIn(email, password) {
       };
     }
     setAccessToken(data.access_token);
-    try { sessionStorage.setItem(TOKEN_KEY, data.access_token); } catch { /* private mode */ }
+    refreshToken = data.refresh_token || null;
+    try {
+      sessionStorage.setItem(TOKEN_KEY, data.access_token);
+      if (refreshToken) sessionStorage.setItem(REFRESH_KEY, refreshToken);
+      else sessionStorage.removeItem(REFRESH_KEY);
+    } catch { /* private mode */ }
     return { ok: true };
   } catch (err) {
     return { ok: false, error: err?.message || 'Sign in failed.' };
@@ -175,12 +254,18 @@ export async function adminSignIn(email, password) {
 
 export function adminSignOut() {
   setAccessToken(null);
-  try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ }
+  refreshToken = null;
+  try {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(REFRESH_KEY);
+  } catch { /* private mode */ }
 }
 
 export function restoreSession() {
   try {
     const token = sessionStorage.getItem(TOKEN_KEY);
+    const rToken = sessionStorage.getItem(REFRESH_KEY);
+    refreshToken = rToken || null;
     if (token) {
       setAccessToken(token);
       return token;
@@ -208,16 +293,18 @@ export async function uploadImage(file) {
 
   const ext = (file.name.split('.').pop() || 'png').toLowerCase();
   const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/product-images/${path}`, {
-    method: 'POST',
-    headers: {
-      apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
-      'Content-Type': file.type,
-      'x-upsert': 'true',
-    },
-    body: file,
-  });
+  const res = await fetchWithAuthRetry(() =>
+    fetch(`${SUPABASE_URL}/storage/v1/object/product-images/${path}`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
+        'Content-Type': file.type,
+        'x-upsert': 'true',
+      },
+      body: file,
+    })
+  );
   if (!res.ok) throw new Error(`Upload failed: ${res.status} ${await res.text()}`);
   return `${SUPABASE_URL}/storage/v1/object/public/product-images/${path}`;
 }
