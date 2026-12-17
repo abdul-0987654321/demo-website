@@ -22,7 +22,7 @@ function CopyRow({ label, value }) {
         <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{label}</p>
         <p className="mt-0.5 break-all font-mono text-sm text-white">{value}</p>
       </div>
-      <button onClick={copy} aria-label={`Copy ${label}`} className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ring-1 transition ${done ? 'bg-teal-400/20 text-teal-300 ring-teal-400/30' : 'bg-white/6 text-slate-300 ring-white/12 hover:bg-white/12 hover:text-white'}`}>
+      <button onClick={copy} aria-label={`Copy ${label}`} className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ring-1 transition ${done ? 'bg-teal-400/20 text-teal-300 ring-teal-400/30' : 'bg-white/6 text-slate-300 ring-white/12 hover:bg-white/12 hover:text-white'}`}>
         {done ? <Check size={15} /> : <Copy size={15} />}
       </button>
     </div>
@@ -38,7 +38,7 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
         <AlertTriangle size={34} className="mx-auto text-amber-400" />
         <h1 className="mt-4 font-display text-2xl font-extrabold text-white">Order not found</h1>
         <p className="mt-2 text-slate-400">This order reference could not be located.</p>
-        <button onClick={() => go('/')} className="mt-6 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15">Back to store</button>
+        <button onClick={() => go('/')} className="mt-6 min-h-[44px] rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/16">Back to store</button>
       </section>
     );
   }
@@ -67,7 +67,7 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
   return (
     <section className="pt-[120px] pb-20 md:pt-[150px]">
       <div className="shell max-w-3xl">
-        <button onClick={() => go('/')} className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition hover:text-white"><ArrowLeft size={15} /> Back to store</button>
+        <button onClick={() => go('/')} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 text-sm font-medium text-slate-400 transition hover:text-white"><ArrowLeft size={15} /> Back to store</button>
 
         <div className="sheet-up glass relative mt-6 p-6 md:p-9">
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
@@ -109,10 +109,10 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
             <p className="mt-1 text-sm text-slate-400">The button below opens WhatsApp with your order summary already written. {isQuote ? 'Send it and we reply with pricing.' : 'Attach your payment screenshot and send.'}</p>
             <pre className="mt-4 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-[#070B14]/60 p-4 font-mono text-[12px] leading-relaxed text-slate-300">{summary}</pre>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <a href={waLink} target="_blank" rel="noreferrer" className="shimmer inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:brightness-110 active:scale-[.99]">
+              <a href={waLink} target="_blank" rel="noreferrer" className="shimmer inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
                 <MessageCircle size={18} /> Continue on WhatsApp
               </a>
-              <button onClick={() => go('/products')} className="rounded-xl bg-white/8 px-6 py-4 font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14">Keep shopping</button>
+              <button onClick={() => go('/products')} className="min-h-[48px] rounded-xl bg-white/8 px-6 py-4 font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14 hover:ring-white/25">Keep shopping</button>
             </div>
           </div>
         </div>

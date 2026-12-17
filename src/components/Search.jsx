@@ -45,13 +45,13 @@ export default function SearchOverlay({ open, onClose, products, settings }) {
             placeholder="Search products…"
             className="min-w-0 flex-1 bg-transparent py-4 text-[15px] text-white outline-none placeholder:text-slate-600"
           />
-          <button onClick={onClose} aria-label="Close" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/6 text-slate-400 hover:text-white"><X size={15} /></button>
+          <button onClick={onClose} aria-label="Close" className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-white/6 text-slate-400 transition hover:bg-white/12 hover:text-white active:scale-95"><X size={16} /></button>
         </div>
 
         <div className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
           {!results.length && <p className="px-3 py-8 text-center text-sm text-slate-500">No products match “{q}”.</p>}
           {results.map((p) => (
-            <button key={p.id} onClick={() => pick(p)} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/6">
+            <button key={p.id} onClick={() => pick(p)} className="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/8">
               <ProductImage src={p.image_url} name={p.name} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-semibold text-white">{p.name}</span>

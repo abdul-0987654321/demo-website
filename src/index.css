@@ -26,6 +26,14 @@ body {
 
 ::selection { background: rgba(245,158,11,.3); color: #FCD34D; }
 
+/* ---------- global pointer cursors ---------- */
+button, [role="button"], a, select, summary, label:has(input), label:has(select) {
+  cursor: pointer;
+}
+button:disabled, [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 /* ---------- scrollbar ---------- */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: #070B14; }
@@ -38,23 +46,50 @@ body {
 
 .hair { border: 1px solid rgba(148,163,184,.12); }
 
-/* ---------- aurora background ---------- */
-.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.aurora::after {
-  content: ""; position: absolute; inset: 0;
-  background-image: radial-gradient(rgba(148,163,184,.055) 1px, transparent 1px);
-  background-size: 3px 3px; opacity: .5;
+/* ---------- aurora background (compositor-friendly radial gradients, zero scroll repaint) ---------- */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: strict;
+  transform: translateZ(0);
 }
-.blob { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .5; }
-.blob-a { width: 46rem; height: 46rem; top: -18rem; left: -14rem; background: radial-gradient(circle, rgba(124,58,237,.42), transparent 68%); animation: drift1 26s ease-in-out infinite; }
-.blob-b { width: 40rem; height: 40rem; top: 14rem; right: -16rem; background: radial-gradient(circle, rgba(56,189,248,.26), transparent 68%); animation: drift2 32s ease-in-out infinite; }
-.blob-c { width: 38rem; height: 38rem; bottom: -14rem; left: 22%; background: radial-gradient(circle, rgba(245,158,11,.18), transparent 70%); animation: drift3 38s ease-in-out infinite; }
-@keyframes drift1 { 0%,100%{transform:translate3d(0,0,0) scale(1)} 50%{transform:translate3d(6%,5%,0) scale(1.12)} }
-@keyframes drift2 { 0%,100%{transform:translate3d(0,0,0) scale(1)} 50%{transform:translate3d(-7%,8%,0) scale(1.08)} }
-@keyframes drift3 { 0%,100%{transform:translate3d(0,0,0) scale(1)} 50%{transform:translate3d(5%,-6%,0) scale(1.14)} }
+.aurora::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(148,163,184,.05) 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: .45;
+}
+.blob { position: absolute; border-radius: 9999px; pointer-events: none; }
+.blob-a {
+  width: 56rem; height: 56rem; top: -22rem; left: -18rem;
+  background: radial-gradient(circle, rgba(124,58,237,.22) 0%, rgba(124,58,237,.08) 38%, transparent 70%);
+  animation: drift1 30s ease-in-out infinite;
+  will-change: transform;
+}
+.blob-b {
+  width: 48rem; height: 48rem; top: 10rem; right: -18rem;
+  background: radial-gradient(circle, rgba(56,189,248,.16) 0%, rgba(56,189,248,.05) 42%, transparent 70%);
+}
+.blob-c {
+  width: 46rem; height: 46rem; bottom: -16rem; left: 20%;
+  background: radial-gradient(circle, rgba(245,158,11,.13) 0%, rgba(245,158,11,.04) 42%, transparent 70%);
+}
+@keyframes drift1 {
+  0%,100% { transform: translate3d(0,0,0) scale(1); }
+  50% { transform: translate3d(5%,4%,0) scale(1.06); }
+}
+@media (max-width: 639px) {
+  .blob-a { animation: none; }
+  .blob-b, .blob-c { display: none; }
+}
 
 /* ---------- cursor spotlight (pointer devices only) ---------- */
-.spotlight { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+.spotlight { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .5s ease; transform: translateZ(0); }
 @media (hover: hover) and (pointer: fine) {
   .spotlight {
     opacity: 1;
@@ -67,59 +102,144 @@ body {
   background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
   border: 1px solid rgba(148,163,184,.14);
   border-radius: 20px;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   overflow: hidden;
-  transition: border-color .35s ease, transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s ease;
+  transition: border-color .3s ease, transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s ease;
 }
 .glass::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
   background: radial-gradient(340px circle at var(--cx, 50%) var(--cy, 0%), rgba(245,158,11,.16), transparent 62%);
-  opacity: 0; transition: opacity .35s ease;
+  opacity: 0; transition: opacity .3s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .glass:hover { border-color: rgba(245,158,11,.4); transform: translateY(-5px); box-shadow: 0 24px 60px -24px rgba(245,158,11,.3); }
   .glass:hover::before { opacity: 1; }
 }
 
-/* ---------- shimmer button ---------- */
+/* ---------- primary gold button bloom + shimmer ---------- */
+.gold-glow {
+  box-shadow:
+    0 10px 28px -6px rgba(245, 158, 11, 0.42),
+    -6px 4px 24px -6px rgba(139, 92, 246, 0.36);
+  transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, filter .25s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .gold-glow:hover {
+    box-shadow:
+      0 16px 38px -4px rgba(245, 158, 11, 0.62),
+      -8px 6px 34px -4px rgba(139, 92, 246, 0.52);
+  }
+}
+.gold-glow:active {
+  box-shadow:
+    0 4px 14px -4px rgba(245, 158, 11, 0.42),
+    -2px 2px 12px -4px rgba(139, 92, 246, 0.32);
+}
+
 .shimmer { position: relative; overflow: hidden; isolation: isolate; }
 .shimmer::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: -120%; width: 65%;
   background: linear-gradient(100deg, transparent, rgba(255,255,255,.42), transparent);
-  transform: skewX(-18deg); z-index: 1;
-  animation: sweep 4.2s cubic-bezier(.22,1,.36,1) infinite;
+  transform: skewX(-18deg); z-index: 1; pointer-events: none;
 }
-@keyframes sweep { 0%,62%{left:-120%} 100%{left:150%} }
+@keyframes sweep { 0%{left:-120%} 100%{left:150%} }
 @media (hover: hover) and (pointer: fine) {
-  .shimmer::after { animation: none; }
-  .shimmer:hover::after { animation: sweep 1.1s cubic-bezier(.22,1,.36,1); }
+  .shimmer:hover::after { animation: sweep .9s cubic-bezier(.22,1,.36,1); }
 }
 
 /* ---------- reveal on scroll ---------- */
-.reveal { opacity: 0; transform: translateY(26px); }
-.reveal.in { animation: revealUp .72s cubic-bezier(.22,1,.36,1) forwards; }
+.reveal { opacity: 0; transform: translateY(24px); }
+.reveal.in { animation: revealUp .65s cubic-bezier(.22,1,.36,1) forwards; }
 @keyframes revealUp { to { opacity: 1; transform: none; } }
 
 /* ---------- marquee ---------- */
-.marquee { display: flex; width: max-content; animation: slide 34s linear infinite; }
+.marquee { display: flex; width: max-content; animation: slide 34s linear infinite; will-change: transform; }
 .marquee:hover { animation-play-state: paused; }
 @keyframes slide { to { transform: translate3d(-50%, 0, 0); } }
 
-/* ---------- hero orbit ---------- */
-.orbit { animation: spin 30s linear infinite; }
-.orbit-rev { animation: spin 30s linear infinite reverse; }
+/* ---------- hero orbit & centre logo ---------- */
+.orbit-arm {
+  position: absolute;
+  inset: 0;
+  animation: spin var(--orbit-dur, 30s) linear infinite;
+  animation-delay: var(--orbit-delay, 0s);
+  will-change: transform;
+}
+.orbit-counter {
+  animation: spin var(--orbit-dur, 30s) linear infinite reverse;
+  animation-delay: var(--orbit-delay, 0s);
+  will-change: transform;
+}
 @keyframes spin { to { transform: rotate(360deg); } }
-.bob { animation: bob 6s ease-in-out infinite; }
-@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+
+.bob { animation: bob 6s ease-in-out infinite; will-change: transform; }
+@keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
 .pulse-ring::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit;
-  border: 1px solid rgba(245,158,11,.45); animation: ring 2.6s cubic-bezier(.22,1,.36,1) infinite;
+  border: 1px solid rgba(245,158,11,.45); animation: ring 2.8s cubic-bezier(.22,1,.36,1) infinite;
 }
-@keyframes ring { 0%{transform:scale(1);opacity:.7} 100%{transform:scale(1.5);opacity:0} }
+@keyframes ring { 0%{transform:scale(1);opacity:.65} 100%{transform:scale(1.48);opacity:0} }
+
+/* Centre logo cursor tilt (pointer devices only) */
+.logo-tilt {
+  transform-style: preserve-3d;
+  transition: transform .28s cubic-bezier(.22,1,.36,1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .logo-tilt {
+    transform: perspective(700px) rotateX(var(--lx, 0deg)) rotateY(var(--ly, 0deg));
+    will-change: transform;
+  }
+}
+
+/* Pure CSS diagonal light sweep across centre logo */
+.logo-sweep { position: relative; overflow: hidden; }
+.logo-sweep::before {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -130%;
+  width: 60%;
+  height: 160%;
+  background: linear-gradient(
+    112deg,
+    transparent 0%,
+    rgba(255,255,255,.08) 35%,
+    rgba(255,255,255,.32) 50%,
+    rgba(255,255,255,.08) 65%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  animation: logoBladeSweep 5s ease-in-out infinite;
+}
+@keyframes logoBladeSweep {
+  0%, 64% { left: -130%; }
+  100% { left: 160%; }
+}
+
+/* Pause off-screen animations */
+.paused-offscreen,
+.paused-offscreen *,
+.paused-offscreen *::before,
+.paused-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
+/* ---------- featured deal crossfade ---------- */
+.deal-fade {
+  animation: dealFade .32s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes dealFade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
 
 /* ---------- entrance ---------- */
-.rise { opacity: 0; animation: revealUp .8s cubic-bezier(.22,1,.36,1) forwards; }
+.rise { opacity: 0; animation: revealUp .75s cubic-bezier(.22,1,.36,1) forwards; }
 
 /* ---------- modal / drawer ---------- */
 .fade-in { animation: fadeIn .22s ease-out forwards; }
@@ -144,6 +264,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1 !important; transform: none !important; }
   .rise { opacity: 1 !important; }
+  .logo-tilt { transform: none !important; }
 }
 
 /* ---------- parallax layer ---------- */

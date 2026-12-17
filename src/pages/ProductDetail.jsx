@@ -14,7 +14,7 @@ export default function ProductDetail({ id, products, settings }) {
       <section className="shell py-48 text-center">
         <Package size={34} className="mx-auto text-slate-600" />
         <h1 className="mt-4 font-display text-2xl font-extrabold text-white">Product not found</h1>
-        <button onClick={() => go('/products')} className="mt-6 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15">All products</button>
+        <button onClick={() => go('/products')} className="mt-6 min-h-[44px] rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/16">All products</button>
       </section>
     );
   }
@@ -28,9 +28,9 @@ export default function ProductDetail({ id, products, settings }) {
       <section className="pt-[120px] pb-14 md:pt-[150px]">
         <div className="shell">
           <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
-            <button onClick={() => go('/products')} className="inline-flex items-center gap-1.5 hover:text-white"><ArrowLeft size={14} /> Products</button>
+            <button onClick={() => go('/products')} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0"><ArrowLeft size={14} /> Products</button>
             <span>/</span>
-            {cat && <><button onClick={() => go(`/products/${cat.id}`)} className="hover:text-white">{cat.label}</button><span>/</span></>}
+            {cat && <><button onClick={() => go(`/products/${cat.id}`)} className="inline-flex min-h-[44px] items-center rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0">{cat.label}</button><span>/</span></>}
             <span className="text-slate-400">{p.name}</span>
           </nav>
 
@@ -73,10 +73,10 @@ export default function ProductDetail({ id, products, settings }) {
                 </p>
               )}
 
-              <button onClick={() => go(`/checkout/${p.id}`)} className="shimmer mt-6 w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110 active:scale-[.99]">
+              <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer mt-6 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
                 Order now
               </button>
-              <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi, I'd like to ask about ${p.name}.`)}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 px-6 py-3.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25">
+              <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi, I'd like to ask about ${p.name}.`)}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 px-6 py-3.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25">
                 <MessageCircle size={17} /> Ask on WhatsApp
               </a>
 
@@ -97,7 +97,7 @@ export default function ProductDetail({ id, products, settings }) {
             <div ref={ref} className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r, i) => <ProductCard key={r.id} product={r} settings={settings} index={i} />)}
             </div>
-            <button onClick={() => go('/products')} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-amber-400 hover:text-amber-300">
+            <button onClick={() => go('/products')} className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300 hover:underline">
               See all products <ArrowRight size={15} />
             </button>
           </div>

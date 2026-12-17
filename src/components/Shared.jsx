@@ -35,12 +35,12 @@ export function MissingSoftware({ settings }) {
     <section className="py-12">
       <div className="shell">
         <div className="glass relative flex flex-col items-start gap-5 overflow-hidden p-7 md:flex-row md:items-center md:justify-between md:p-9">
-          <div className="pointer-events-none absolute -left-16 -top-20 h-60 w-60 rounded-full bg-teal-500/15 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(20,184,166,.18),transparent_68%)] sm:block" />
           <div className="relative max-w-xl">
             <h3 className="font-display text-xl font-extrabold text-white sm:text-2xl">Can’t find the software you need?</h3>
             <p className="mt-2 text-sm leading-relaxed text-slate-400">Send us the name on WhatsApp. We source most titles within a day and quote you a local price before you commit to anything.</p>
           </div>
-          <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="relative inline-flex shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 font-bold text-[#052e22] shadow-lg shadow-emerald-500/20 transition hover:brightness-110">
+          <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="relative inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 font-bold text-[#052e22] shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
             <MessageCircle size={18} /> Request on WhatsApp
           </a>
         </div>
@@ -54,16 +54,16 @@ export function FinalCta({ settings }) {
     <section className="py-16 md:py-24">
       <div className="shell">
         <div className="glass relative overflow-hidden p-9 text-center md:p-14">
-          <div className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-amber-500/18 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-28 -left-24 h-80 w-80 rounded-full bg-sky-500/14 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,.22),transparent_68%)] sm:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,.18),transparent_68%)] sm:block" />
           <div className="relative">
             <h2 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">Go genuine <span className="text-grad">today</span></h2>
             <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-400">Official licences, local prices and a real person on WhatsApp when you need help.</p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <button onClick={() => go('/products')} className="shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110">
+              <button onClick={() => go('/products')} className="gold-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
                 Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </button>
-              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:brightness-110">
+              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
                 <MessageCircle size={18} /> Order on WhatsApp
               </a>
             </div>
@@ -79,9 +79,9 @@ export function Footer({ settings, products }) {
   const Col = ({ title, items }) => (
     <div>
       <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
-      <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
+      <ul className="mt-4 space-y-0.5 text-sm text-slate-400">
         {items.map(([label, to]) => (
-          <li key={label}><button onClick={() => go(to)} className="text-left transition hover:text-white">{label}</button></li>
+          <li key={label}><button onClick={() => go(to)} className="inline-flex min-h-[44px] min-w-[44px] items-center rounded-md py-1 text-left transition hover:translate-x-0.5 hover:text-amber-300 lg:min-h-[34px]">{label}</button></li>
         ))}
       </ul>
     </div>
@@ -93,7 +93,7 @@ export function Footer({ settings, products }) {
         <div>
           <div className="flex items-center gap-2.5">
             {settings.logo_url
-              ? <img src={asset(settings.logo_url)} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
+              ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
               : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>}
             <span className="font-display text-lg font-extrabold text-white">{settings.store_name} <span className="text-amber-400/80">{settings.store_suffix}</span></span>
           </div>
@@ -111,7 +111,7 @@ export function Footer({ settings, products }) {
         <div>
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">Contact</h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
-            <li><a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 transition hover:text-white"><MessageCircle size={14} className="text-emerald-400" /> {settings.whatsapp_display}</a></li>
+            <li><a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-2 transition hover:text-white"><MessageCircle size={14} className="text-emerald-400" /> {settings.whatsapp_display}</a></li>
             <li className="inline-flex items-center gap-2 break-all"><Mail size={14} className="text-sky-400" /> {settings.email}</li>
             <li className="inline-flex items-center gap-2"><Instagram size={14} className="text-pink-400" /> {settings.instagram}</li>
             <li className="inline-flex items-center gap-2"><Facebook size={14} className="text-blue-400" /> {settings.facebook}</li>
@@ -123,9 +123,9 @@ export function Footer({ settings, products }) {
         <div className="shell flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {settings.store_name} {settings.store_suffix}. Demo project.</p>
           <div className="flex flex-wrap gap-4">
-            <button onClick={() => go('/faq')} className="hover:text-slate-300">Refund policy</button>
-            <button onClick={() => go('/guides/download')} className="hover:text-slate-300">Delivery guide</button>
-            <button onClick={() => go('/admin')} className="hover:text-slate-300">Admin</button>
+            <button onClick={() => go('/faq')} className="inline-flex min-h-[44px] min-w-[44px] items-center transition hover:text-amber-300 lg:min-h-0">Refund policy</button>
+            <button onClick={() => go('/guides/download')} className="inline-flex min-h-[44px] min-w-[44px] items-center transition hover:text-amber-300 lg:min-h-0">Delivery guide</button>
+            <button onClick={() => go('/admin')} className="inline-flex min-h-[44px] min-w-[44px] items-center transition hover:text-amber-300 lg:min-h-0">Admin</button>
           </div>
         </div>
       </div>

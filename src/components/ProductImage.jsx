@@ -9,7 +9,15 @@ export default function ProductImage({ src, name = '', size = 56, rounded = '22%
       style={{ width: size, height: size, borderRadius: rounded }}
     >
       {src ? (
-        <img src={asset(src)} alt={name} loading="lazy" className="h-full w-full object-contain p-[12%]" />
+        <img
+          src={asset(src)}
+          alt={name}
+          width={size}
+          height={size}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-contain p-[12%]"
+        />
       ) : (
         <Package size={size * 0.42} className="text-slate-500" strokeWidth={1.6} />
       )}

@@ -115,10 +115,10 @@ export function Faq({ settings }) {
             {FAQS.map((f, i) => {
               const isOpen = open === i;
               return (
-                <div key={f.q} data-reveal={i} className="reveal rounded-2xl border border-white/12 bg-white/[.035] transition hover:border-white/20">
-                  <button onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
-                    <span className="font-display text-[15px] font-bold text-white">{f.q}</span>
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/8 text-amber-300">{isOpen ? <Minus size={14} /> : <Plus size={14} />}</span>
+                <div key={f.q} data-reveal={i} className="reveal rounded-2xl border border-white/12 bg-white/[.035] transition hover:border-amber-400/35 hover:bg-white/[.055]">
+                  <button onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} className="group flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-4 text-left">
+                    <span className="font-display text-[15px] font-bold text-white transition-colors group-hover:text-amber-200">{f.q}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/8 text-amber-300 transition group-hover:bg-amber-400/20">{isOpen ? <Minus size={14} /> : <Plus size={14} />}</span>
                   </button>
                   <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}>
                     <div className="overflow-hidden"><p className="px-5 pb-5 text-sm leading-relaxed text-slate-400">{f.a}</p></div>
@@ -162,8 +162,8 @@ export function Guides({ kind, settings }) {
       <section className="pb-16">
         <div className="shell">
           <div className="mb-8 flex gap-2">
-            <button onClick={() => go('/guides/activation')} className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${!download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:text-white'}`}>Activation</button>
-            <button onClick={() => go('/guides/download')} className={`rounded-full px-4 py-2.5 text-sm font-semibold transition ${download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:text-white'}`}>Download</button>
+            <button onClick={() => go('/guides/activation')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${!download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Activation</button>
+            <button onClick={() => go('/guides/download')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Download</button>
           </div>
           <div ref={ref} className="grid gap-5 lg:grid-cols-3">
             {data.map((g, i) => (
@@ -222,7 +222,7 @@ export function Contact({ settings }) {
                 </li>
               ))}
             </ul>
-            <button onClick={() => go('/checkout/business-quote')} className="shimmer mt-6 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-3.5 font-bold text-[#070B14] transition hover:brightness-110">Request business quote</button>
+            <button onClick={() => go('/checkout/business-quote')} className="gold-glow shimmer mt-6 min-h-[46px] rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-3.5 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">Request business quote</button>
           </div>
         </div>
       </section>

@@ -15,7 +15,7 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
       </div>
 
       <p className="mt-4 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{cat}</p>
-      <button onClick={() => go(`/product/${p.id}`)} className="mt-1 text-left font-display text-lg font-extrabold leading-snug text-white hover:text-amber-300">{p.name}</button>
+      <button onClick={() => go(`/product/${p.id}`)} className="mt-1 inline-flex min-h-[44px] items-center text-left font-display text-lg font-extrabold leading-snug text-white transition-colors hover:text-amber-300">{p.name}</button>
       <p className="clamp-2 mt-2 text-sm leading-relaxed text-slate-400">{p.tagline}</p>
 
       <ul className="mt-4 space-y-1.5">
@@ -39,10 +39,10 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
         </div>
 
         <div className="mt-4 grid grid-cols-[1fr_auto] gap-2">
-          <button onClick={() => go(`/checkout/${p.id}`)} className="shimmer group inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
+          <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
             Order now <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
           </button>
-          <button onClick={() => go(`/product/${p.id}`)} className="rounded-xl bg-white/8 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14">Details</button>
+          <button onClick={() => go(`/product/${p.id}`)} className="min-h-[44px] rounded-xl bg-white/8 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14 hover:ring-white/25 active:scale-[.98]">Details</button>
         </div>
       </div>
     </article>

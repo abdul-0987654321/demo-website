@@ -1,9 +1,19 @@
-import { ArrowRight, MessageCircle, Star, ShieldCheck, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, ChevronRight, MessageCircle, Star, ShieldCheck, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ProductCard from '../components/ProductCard';
 import { SectionHead, MissingSoftware, FinalCta } from '../components/Shared';
-import { go, useCounter, useReveal, useParallax, cardSpotlight, asset } from '../lib/hooks';
+import { go, useCounter, useReveal, useParallax, useLogoTilt, cardSpotlight, asset } from '../lib/hooks';
 import { CATEGORIES } from '../lib/seed';
+
+const ORBIT_ICONS = [
+  { src: 'brand/orbit/word-processor.svg', dur: '26s', delay: '0s' },
+  { src: 'brand/orbit/spreadsheet.svg', dur: '33s', delay: '-5.5s' },
+  { src: 'brand/orbit/image-editor.svg', dur: '29s', delay: '-9.67s' },
+  { src: 'brand/orbit/vector-editor.svg', dur: '38s', delay: '-19s' },
+  { src: 'brand/orbit/video-editor.svg', dur: '31s', delay: '-20.67s' },
+  { src: 'brand/orbit/operating-system.svg', dur: '42s', delay: '-35s' },
+];
 
 function Stat({ to, suffix, label }) {
   const [ref, v] = useCounter(to);
@@ -17,86 +27,161 @@ function Stat({ to, suffix, label }) {
 
 /* ---------------- hero ---------------- */
 function Hero({ settings, products }) {
-  const ring = products.slice(0, 6);
-  const deal = products.find((p) => p.featured) ?? products[0];
+  const deals = useMemo(() => {
+    const f = products.filter((p) => p.featured);
+    return (f.length ? f : products).slice(0, 5);
+  }, [products]);
+
+  const [dealIndex, setDealIndex] = useState(0);
+  const [dealPaused, setDealPaused] = useState(false);
+  const [heroInView, setHeroInView] = useState(true);
+  const heroRef = useRef(null);
   const px = useParallax(26);
+  const logoTilt = useLogoTilt(18);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      setHeroInView(entry.isIntersecting);
+    }, { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (dealIndex >= deals.length) setDealIndex(0);
+  }, [deals.length, dealIndex]);
+
+  useEffect(() => {
+    if (deals.length <= 1 || dealPaused || !heroInView) return undefined;
+    const id = setInterval(() => {
+      setDealIndex((i) => (i + 1) % deals.length);
+    }, 5000);
+    return () => clearInterval(id);
+  }, [deals.length, dealPaused, heroInView]);
+
+  const deal = deals[dealIndex] ?? deals[0];
+  const nextDeal = (e) => {
+    e.stopPropagation();
+    if (deals.length > 1) setDealIndex((i) => (i + 1) % deals.length);
+  };
 
   return (
-    <section className="relative pt-[120px] pb-14 md:pt-[150px] md:pb-20">
-      <div className="shell grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
-        <div>
-          <div className="rise inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-amber-300" style={{ animationDelay: '60ms' }}>
+    <section ref={heroRef} className="relative pt-[124px] pb-16 sm:pt-[152px] sm:pb-24 lg:pt-[176px] lg:pb-28">
+      <div className="shell grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-14">
+        <div className="min-w-0">
+          <div className="rise inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-amber-300" style={{ animationDelay: '60ms' }}>
             <Zap size={12} /> Instant delivery · Demo store
           </div>
-          <h1 className="rise mt-5 font-display text-[2.6rem] font-extrabold leading-[1.03] tracking-tight text-white sm:text-6xl lg:text-[4.1rem]" style={{ animationDelay: '140ms' }}>
+          <h1 className="rise mt-6 font-display text-[2.45rem] font-extrabold leading-[1.02] tracking-tight text-white sm:text-6xl md:mt-7 lg:text-[4.5rem] xl:text-[5rem]" style={{ animationDelay: '140ms' }}>
             Authentic Software.<br /><span className="text-grad">Unbeatable Prices.</span>
           </h1>
-          <p className="rise mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg" style={{ animationDelay: '220ms' }}>
+          <p className="rise mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg md:mt-7 lg:text-xl" style={{ animationDelay: '220ms' }}>
             Genuine licences and keys, made accessible. {settings.tagline}
           </p>
-          <div className="rise mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '300ms' }}>
-            <button onClick={() => go('/products')} className="shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110 active:scale-[.98]">
+          <div className="rise mt-9 flex flex-col gap-3.5 sm:flex-row md:mt-10" style={{ animationDelay: '300ms' }}>
+            <button onClick={() => go('/products')} className="gold-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-8 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
               Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
-            <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:brightness-110 active:scale-[.98]">
+            <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-8 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
               <MessageCircle size={18} /> Order on WhatsApp
             </a>
           </div>
-          <div className="rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm" style={{ animationDelay: '380ms' }}>
+          <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm md:mt-9" style={{ animationDelay: '380ms' }}>
             <span className="inline-flex items-center gap-1.5 text-slate-400">
               <span className="flex text-amber-400">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} fill="currentColor" />)}</span>
               <strong className="text-white">5,000+</strong> happy customers
             </span>
             <span className="inline-flex items-center gap-1.5 text-slate-400"><ShieldCheck size={15} className="text-teal-400" /> Official licences. Never cracked.</span>
           </div>
-          <div className="rise mt-9 grid grid-cols-3 gap-4 border-t border-white/10 pt-7" style={{ animationDelay: '460ms' }}>
+          <div className="rise mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 md:mt-12 md:pt-10" style={{ animationDelay: '460ms' }}>
             <Stat to={5000} suffix="+" label="Customers" />
             <Stat to={100} suffix="%" label="Genuine" />
             <Stat to={12} suffix="m" label="Warranty" />
           </div>
         </div>
 
-        {/* cursor-following orbit */}
-        <div className="relative mx-auto w-full max-w-[340px] sm:max-w-[430px] lg:max-w-none" style={{ perspective: '900px' }}>
-          <div ref={px} className="parallax relative aspect-square">
-            <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.45),transparent_68%)] blur-2xl" />
-            <div className="absolute inset-[14%] rounded-full border border-white/8" />
-            <div className="absolute inset-[31%] rounded-full border border-white/8" />
-            <div className="orbit absolute inset-[6%]">
-              {ring.map((p, i) => {
-                const a = (i / Math.max(ring.length, 1)) * 2 * Math.PI - Math.PI / 2;
-                return (
-                  <div key={p.id} className="absolute" style={{ left: `${50 + 47 * Math.cos(a)}%`, top: `${50 + 47 * Math.sin(a)}%`, transform: 'translate(-50%,-50%)' }}>
-                    <div className="orbit-rev">
-                      <button onClick={() => go(`/product/${p.id}`)} aria-label={p.name} className="block transition hover:scale-110">
-                        <ProductImage src={p.image_url} name={p.name} size={54} className="shadow-[0_14px_36px_-12px_rgba(0,0,0,.8)]" />
-                      </button>
+        {/* cursor-following orbit + decorative app icons */}
+        <div className={`min-w-0 w-full ${heroInView ? '' : 'paused-offscreen'}`}>
+          <div className="relative mx-auto w-full max-w-[248px] sm:max-w-[390px] lg:max-w-[440px]" style={{ perspective: '900px' }}>
+            <div ref={px} className="parallax relative aspect-square">
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.38)_0%,rgba(245,158,11,.12)_42%,transparent_72%)]" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[14%] hidden rounded-full border border-white/8 sm:block" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[31%] rounded-full border border-white/8" />
+
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] select-none">
+                {ORBIT_ICONS.map((icon) => (
+                  <div
+                    key={icon.src}
+                    className="orbit-arm"
+                    style={{ '--orbit-dur': icon.dur, '--orbit-delay': icon.delay }}
+                  >
+                    <div className="absolute left-1/2 top-[3%] -translate-x-1/2 -translate-y-1/2">
+                      <div
+                        className="orbit-counter"
+                        style={{ '--orbit-dur': icon.dur, '--orbit-delay': icon.delay }}
+                      >
+                        <img
+                          src={asset(icon.src)}
+                          alt=""
+                          width={52}
+                          height={52}
+                          loading="lazy"
+                          decoding="async"
+                          draggable="false"
+                          className="h-10 w-10 rounded-xl shadow-[0_14px_34px_-10px_rgba(0,0,0,.85)] ring-1 ring-white/15 sm:h-[52px] sm:w-[52px]"
+                        />
+                      </div>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-            <div className="bob absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-              <div className="pulse-ring relative grid h-28 w-28 place-items-center rounded-[26%] bg-gradient-to-br from-violet-400 via-violet-500 to-indigo-700 shadow-[0_30px_70px_-20px_rgba(124,58,237,.8)] ring-1 ring-white/20 sm:h-36 sm:w-36">
-                {settings.logo_url
-                  ? <img src={asset(settings.logo_url)} alt="" className="h-[55%] w-[55%] object-contain" />
-                  : <span className="font-display text-5xl font-extrabold text-white sm:text-6xl">{settings.store_name.charAt(0)}</span>}
+                ))}
+              </div>
+
+              <div className="bob absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                <div ref={logoTilt} className="logo-tilt">
+                  <div className="pulse-ring logo-sweep relative grid h-24 w-24 place-items-center rounded-[26%] bg-gradient-to-br from-violet-400 via-violet-500 to-indigo-700 shadow-[0_28px_72px_-16px_rgba(124,58,237,.85),0_0_46px_-10px_rgba(245,158,11,.35)] ring-1 ring-white/25 sm:h-36 sm:w-36">
+                    {settings.logo_url
+                      ? <img src={asset(settings.logo_url)} alt="" width={78} height={78} loading="lazy" decoding="async" className="relative z-[1] h-[55%] w-[55%] object-contain" />
+                      : <span className="relative z-[1] font-display text-4xl font-extrabold text-white sm:text-6xl">{settings.store_name.charAt(0)}</span>}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
           {deal && (
-            <button onClick={() => go(`/product/${deal.id}`)} className="glass relative mx-auto -mt-1 flex w-full max-w-[340px] items-center gap-3 p-3.5 text-left">
-              <ProductImage src={deal.image_url} name={deal.name} size={42} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-[9px] font-bold uppercase tracking-[.16em] text-amber-400">Featured deal</span>
-                <span className="block truncate text-sm font-bold text-white">{deal.name}</span>
-              </span>
-              <span className="shrink-0 text-right">
-                <span className="block font-display text-base font-extrabold text-white">{settings.currency} {Number(deal.price).toLocaleString('en-US')}</span>
-                <span className="block text-[10px] text-slate-500">{deal.unit}</span>
-              </span>
-            </button>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={() => go(`/product/${deal.id}`)}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(`/product/${deal.id}`); } }}
+              onMouseEnter={() => setDealPaused(true)}
+              onMouseLeave={() => setDealPaused(false)}
+              className="glass relative mx-auto mt-3 flex w-full max-w-[360px] items-center gap-3 p-3.5 text-left hover:border-amber-400/45 sm:mt-1"
+            >
+              <div key={deal.id} className="deal-fade flex min-w-0 flex-1 items-center gap-3">
+                <ProductImage src={deal.image_url} name={deal.name} size={44} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[9px] font-bold uppercase tracking-[.16em] text-amber-400">Featured deal</span>
+                  <span className="block truncate text-sm font-bold text-white">{deal.name}</span>
+                </span>
+                <span className="shrink-0 text-right">
+                  <span className="block font-display text-base font-extrabold text-white">{settings.currency} {Number(deal.price).toLocaleString('en-US')}</span>
+                  <span className="block text-[10px] text-slate-500">{deal.unit}</span>
+                </span>
+              </div>
+              {deals.length > 1 && (
+                <button
+                  type="button"
+                  onClick={nextDeal}
+                  aria-label="Next featured deal"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-amber-400/20 hover:text-amber-300 hover:ring-amber-400/40 active:scale-95"
+                >
+                  <ChevronRight size={16} />
+                </button>
+              )}
+            </div>
           )}
         </div>
       </div>
@@ -114,10 +199,10 @@ function Categories({ products }) {
         <SectionHead eyebrow="Categories" title="Shop by" accent="category" lead="Everything we stock, grouped by what you actually need it for." />
         <div ref={ref} className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {cats.map((c, i) => (
-            <button key={c.id} data-reveal={i} onClick={() => go(`/products/${c.id}`)} className="reveal glass relative p-6 text-left" onMouseMove={cardSpotlight}>
+            <button key={c.id} data-reveal={i} onClick={() => go(`/products/${c.id}`)} className="reveal glass group relative min-h-[44px] p-6 text-left" onMouseMove={cardSpotlight}>
               <div className="flex items-start justify-between">
-                <h3 className="font-display text-base font-extrabold text-white">{c.label}</h3>
-                <ArrowRight size={16} className="mt-1 shrink-0 text-slate-600" />
+                <h3 className="font-display text-base font-extrabold text-white transition-colors group-hover:text-amber-300">{c.label}</h3>
+                <ArrowRight size={16} className="mt-1 shrink-0 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-amber-300" />
               </div>
               <p className="clamp-2 mt-2 text-sm leading-relaxed text-slate-400">{c.blurb}</p>
               <p className="mt-4 text-xs font-semibold text-amber-400">{c.n} product{c.n === 1 ? '' : 's'}</p>
@@ -253,7 +338,7 @@ function HowShort() {
             </div>
           ))}
         </div>
-        <button onClick={() => go('/how-it-works')} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-amber-400 hover:text-amber-300">
+        <button onClick={() => go('/how-it-works')} className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300 hover:underline">
           See the full walkthrough <ArrowRight size={15} />
         </button>
       </div>
@@ -291,14 +376,14 @@ function Business() {
     <section className="py-12 md:py-16">
       <div className="shell">
         <div className="glass relative overflow-hidden p-8 md:p-12" onMouseMove={cardSpotlight}>
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-amber-500/18 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 hidden h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,.22),transparent_68%)] sm:block" />
           <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <p className="text-[11px] font-bold uppercase tracking-[.2em] text-amber-400">For businesses</p>
               <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl">Licensing 5 seats or more?</h2>
               <p className="mt-3 text-base leading-relaxed text-slate-400">Volume pricing across workstation, office and creative licences, delivered on a single invoice with one point of contact and setup support for your team.</p>
             </div>
-            <button onClick={() => go('/checkout/business-quote')} className="shimmer shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110 active:scale-[.98]">
+            <button onClick={() => go('/checkout/business-quote')} className="gold-glow shimmer min-h-[48px] shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
               Request business quote
             </button>
           </div>

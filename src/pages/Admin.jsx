@@ -94,10 +94,10 @@ function ProductForm({ value, onSave, onCancel }) {
       {error && <p className="mt-5 rounded-lg bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300 ring-1 ring-rose-400/25">{error}</p>}
 
       <div className="mt-6 flex gap-3">
-        <button type="submit" disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] disabled:opacity-70">
+        <button type="submit" disabled={busy} className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save product
         </button>
-        <button type="button" onClick={onCancel} className="rounded-xl bg-white/8 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/12">Cancel</button>
+        <button type="button" onClick={onCancel} className="min-h-[44px] rounded-xl bg-white/8 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14">Cancel</button>
       </div>
     </form>
   );
@@ -175,10 +175,10 @@ export default function Admin({ products, settings, orders }) {
             )}
             <input className={`${FIELD} ${MODE === 'supabase' ? 'mt-3' : 'mt-5'}`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" required placeholder="Password" autoFocus={MODE !== 'supabase'} autoComplete="current-password" />
             {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
-            <button disabled={busy} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] disabled:opacity-70">
+            <button disabled={busy} className="gold-glow mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
               {busy && <Loader2 size={15} className="animate-spin" />} Unlock
             </button>
-            <button type="button" onClick={() => go('/')} className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-300">Back to store</button>
+            <button type="button" onClick={() => go('/')} className="mt-3 min-h-[44px] w-full text-center text-xs text-slate-500 transition hover:text-slate-300">Back to store</button>
           </form>
         </div>
       </section>
@@ -203,20 +203,20 @@ export default function Admin({ products, settings, orders }) {
       <div className="shell">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <button onClick={() => go('/')} className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white"><ArrowLeft size={15} /> Back to store</button>
+            <button onClick={() => go('/')} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 text-sm text-slate-400 transition hover:text-white"><ArrowLeft size={15} /> Back to store</button>
             <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-white md:text-3xl">Admin dashboard</h1>
             <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500">
               <Database size={12} /> {MODE === 'supabase' ? 'Connected to Supabase' : 'Local storage — add Supabase keys to go live'}
             </p>
           </div>
-          <button onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }} className="inline-flex items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 hover:text-white">
+          <button onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white">
             <LogOut size={15} /> Sign out
           </button>
         </div>
 
         <div className="no-scrollbar mt-7 flex gap-2 overflow-x-auto pb-1">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => { setTab(t.id); setEditing(null); }} className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === t.id ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:text-white'}`}>
+            <button key={t.id} onClick={() => { setTab(t.id); setEditing(null); }} className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === t.id ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>
               <t.icon size={15} /> {t.label}
             </button>
           ))}
@@ -233,7 +233,7 @@ export default function Admin({ products, settings, orders }) {
                 onSave={async (p) => { await upsertProduct(p); setEditing(null); note('Product saved.'); }}
               />
             ) : (
-              <button onClick={() => setEditing(blank())} className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14]"><Plus size={16} /> Add product</button>
+              <button onClick={() => setEditing(blank())} className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]"><Plus size={16} /> Add product</button>
             )}
 
             <div className="grid gap-3">
@@ -250,12 +250,12 @@ export default function Admin({ products, settings, orders }) {
                   </div>
                   <p className="font-display text-sm font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}<span className="ml-1 text-[11px] font-normal text-slate-500">{p.unit}</span></p>
                   <div className="flex gap-2">
-                    <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-9 w-9 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 hover:text-white"><Pencil size={15} /></button>
+                    <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
                     <button
                       disabled={busy}
                       onClick={() => { if (window.confirm(`Delete “${p.name}”?`)) run(() => deleteProduct(p.id), 'Product deleted.'); }}
                       aria-label={`Delete ${p.name}`}
-                      className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 hover:bg-rose-500/20"
+                      className="grid h-11 w-11 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
                     ><Trash2 size={15} /></button>
                   </div>
                 </div>
@@ -275,7 +275,7 @@ export default function Admin({ products, settings, orders }) {
                     value={o.status}
                     disabled={busy}
                     onChange={(e) => run(() => updateOrderStatus(o.ref, e.target.value), 'Status updated.')}
-                    className="rounded-full bg-white/8 px-3 py-1.5 text-[11px] font-semibold text-slate-200 ring-1 ring-white/12"
+                    className="min-h-[44px] rounded-full bg-white/8 px-3.5 py-2 text-[11px] font-semibold text-slate-200 ring-1 ring-white/12 transition hover:bg-white/14"
                   >
                     {['Awaiting payment', 'Payment received', 'Delivered', 'Cancelled'].map((s) => <option key={s} value={s} className="bg-[#0B1220]">{s}</option>)}
                   </select>
@@ -323,7 +323,7 @@ export default function Admin({ products, settings, orders }) {
               ))}
             </div>
 
-            <button disabled={busy} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] disabled:opacity-70">
+            <button disabled={busy} className="gold-glow mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save settings
             </button>
           </form>

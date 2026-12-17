@@ -1,37 +1,80 @@
-import { useEffect, useState } from 'react';
-import { Loader2, AlertTriangle, MessageCircle } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Loader2, AlertTriangle, MessageCircle, ArrowUp } from 'lucide-react';
 import Navbar from './components/Navbar';
 import SearchOverlay from './components/Search';
 import { Footer } from './components/Shared';
-import Home from './pages/Home';
-import Products from './pages/Products';
-import ProductDetail from './pages/ProductDetail';
-import { HowItWorks, About, Faq, Guides, Contact } from './pages/Static';
-import Checkout from './pages/Checkout';
-import OrderPlaced from './pages/OrderPlaced';
-import Admin from './pages/Admin';
 import { useData, useRoute } from './lib/hooks';
 
-function FloatingWhatsApp({ settings }) {
+const Home = lazy(() => import('./pages/Home'));
+const Products = lazy(() => import('./pages/Products'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderPlaced = lazy(() => import('./pages/OrderPlaced'));
+const Admin = lazy(() => import('./pages/Admin'));
+const HowItWorks = lazy(() => import('./pages/Static').then((m) => ({ default: m.HowItWorks })));
+const About = lazy(() => import('./pages/Static').then((m) => ({ default: m.About })));
+const Faq = lazy(() => import('./pages/Static').then((m) => ({ default: m.Faq })));
+const Guides = lazy(() => import('./pages/Static').then((m) => ({ default: m.Guides })));
+const Contact = lazy(() => import('./pages/Static').then((m) => ({ default: m.Contact })));
+
+function useScrolledPast(threshold = 400) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const on = () => setShow(window.scrollY > 400);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setShow(window.scrollY > threshold));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [threshold]);
+  return show;
+}
+
+function FloatingWhatsApp({ settings }) {
+  const show = useScrolledPast(400);
   return (
     <a
       href={`https://wa.me/${settings.whatsapp}`}
       target="_blank"
       rel="noreferrer"
       aria-label="Order on WhatsApp"
-      className={`fixed bottom-5 right-4 z-40 inline-flex items-center gap-2.5 rounded-full bg-emerald-500 py-3.5 pl-4 pr-5 font-bold text-[#052e22] shadow-2xl shadow-emerald-500/30 transition-all duration-300 hover:brightness-110 active:scale-95 sm:bottom-7 sm:right-7 ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+      className={`fixed bottom-5 right-4 z-40 inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-emerald-500 py-3 pl-4 pr-5 font-bold text-[#052e22] shadow-2xl shadow-emerald-500/30 transition-all duration-300 hover:bg-emerald-400 active:scale-95 sm:bottom-7 sm:right-7 ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
       <MessageCircle size={20} />
       <span className="hidden text-sm sm:inline">Order on WhatsApp</span>
       <span className="text-sm sm:hidden">WhatsApp</span>
     </a>
+  );
+}
+
+function BackToTop({ hasWhatsApp }) {
+  const show = useScrolledPast(400);
+  const pos = hasWhatsApp
+    ? 'bottom-[78px] right-4 sm:bottom-[88px] sm:right-7'
+    : 'bottom-5 right-4 sm:bottom-7 sm:right-7';
+
+  return (
+    <button
+      type="button"
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label="Back to top"
+      className={`fixed z-40 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#0B1220]/90 text-slate-200 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-amber-400/50 hover:bg-[#131d33] hover:text-amber-300 active:scale-95 ${pos} ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+    >
+      <ArrowUp size={17} />
+    </button>
+  );
+}
+
+function RouteFallback() {
+  return (
+    <div className="grid min-h-[60vh] place-items-center pt-28">
+      <Loader2 size={28} className="animate-spin text-amber-400" />
+    </div>
   );
 }
 
@@ -76,7 +119,7 @@ export default function App() {
           <AlertTriangle size={32} className="mx-auto text-amber-400" />
           <h1 className="mt-4 font-display text-xl font-extrabold text-white">Could not load the store</h1>
           <p className="mt-2 max-w-md text-sm text-slate-400">{error}</p>
-          <button onClick={() => window.location.reload()} className="mt-6 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15">Try again</button>
+          <button onClick={() => window.location.reload()} className="mt-6 min-h-[44px] rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15">Try again</button>
         </div>
       </div>
     );
@@ -107,12 +150,15 @@ export default function App() {
 
       <div className="relative z-10">
         <Navbar settings={settings} products={products} onSearch={() => setSearchOpen(true)} />
-        <main>{page}</main>
+        <main>
+          <Suspense fallback={<RouteFallback />}>{page}</Suspense>
+        </main>
         {!isAdmin && <Footer settings={settings} products={products} />}
       </div>
 
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} products={products} settings={settings} />
       {!isAdmin && <FloatingWhatsApp settings={settings} />}
+      <BackToTop hasWhatsApp={!isAdmin} />
     </div>
   );
 }

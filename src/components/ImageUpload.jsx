@@ -26,7 +26,7 @@ export default function ImageUpload({ value, onChange, label = 'Image' }) {
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</span>
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-white/10 bg-white/[.03] p-4">
         <div className="tile-img grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl ring-1 ring-white/12">
-          {value ? <img src={value} alt="" className="h-full w-full object-contain p-2" /> : <ImageIcon size={24} className="text-slate-600" />}
+          {value ? <img src={value} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-contain p-2" /> : <ImageIcon size={24} className="text-slate-600" />}
         </div>
 
         <div className="min-w-0 flex-1">

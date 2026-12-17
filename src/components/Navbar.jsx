@@ -21,10 +21,17 @@ export default function Navbar({ settings, products, onSearch }) {
   useBodyLock(open);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 20);
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setSolid(window.scrollY > 20));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   useEffect(() => { setOpen(false); setMenu(null); setMobileSub(null); }, [path]);
@@ -54,10 +61,10 @@ export default function Navbar({ settings, products, onSearch }) {
 
       <header ref={navRef} className={`fixed inset-x-0 top-[29px] z-50 transition-colors duration-300 ${solid ? 'border-b border-white/10 bg-[#070B14]/90 backdrop-blur-xl' : 'border-b border-transparent'}`}>
         <div className="shell flex h-16 items-center justify-between gap-3 md:h-[68px]">
-          <button onClick={() => go('/')} className="flex shrink-0 items-center gap-2.5">
+          <button onClick={() => go('/')} className="group flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl transition hover:opacity-90">
             {settings.logo_url
-              ? <img src={asset(settings.logo_url)} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
-              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>}
+              ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
+              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">N</span>}
             <span className="text-left leading-tight">
               <span className="block font-display text-[15px] font-extrabold tracking-tight text-white md:text-[17px]">{settings.store_name}</span>
               <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-amber-400/80">{settings.store_suffix}</span>
@@ -110,16 +117,16 @@ export default function Navbar({ settings, products, onSearch }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <button onClick={onSearch} aria-label="Search products" className="grid h-10 w-10 place-items-center rounded-full bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/12 hover:text-white">
+            <button onClick={onSearch} aria-label="Search products" className="grid h-11 w-11 place-items-center rounded-full bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/12 hover:text-white hover:ring-white/25 active:scale-95">
               <SearchIcon size={17} />
             </button>
-            <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="hidden h-10 w-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25 sm:grid">
+            <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="hidden h-11 w-11 place-items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25 hover:ring-emerald-400/50 active:scale-95 sm:grid">
               <MessageCircle size={17} />
             </a>
-            <button onClick={() => go('/products')} className="shimmer hidden rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] shadow-lg shadow-amber-500/25 transition hover:brightness-110 sm:block">
+            <button onClick={() => go('/products')} className="gold-glow shimmer hidden min-h-[44px] rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97] sm:block">
               Shop now
             </button>
-            <button onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-xl border border-white/12 bg-white/5 text-slate-200 xl:hidden">
+            <button onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="grid h-11 w-11 place-items-center rounded-xl border border-white/12 bg-white/5 text-slate-200 transition hover:border-white/25 hover:bg-white/10 hover:text-white active:scale-95 xl:hidden">
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
@@ -135,38 +142,38 @@ export default function Navbar({ settings, products, onSearch }) {
         <div className="fixed inset-0 z-40 xl:hidden">
           <button aria-label="Close menu" className="overlay-in absolute inset-0 bg-[#070B14]/80 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="pop-in absolute inset-x-0 top-[97px] mx-3 max-h-[calc(100vh-115px)] overflow-y-auto rounded-2xl border border-white/12 bg-[#0B1220]/98 p-3 shadow-2xl">
-            <button onClick={() => setMobileSub(mobileSub === 'p' ? null : 'p')} className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-100 active:bg-white/8">
+            <button onClick={() => setMobileSub(mobileSub === 'p' ? null : 'p')} className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 py-3 text-left text-base font-semibold text-slate-100 transition hover:bg-white/6 active:bg-white/8">
               Products <ChevronDown size={16} className={`transition-transform ${mobileSub === 'p' ? 'rotate-180' : ''}`} />
             </button>
             {mobileSub === 'p' && (
               <div className="mb-1 ml-3 border-l border-white/10 pl-3">
-                <button onClick={() => go('/products')} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-white active:bg-white/8">All products</button>
+                <button onClick={() => go('/products')} className="block min-h-[44px] w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-white transition hover:bg-white/6 active:bg-white/8">All products</button>
                 {cats.map((c) => (
-                  <button key={c.id} onClick={() => go(`/products/${c.id}`)} className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 active:bg-white/8">
+                  <button key={c.id} onClick={() => go(`/products/${c.id}`)} className="flex min-h-[44px] w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 transition hover:bg-white/6 hover:text-white active:bg-white/8">
                     {c.label} <span className="text-xs text-slate-600">{count(c.id)}</span>
                   </button>
                 ))}
               </div>
             )}
 
-            <button onClick={() => setMobileSub(mobileSub === 'g' ? null : 'g')} className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-100 active:bg-white/8">
+            <button onClick={() => setMobileSub(mobileSub === 'g' ? null : 'g')} className="flex min-h-[44px] w-full items-center justify-between rounded-xl px-4 py-3 text-left text-base font-semibold text-slate-100 transition hover:bg-white/6 active:bg-white/8">
               Guides <ChevronDown size={16} className={`transition-transform ${mobileSub === 'g' ? 'rotate-180' : ''}`} />
             </button>
             {mobileSub === 'g' && (
               <div className="mb-1 ml-3 border-l border-white/10 pl-3">
                 {GUIDES.map((g) => (
-                  <button key={g.to} onClick={() => go(g.to)} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 active:bg-white/8">{g.label}</button>
+                  <button key={g.to} onClick={() => go(g.to)} className="block min-h-[44px] w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 transition hover:bg-white/6 hover:text-white active:bg-white/8">{g.label}</button>
                 ))}
               </div>
             )}
 
             {[['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact']].map(([label, to]) => (
-              <button key={to} onClick={() => go(to)} className="block w-full rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-100 active:bg-white/8">{label}</button>
+              <button key={to} onClick={() => go(to)} className="block min-h-[44px] w-full rounded-xl px-4 py-3 text-left text-base font-semibold text-slate-100 transition hover:bg-white/6 active:bg-white/8">{label}</button>
             ))}
 
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              <button onClick={() => go('/products')} className="rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14]">Shop now</button>
-              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="grid place-items-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#052e22]">WhatsApp</a>
+              <button onClick={() => go('/products')} className="gold-glow min-h-[44px] rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">Shop now</button>
+              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="grid min-h-[44px] place-items-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#052e22] transition hover:bg-emerald-400 active:scale-[.98]">WhatsApp</a>
             </div>
           </div>
         </div>

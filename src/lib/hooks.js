@@ -101,12 +101,55 @@ export function useCounter(target, duration = 1500) {
   return [ref, value];
 }
 
-/* ---------- card spotlight ---------- */
+/* ---------- card spotlight (rAF-throttled, fine pointers only) ---------- */
+let spotlightRaf = 0;
 export function cardSpotlight(e) {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty('--cx', `${e.clientX - r.left}px`);
-  el.style.setProperty('--cy', `${e.clientY - r.top}px`);
+  const cx = e.clientX;
+  const cy = e.clientY;
+  cancelAnimationFrame(spotlightRaf);
+  spotlightRaf = requestAnimationFrame(() => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--cx', `${cx - r.left}px`);
+    el.style.setProperty('--cy', `${cy - r.top}px`);
+  });
+}
+
+/* ---------- centre logo cursor tilt (max ±18deg) ---------- */
+export function useLogoTilt(maxDeg = 18) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (!mq.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let raf = 0;
+    const onMove = (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        el.style.setProperty('--ly', `${(nx * maxDeg * 2).toFixed(2)}deg`);
+        el.style.setProperty('--lx', `${(-ny * maxDeg * 2).toFixed(2)}deg`);
+      });
+    };
+    const reset = () => {
+      cancelAnimationFrame(raf);
+      el.style.setProperty('--ly', '0deg');
+      el.style.setProperty('--lx', '0deg');
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', reset);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerleave', reset);
+      window.removeEventListener('blur', reset);
+      cancelAnimationFrame(raf);
+    };
+  }, [maxDeg]);
+  return ref;
 }
 
 /* ---------- cursor-follow parallax (hero visual) ---------- */
@@ -149,7 +192,7 @@ export function useScrollProgress() {
     };
     on();
     window.addEventListener('scroll', on, { passive: true });
-    window.addEventListener('resize', on);
+    window.addEventListener('resize', on, { passive: true });
     return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, []);
   return p;

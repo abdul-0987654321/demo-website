@@ -23,7 +23,7 @@ export default function Checkout({ productId, products, settings }) {
     return (
       <section className="shell py-48 text-center">
         <h1 className="font-display text-2xl font-extrabold text-white">Product not found</h1>
-        <button onClick={() => go('/products')} className="mt-6 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15">All products</button>
+        <button onClick={() => go('/products')} className="mt-6 min-h-[44px] rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/16">All products</button>
       </section>
     );
   }
@@ -76,7 +76,7 @@ export default function Checkout({ productId, products, settings }) {
   return (
     <section className="pt-[120px] pb-20 md:pt-[150px]">
       <div className="shell">
-        <button onClick={() => go(isQuote ? '/' : `/product/${product.id}`)} className="inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition hover:text-white">
+        <button onClick={() => go(isQuote ? '/' : `/product/${product.id}`)} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 text-sm font-medium text-slate-400 transition hover:text-white">
           <ArrowLeft size={15} /> Back
         </button>
 
@@ -138,7 +138,7 @@ export default function Checkout({ productId, products, settings }) {
 
             {error && <p className="mt-5 rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 ring-1 ring-rose-400/25">{error}</p>}
 
-            <button type="submit" disabled={busy} className="shimmer mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110 active:scale-[.99] disabled:opacity-70">
+            <button type="submit" disabled={busy} className="gold-glow shimmer mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
               {busy && <Loader2 size={17} className="animate-spin" />}
               {busy ? 'Placing order…' : isQuote ? 'Request quote' : 'Place order & get payment details'}
             </button>
