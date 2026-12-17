@@ -1,0 +1,176 @@
+/* ------------------------------------------------------------------
+   Data layer.
+   Supabase when src/lib/supabase-config.js is filled in,
+   browser storage otherwise. Nothing else in the app touches either.
+-------------------------------------------------------------------*/
+import { SUPABASE_URL, SUPABASE_ANON_KEY, IS_CONFIGURED } from './supabase-config';
+import { SEED_PRODUCTS, SEED_SETTINGS } from './seed';
+
+const LOCAL_KEY = 'novakey.store.v2';
+export const MODE = IS_CONFIGURED ? 'supabase' : 'local';
+
+/* ---------- events ---------- */
+const EVENT = 'novakey:changed';
+export function onChange(cb) {
+  window.addEventListener(EVENT, cb);
+  window.addEventListener('storage', cb);
+  return () => {
+    window.removeEventListener(EVENT, cb);
+    window.removeEventListener('storage', cb);
+  };
+}
+function emit() { window.dispatchEvent(new Event(EVENT)); }
+
+/* ---------- supabase REST ---------- */
+async function sb(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation',
+      ...(options.headers || {}),
+    },
+  });
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  return res.status === 204 ? null : res.json();
+}
+
+/* ---------- local fallback ---------- */
+function localRead() {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (!raw) return { products: SEED_PRODUCTS, settings: SEED_SETTINGS, orders: [] };
+    const p = JSON.parse(raw);
+    return {
+      products: Array.isArray(p.products) && p.products.length ? p.products : SEED_PRODUCTS,
+      settings: { ...SEED_SETTINGS, ...(p.settings || {}) },
+      orders: Array.isArray(p.orders) ? p.orders : [],
+    };
+  } catch {
+    return { products: SEED_PRODUCTS, settings: SEED_SETTINGS, orders: [] };
+  }
+}
+function localWrite(next) {
+  try { localStorage.setItem(LOCAL_KEY, JSON.stringify(next)); } catch { /* quota / private mode */ }
+  emit();
+}
+
+/* ---------- public API ---------- */
+export async function loadAll() {
+  if (MODE === 'local') return localRead();
+  const [products, settingsRows, orders] = await Promise.all([
+    sb('products?select=*&order=sort.asc'),
+    sb('settings?select=*&id=eq.1'),
+    sb('orders?select=*&order=created_at.desc&limit=200'),
+  ]);
+  return {
+    products: products?.length ? products : SEED_PRODUCTS,
+    settings: { ...SEED_SETTINGS, ...(settingsRows?.[0] || {}) },
+    orders: orders || [],
+  };
+}
+
+export async function upsertProduct(product) {
+  if (MODE === 'local') {
+    const s = localRead();
+    const exists = s.products.some((p) => p.id === product.id);
+    localWrite({ ...s, products: exists ? s.products.map((p) => (p.id === product.id ? product : p)) : [...s.products, product] });
+    return product;
+  }
+  const [row] = await sb('products?on_conflict=id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify(product),
+  });
+  emit();
+  return row;
+}
+
+export async function deleteProduct(id) {
+  if (MODE === 'local') {
+    const s = localRead();
+    localWrite({ ...s, products: s.products.filter((p) => p.id !== id) });
+    return;
+  }
+  await sb(`products?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  emit();
+}
+
+export async function saveSettings(settings) {
+  if (MODE === 'local') {
+    const s = localRead();
+    localWrite({ ...s, settings: { ...s.settings, ...settings } });
+    return;
+  }
+  await sb('settings?on_conflict=id', {
+    method: 'POST',
+    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+    body: JSON.stringify({ ...settings, id: 1 }),
+  });
+  emit();
+}
+
+export async function createOrder(order) {
+  if (MODE === 'local') {
+    const s = localRead();
+    localWrite({ ...s, orders: [order, ...s.orders].slice(0, 200) });
+    return order;
+  }
+  const [row] = await sb('orders', { method: 'POST', body: JSON.stringify(order) });
+  emit();
+  return row;
+}
+
+export async function updateOrderStatus(ref, status) {
+  if (MODE === 'local') {
+    const s = localRead();
+    localWrite({ ...s, orders: s.orders.map((o) => (o.ref === ref ? { ...o, status } : o)) });
+    return;
+  }
+  await sb(`orders?ref=eq.${encodeURIComponent(ref)}`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  emit();
+}
+
+/* ---------- image upload ----------
+   Supabase Storage when configured, otherwise an inline data URL
+   so the admin still works on a static host.                      */
+export async function uploadImage(file) {
+  if (!file) throw new Error('No file selected.');
+  if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+  if (file.size > 2 * 1024 * 1024) throw new Error('Image must be under 2 MB.');
+
+  if (MODE === 'local') {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result));
+      fr.onerror = () => reject(new Error('Could not read that file.'));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+  const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/product-images/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': file.type,
+      'x-upsert': 'true',
+    },
+    body: file,
+  });
+  if (!res.ok) throw new Error(`Upload failed: ${res.status} ${await res.text()}`);
+  return `${SUPABASE_URL}/storage/v1/object/public/product-images/${path}`;
+}
+
+export function newOrderRef() {
+  return `NK-${Math.floor(100000 + Math.random() * 900000)}`;
+}
+
+export async function resetLocal() {
+  try { localStorage.removeItem(LOCAL_KEY); } catch { /* ignore */ }
+  emit();
+}

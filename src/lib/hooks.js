@@ -1,50 +1,49 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { getState } from './store';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { loadAll, onChange } from './db';
 
-/* ---- hash router (works on GitHub Pages subpaths) ---- */
+/* ---------- hash router ---------- */
 export function useRoute() {
   const [hash, setHash] = useState(() => window.location.hash || '#/');
   useEffect(() => {
-    const onHash = () => setHash(window.location.hash || '#/');
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const on = () => setHash(window.location.hash || '#/');
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
   }, []);
   const path = hash.replace(/^#/, '') || '/';
-  const [, head = '', tail = ''] = path.split('/');
-  return { path, head, tail };
+  const [clean, anchor] = path.split('#');
+  const parts = clean.split('/').filter(Boolean);
+  return { path: clean, parts, anchor };
 }
 
-export function go(path) {
-  window.location.hash = path;
-  window.scrollTo({ top: 0, behavior: 'auto' });
+export function go(to) {
+  const [p, a] = to.split('#');
+  window.location.hash = a ? `${p}#${a}` : p;
+  if (!a) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
-/* ---- live store subscription ---- */
-function subscribe(cb) {
-  window.addEventListener('novakey:store', cb);
-  window.addEventListener('storage', cb);
-  return () => {
-    window.removeEventListener('novakey:store', cb);
-    window.removeEventListener('storage', cb);
-  };
-}
-let cached = null;
-let cachedKey = '';
-function snapshot() {
-  const s = getState();
-  const key = JSON.stringify(s);
-  if (key !== cachedKey) {
-    cachedKey = key;
-    cached = s;
-  }
-  return cached;
-}
-export function useStore() {
-  return useSyncExternalStore(subscribe, snapshot, snapshot);
+/* ---------- data ---------- */
+export function useData() {
+  const [state, setState] = useState({ products: [], settings: null, orders: [], loading: true, error: null });
+
+  const refresh = useCallback(async () => {
+    try {
+      const data = await loadAll();
+      setState({ ...data, loading: false, error: null });
+    } catch (e) {
+      setState((s) => ({ ...s, loading: false, error: e.message || 'Could not load data.' }));
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+    return onChange(refresh);
+  }, [refresh]);
+
+  return { ...state, refresh };
 }
 
-/* ---- reveal on scroll, with stagger ---- */
-export function useReveal() {
+/* ---------- reveal on scroll ---------- */
+export function useReveal(deps = []) {
   const ref = useRef(null);
   useEffect(() => {
     const root = ref.current;
@@ -55,69 +54,54 @@ export function useReveal() {
       items.forEach((el) => el.classList.add('in'));
       return undefined;
     }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const i = Number(entry.target.dataset.reveal) || 0;
-          entry.target.style.animationDelay = `${Math.min(i, 8) * 80}ms`;
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.12 }
-    );
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.style.animationDelay = `${Math.min(Number(e.target.dataset.reveal) || 0, 8) * 70}ms`;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
     items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
+    const safety = setTimeout(() => items.forEach((el) => el.classList.add('in')), 2500);
+    return () => { io.disconnect(); clearTimeout(safety); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
   return ref;
 }
 
-/* ---- count-up when visible ---- */
-export function useCounter(target, duration = 1600) {
+/* ---------- counter ---------- */
+export function useCounter(target, duration = 1500) {
   const ref = useRef(null);
   const [value, setValue] = useState(0);
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce || !('IntersectionObserver' in window)) {
-      setValue(target);
-      return undefined;
-    }
-    let raf = 0;
-    let started = false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setValue(target); return undefined; }
+    let raf = 0; let started = false;
     const run = () => {
       if (started) return;
       started = true;
-      io.disconnect();
-      const start = performance.now();
+      const t0 = performance.now();
       const tick = (now) => {
-        const p = Math.min((now - start) / duration, 1);
-        const eased = 1 - (1 - p) ** 3;
-        setValue(Math.round(target * eased));
-        if (p < 1) raf = requestAnimationFrame(tick);
-        else setValue(target);
+        const p = Math.min((now - t0) / duration, 1);
+        setValue(Math.round(target * (1 - (1 - p) ** 3)));
+        if (p < 1) raf = requestAnimationFrame(tick); else setValue(target);
       };
       raf = requestAnimationFrame(tick);
     };
-    const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) run(); }, { threshold: 0.35 });
-    io.observe(el);
-    /* safety net: never leave the number sitting at 0 */
-    const fallback = setTimeout(run, 1400);
-    /* hard guarantee: if rAF never progresses, show the real figure anyway */
-    const hardStop = setTimeout(() => { cancelAnimationFrame(raf); setValue(target); }, 1400 + duration + 600);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-      clearTimeout(fallback);
-      clearTimeout(hardStop);
-    };
+    const io = 'IntersectionObserver' in window
+      ? new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); run(); } }, { threshold: 0.35 })
+      : null;
+    io?.observe(el);
+    const fb = setTimeout(run, 1200);
+    const hard = setTimeout(() => { cancelAnimationFrame(raf); setValue(target); }, 1200 + duration + 600);
+    return () => { io?.disconnect(); cancelAnimationFrame(raf); clearTimeout(fb); clearTimeout(hard); };
   }, [target, duration]);
   return [ref, value];
 }
 
-/* ---- per-card spotlight position ---- */
+/* ---------- card spotlight ---------- */
 export function cardSpotlight(e) {
   const el = e.currentTarget;
   const r = el.getBoundingClientRect();
@@ -125,31 +109,53 @@ export function cardSpotlight(e) {
   el.style.setProperty('--cy', `${e.clientY - r.top}px`);
 }
 
-/* ---- scroll progress 0..1 ---- */
+/* ---------- cursor-follow parallax (hero visual) ---------- */
+export function useParallax(strength = 22) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (!mq.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let raf = 0;
+    const onMove = (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const nx = e.clientX / window.innerWidth - 0.5;
+        const ny = e.clientY / window.innerHeight - 0.5;
+        el.style.setProperty('--px', `${(-nx * strength).toFixed(2)}px`);
+        el.style.setProperty('--py', `${(-ny * strength).toFixed(2)}px`);
+        el.style.setProperty('--rx', `${(ny * 7).toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${(-nx * 7).toFixed(2)}deg`);
+      });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
+  }, [strength]);
+  return ref;
+}
+
+/* ---------- scroll progress ---------- */
 export function useScrollProgress() {
   const [p, setP] = useState(0);
   useEffect(() => {
     let raf = 0;
-    const onScroll = () => {
+    const on = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const h = document.documentElement.scrollHeight - window.innerHeight;
         setP(h > 0 ? Math.min(window.scrollY / h, 1) : 0);
       });
     };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      cancelAnimationFrame(raf);
-    };
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
   }, []);
   return p;
 }
 
-/* ---- lock body scroll ---- */
+/* ---------- body scroll lock ---------- */
 export function useBodyLock(active) {
   useEffect(() => {
     if (!active) return undefined;

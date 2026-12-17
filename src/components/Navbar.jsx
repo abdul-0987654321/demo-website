@@ -1,82 +1,125 @@
-import { useEffect, useState } from 'react';
-import { Menu, X, MessageCircle, ShieldCheck, LayoutDashboard } from 'lucide-react';
-import { go, useScrollProgress, useBodyLock } from '../lib/hooks';
+import { useEffect, useRef, useState } from 'react';
+import { Menu, X, MessageCircle, Search as SearchIcon, ChevronDown, Check } from 'lucide-react';
+import { go, useScrollProgress, useBodyLock, useRoute } from '../lib/hooks';
+import { CATEGORIES } from '../lib/seed';
 
-const LINKS = [
-  { label: 'Products', to: '/#catalog' },
-  { label: 'How it works', to: '/#how' },
-  { label: 'FAQ', to: '/#faq' },
-  { label: 'Contact', to: '/#contact' },
+const TICKER = ['100% Genuine', 'Instant Delivery', 'Warranty on Every Order', '5,000+ Customers'];
+
+const GUIDES = [
+  { label: 'Activation guides', to: '/guides/activation' },
+  { label: 'Download guides', to: '/guides/download' },
 ];
 
-export default function Navbar({ settings }) {
+export default function Navbar({ settings, products, onSearch }) {
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(null);
   const [solid, setSolid] = useState(false);
+  const [mobileSub, setMobileSub] = useState(null);
   const progress = useScrollProgress();
+  const { path } = useRoute();
+  const navRef = useRef(null);
   useBodyLock(open);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 24);
+    const onScroll = () => setSolid(window.scrollY > 20);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const jump = (to) => {
-    setOpen(false);
-    const [path, id] = to.split('#');
-    if (window.location.hash.replace('#', '') !== (path || '/')) {
-      window.location.hash = path || '/';
-    }
-    requestAnimationFrame(() => {
-      const el = id && document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      else window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  };
+  useEffect(() => { setOpen(false); setMenu(null); setMobileSub(null); }, [path]);
+
+  useEffect(() => {
+    const onDoc = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setMenu(null); };
+    document.addEventListener('pointerdown', onDoc);
+    return () => document.removeEventListener('pointerdown', onDoc);
+  }, []);
+
+  const count = (id) => products.filter((p) => p.category === id).length;
+  const cats = CATEGORIES.filter((c) => count(c.id) > 0);
+  const active = (to) => path === to || (to !== '/' && path.startsWith(to));
 
   return (
     <>
-      <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${solid ? 'bg-[#070B14]/85 backdrop-blur-xl border-b border-white/10' : 'border-b border-transparent'}`}>
-        <div className="shell flex h-16 items-center justify-between gap-3 md:h-20">
-          <button onClick={() => jump('/')} className="flex shrink-0 items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>
+      {/* ticker strip */}
+      <div className="fixed inset-x-0 top-0 z-50 overflow-hidden border-b border-white/10 bg-[#0B1220] py-1.5">
+        <div className="marquee" aria-hidden="true">
+          {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, i) => (
+            <span key={i} className="flex shrink-0 items-center gap-1.5 px-5 text-[11px] font-medium text-slate-400">
+              <Check size={11} className="text-teal-400" />{t}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <header ref={navRef} className={`fixed inset-x-0 top-[29px] z-50 transition-colors duration-300 ${solid ? 'border-b border-white/10 bg-[#070B14]/90 backdrop-blur-xl' : 'border-b border-transparent'}`}>
+        <div className="shell flex h-16 items-center justify-between gap-3 md:h-[68px]">
+          <button onClick={() => go('/')} className="flex shrink-0 items-center gap-2.5">
+            {settings.logo_url
+              ? <img src={settings.logo_url} alt={settings.store_name} className="h-9 w-auto max-w-[150px] object-contain" />
+              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>}
             <span className="text-left leading-tight">
-              <span className="block font-display text-base font-extrabold tracking-tight text-white md:text-lg">{settings.storeName}</span>
-              <span className="block text-[10px] font-medium uppercase tracking-[.18em] text-amber-400/80">{settings.storeSuffix}</span>
+              <span className="block font-display text-[15px] font-extrabold tracking-tight text-white md:text-[17px]">{settings.store_name}</span>
+              <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-amber-400/80">{settings.store_suffix}</span>
             </span>
           </button>
 
-          <nav className="hidden items-center gap-1 lg:flex">
-            {LINKS.map((l) => (
-              <button key={l.label} onClick={() => jump(l.to)} className="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:bg-white/5 hover:text-white">
-                {l.label}
+          {/* desktop nav */}
+          <nav className="hidden items-center gap-0.5 xl:flex">
+            <div className="relative">
+              <button
+                onClick={() => setMenu(menu === 'products' ? null : 'products')}
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white ${active('/products') ? 'text-white' : 'text-slate-300'}`}
+              >
+                Products <ChevronDown size={14} className={`transition-transform ${menu === 'products' ? 'rotate-180' : ''}`} />
               </button>
+              {menu === 'products' && (
+                <div className="pop-in absolute left-0 top-full w-[300px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B1220]/98 p-2 shadow-2xl">
+                  <button onClick={() => go('/products')} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/6">
+                    All products <span className="text-xs text-slate-500">{products.length}</span>
+                  </button>
+                  <div className="my-1 h-px bg-white/8" />
+                  {cats.map((c) => (
+                    <button key={c.id} onClick={() => go(`/products/${c.id}`)} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-slate-300 hover:bg-white/6 hover:text-white">
+                      {c.label} <span className="text-xs text-slate-600">{count(c.id)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                onClick={() => setMenu(menu === 'guides' ? null : 'guides')}
+                className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white ${active('/guides') ? 'text-white' : 'text-slate-300'}`}
+              >
+                Guides <ChevronDown size={14} className={`transition-transform ${menu === 'guides' ? 'rotate-180' : ''}`} />
+              </button>
+              {menu === 'guides' && (
+                <div className="pop-in absolute left-0 top-full w-[240px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B1220]/98 p-2 shadow-2xl">
+                  {GUIDES.map((g) => (
+                    <button key={g.to} onClick={() => go(g.to)} className="block w-full rounded-xl px-3.5 py-2.5 text-left text-sm text-slate-300 hover:bg-white/6 hover:text-white">{g.label}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {[['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact']].map(([label, to]) => (
+              <button key={to} onClick={() => go(to)} className={`rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white ${active(to) ? 'text-white' : 'text-slate-300'}`}>{label}</button>
             ))}
           </nav>
 
           <div className="flex items-center gap-2">
-            <a
-              href={`https://wa.me/${settings.whatsapp}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Chat on WhatsApp"
-              className="hidden h-10 w-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25 sm:grid"
-            >
-              <MessageCircle size={18} />
+            <button onClick={onSearch} aria-label="Search products" className="grid h-10 w-10 place-items-center rounded-full bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/12 hover:text-white">
+              <SearchIcon size={17} />
+            </button>
+            <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="hidden h-10 w-10 place-items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25 sm:grid">
+              <MessageCircle size={17} />
             </a>
-            <button
-              onClick={() => jump('/#catalog')}
-              className="shimmer hidden rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] shadow-lg shadow-amber-500/25 transition hover:brightness-110 sm:block"
-            >
+            <button onClick={() => go('/products')} className="shimmer hidden rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] shadow-lg shadow-amber-500/25 transition hover:brightness-110 sm:block">
               Shop now
             </button>
-            <button
-              onClick={() => setOpen((v) => !v)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
-              className="grid h-10 w-10 place-items-center rounded-xl border border-white/12 bg-white/5 text-slate-200 lg:hidden"
-            >
+            <button onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="grid h-10 w-10 place-items-center rounded-xl border border-white/12 bg-white/5 text-slate-200 xl:hidden">
               {open ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
@@ -87,25 +130,44 @@ export default function Navbar({ settings }) {
         </div>
       </header>
 
+      {/* mobile drawer */}
       {open && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <button aria-label="Close menu" className="fade-in absolute inset-0 bg-[#070B14]/75 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <div className="drawer-down absolute inset-x-0 top-16 mx-4 rounded-2xl border border-white/12 bg-[#0B1220]/97 p-3 shadow-2xl">
-            {LINKS.map((l) => (
-              <button key={l.label} onClick={() => jump(l.to)} className="block w-full rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-200 active:bg-white/8">
-                {l.label}
-              </button>
-            ))}
-            <button onClick={() => { setOpen(false); go('/admin'); }} className="flex w-full items-center gap-2 rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-400 active:bg-white/8">
-              <LayoutDashboard size={16} /> Admin dashboard
+        <div className="fixed inset-0 z-40 xl:hidden">
+          <button aria-label="Close menu" className="overlay-in absolute inset-0 bg-[#070B14]/80 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <div className="pop-in absolute inset-x-0 top-[97px] mx-3 max-h-[calc(100vh-115px)] overflow-y-auto rounded-2xl border border-white/12 bg-[#0B1220]/98 p-3 shadow-2xl">
+            <button onClick={() => setMobileSub(mobileSub === 'p' ? null : 'p')} className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-100 active:bg-white/8">
+              Products <ChevronDown size={16} className={`transition-transform ${mobileSub === 'p' ? 'rotate-180' : ''}`} />
             </button>
+            {mobileSub === 'p' && (
+              <div className="mb-1 ml-3 border-l border-white/10 pl-3">
+                <button onClick={() => go('/products')} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-white active:bg-white/8">All products</button>
+                {cats.map((c) => (
+                  <button key={c.id} onClick={() => go(`/products/${c.id}`)} className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 active:bg-white/8">
+                    {c.label} <span className="text-xs text-slate-600">{count(c.id)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <button onClick={() => setMobileSub(mobileSub === 'g' ? null : 'g')} className="flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-100 active:bg-white/8">
+              Guides <ChevronDown size={16} className={`transition-transform ${mobileSub === 'g' ? 'rotate-180' : ''}`} />
+            </button>
+            {mobileSub === 'g' && (
+              <div className="mb-1 ml-3 border-l border-white/10 pl-3">
+                {GUIDES.map((g) => (
+                  <button key={g.to} onClick={() => go(g.to)} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-300 active:bg-white/8">{g.label}</button>
+                ))}
+              </div>
+            )}
+
+            {[['How it works', '/how-it-works'], ['About', '/about'], ['FAQ', '/faq'], ['Contact', '/contact']].map(([label, to]) => (
+              <button key={to} onClick={() => go(to)} className="block w-full rounded-xl px-4 py-3.5 text-left text-base font-semibold text-slate-100 active:bg-white/8">{label}</button>
+            ))}
+
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              <button onClick={() => jump('/#catalog')} className="rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14]">Shop now</button>
+              <button onClick={() => go('/products')} className="rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14]">Shop now</button>
               <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="grid place-items-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#052e22]">WhatsApp</a>
             </div>
-            <p className="flex items-center justify-center gap-1.5 pt-3 text-[11px] text-slate-500">
-              <ShieldCheck size={12} /> Demo store — no real payments
-            </p>
           </div>
         </div>
       )}

@@ -1,0 +1,110 @@
+import { ArrowLeft, Check, ShieldCheck, Clock, MessageCircle, ArrowRight, Package } from 'lucide-react';
+import ProductImage from '../components/ProductImage';
+import ProductCard from '../components/ProductCard';
+import { SectionHead, FinalCta } from '../components/Shared';
+import { go, useReveal, cardSpotlight } from '../lib/hooks';
+import { CATEGORIES } from '../lib/seed';
+
+export default function ProductDetail({ id, products, settings }) {
+  const p = products.find((x) => x.id === id);
+  const ref = useReveal([id]);
+
+  if (!p) {
+    return (
+      <section className="shell py-48 text-center">
+        <Package size={34} className="mx-auto text-slate-600" />
+        <h1 className="mt-4 font-display text-2xl font-extrabold text-white">Product not found</h1>
+        <button onClick={() => go('/products')} className="mt-6 rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15">All products</button>
+      </section>
+    );
+  }
+
+  const cat = CATEGORIES.find((c) => c.id === p.category);
+  const off = p.compare_at > p.price ? Math.round((1 - p.price / p.compare_at) * 100) : 0;
+  const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3);
+
+  return (
+    <>
+      <section className="pt-[120px] pb-14 md:pt-[150px]">
+        <div className="shell">
+          <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
+            <button onClick={() => go('/products')} className="inline-flex items-center gap-1.5 hover:text-white"><ArrowLeft size={14} /> Products</button>
+            <span>/</span>
+            {cat && <><button onClick={() => go(`/products/${cat.id}`)} className="hover:text-white">{cat.label}</button><span>/</span></>}
+            <span className="text-slate-400">{p.name}</span>
+          </nav>
+
+          <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_.85fr] lg:items-start">
+            <div className="sheet-up glass relative p-7 md:p-10">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <ProductImage src={p.image_url} name={p.name} size={88} rounded="20%" />
+                {p.badge && <span className="rounded-full bg-amber-400/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/25">{p.badge}</span>}
+              </div>
+              <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">{cat?.label}</p>
+              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{p.name}</h1>
+              <p className="mt-3 text-base leading-relaxed text-slate-400">{p.tagline}</p>
+              {p.description && <p className="mt-5 border-t border-white/10 pt-5 text-[15px] leading-relaxed text-slate-300">{p.description}</p>}
+
+              <h2 className="mt-7 font-display text-sm font-bold uppercase tracking-wider text-white">What’s included</h2>
+              <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                {(p.features || []).map((f) => (
+                  <li key={f} className="flex items-start gap-2.5 text-sm text-slate-300">
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal-400/15 text-teal-300"><Check size={12} /></span>{f}
+                  </li>
+                ))}
+              </ul>
+
+              <dl className="mt-7 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-3">
+                {[['Delivery', p.delivery], ['Licence term', p.unit === 'lifetime' ? 'Lifetime' : 'Yearly'], ['Availability', p.stock || 'In stock']].map(([k, v]) => (
+                  <div key={k}><dt className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{k}</dt><dd className="mt-1 text-sm font-semibold text-white">{v}</dd></div>
+                ))}
+              </dl>
+            </div>
+
+            <aside className="sheet-up glass relative p-6 lg:sticky lg:top-[120px]" style={{ animationDelay: '90ms' }}>
+              <div className="flex flex-wrap items-end gap-x-2.5 gap-y-1">
+                <span className="font-display text-4xl font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}</span>
+                <span className="pb-1.5 text-sm text-slate-500">{p.unit}</span>
+              </div>
+              {off > 0 && (
+                <p className="mt-2 flex items-center gap-2 text-sm">
+                  <s className="text-slate-600">{settings.currency} {Number(p.compare_at).toLocaleString('en-US')}</s>
+                  <span className="rounded bg-teal-400/15 px-2 py-0.5 text-xs font-bold text-teal-300">Save {off}%</span>
+                </p>
+              )}
+
+              <button onClick={() => go(`/checkout/${p.id}`)} className="shimmer mt-6 w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110 active:scale-[.99]">
+                Order now
+              </button>
+              <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi, I'd like to ask about ${p.name}.`)}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 px-6 py-3.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25">
+                <MessageCircle size={17} /> Ask on WhatsApp
+              </a>
+
+              <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm text-slate-400">
+                <li className="flex items-start gap-2.5"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-teal-400" /> Genuine licence with warranty</li>
+                <li className="flex items-start gap-2.5"><Clock size={15} className="mt-0.5 shrink-0 text-amber-400" /> Usually delivered within minutes</li>
+                <li className="flex items-start gap-2.5"><MessageCircle size={15} className="mt-0.5 shrink-0 text-emerald-400" /> Setup help included</li>
+              </ul>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      {!!related.length && (
+        <section className="pb-16 md:pb-20">
+          <div className="shell">
+            <SectionHead eyebrow="Related" title="More in" accent={cat?.label} tone="teal" />
+            <div ref={ref} className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((r, i) => <ProductCard key={r.id} product={r} settings={settings} index={i} />)}
+            </div>
+            <button onClick={() => go('/products')} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-amber-400 hover:text-amber-300">
+              See all products <ArrowRight size={15} />
+            </button>
+          </div>
+        </section>
+      )}
+
+      <FinalCta settings={settings} />
+    </>
+  );
+}
