@@ -133,6 +133,19 @@ export async function updateOrderStatus(ref, status) {
   emit();
 }
 
+const LOCAL_ADMIN_PASSWORD = 'demo123';
+
+export async function verifyAdminPassword(password) {
+  if (MODE === 'local') {
+    return password === LOCAL_ADMIN_PASSWORD;
+  }
+  const ok = await sb('rpc/verify_admin_password', {
+    method: 'POST',
+    body: JSON.stringify({ candidate: password }),
+  });
+  return Boolean(ok);
+}
+
 /* ---------- image upload ----------
    Supabase Storage when configured, otherwise an inline data URL
    so the admin still works on a static host.                      */

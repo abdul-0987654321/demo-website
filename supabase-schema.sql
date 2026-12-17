@@ -2,6 +2,12 @@
 -- Matches src/lib/db.js and src/lib/seed.js verbatim.
 
 -- ============================================================================
+-- 0. EXTENSIONS
+-- ============================================================================
+
+create extension if not exists pgcrypto;
+
+-- ============================================================================
 -- 1. TABLES
 -- ============================================================================
 
@@ -35,9 +41,16 @@ create table if not exists public.settings (
   instagram text,
   facebook text,
   currency text,
-  admin_password text,
   logo_url text,
   payments jsonb
+);
+
+-- Ensure legacy admin_password column is removed if upgrading an existing table
+alter table public.settings drop column if exists admin_password;
+
+create table if not exists public.admin_auth (
+  id int primary key,
+  password_hash text
 );
 
 create table if not exists public.orders (
@@ -67,9 +80,10 @@ create table if not exists public.orders (
 
 alter table public.products enable row level security;
 alter table public.settings enable row level security;
+alter table public.admin_auth enable row level security;
 alter table public.orders enable row level security;
 
--- products: allow anon select, insert, update, delete
+-- products: anon select only; authenticated full access
 drop policy if exists "products_anon_select" on public.products;
 create policy "products_anon_select"
   on public.products for select
@@ -77,25 +91,35 @@ create policy "products_anon_select"
   using (true);
 
 drop policy if exists "products_anon_insert" on public.products;
-create policy "products_anon_insert"
+drop policy if exists "products_anon_update" on public.products;
+drop policy if exists "products_anon_delete" on public.products;
+
+drop policy if exists "products_auth_select" on public.products;
+create policy "products_auth_select"
+  on public.products for select
+  to authenticated
+  using (true);
+
+drop policy if exists "products_auth_insert" on public.products;
+create policy "products_auth_insert"
   on public.products for insert
-  to anon
+  to authenticated
   with check (true);
 
-drop policy if exists "products_anon_update" on public.products;
-create policy "products_anon_update"
+drop policy if exists "products_auth_update" on public.products;
+create policy "products_auth_update"
   on public.products for update
-  to anon
+  to authenticated
   using (true)
   with check (true);
 
-drop policy if exists "products_anon_delete" on public.products;
-create policy "products_anon_delete"
+drop policy if exists "products_auth_delete" on public.products;
+create policy "products_auth_delete"
   on public.products for delete
-  to anon
+  to authenticated
   using (true);
 
--- settings: allow anon select, insert, update, delete
+-- settings: anon select only; authenticated full access
 drop policy if exists "settings_anon_select" on public.settings;
 create policy "settings_anon_select"
   on public.settings for select
@@ -103,26 +127,37 @@ create policy "settings_anon_select"
   using (true);
 
 drop policy if exists "settings_anon_insert" on public.settings;
-create policy "settings_anon_insert"
+drop policy if exists "settings_anon_update" on public.settings;
+drop policy if exists "settings_anon_delete" on public.settings;
+
+drop policy if exists "settings_auth_select" on public.settings;
+create policy "settings_auth_select"
+  on public.settings for select
+  to authenticated
+  using (true);
+
+drop policy if exists "settings_auth_insert" on public.settings;
+create policy "settings_auth_insert"
   on public.settings for insert
-  to anon
+  to authenticated
   with check (true);
 
-drop policy if exists "settings_anon_update" on public.settings;
-create policy "settings_anon_update"
+drop policy if exists "settings_auth_update" on public.settings;
+create policy "settings_auth_update"
   on public.settings for update
-  to anon
+  to authenticated
   using (true)
   with check (true);
 
-drop policy if exists "settings_anon_delete" on public.settings;
-create policy "settings_anon_delete"
+drop policy if exists "settings_auth_delete" on public.settings;
+create policy "settings_auth_delete"
   on public.settings for delete
-  to anon
+  to authenticated
   using (true);
 
--- orders: allow anon insert, plus anon select & update required by db.js
--- (createOrder uses Prefer: return=representation, loadAll & updateOrderStatus read/patch orders)
+-- admin_auth: RLS enabled with zero anon policies (unreadable from browser)
+
+-- orders: anon insert, select & update preserved for checkout & db.js
 drop policy if exists "orders_anon_insert" on public.orders;
 create policy "orders_anon_insert"
   on public.orders for insert
@@ -143,7 +178,28 @@ create policy "orders_anon_update"
   with check (true);
 
 -- ============================================================================
--- 3. STORAGE BUCKET (product-images)
+-- 3. ADMIN PASSWORD VERIFICATION RPC
+-- ============================================================================
+
+create or replace function public.verify_admin_password(candidate text)
+returns boolean
+language sql
+security definer
+set search_path = public, extensions
+as $$
+  select exists (
+    select 1
+    from public.admin_auth
+    where id = 1
+      and password_hash = crypt(candidate, password_hash)
+  );
+$$;
+
+revoke all on function public.verify_admin_password(text) from public;
+grant execute on function public.verify_admin_password(text) to anon;
+
+-- ============================================================================
+-- 4. STORAGE BUCKET (product-images)
 -- ============================================================================
 
 insert into storage.buckets (id, name, public)
@@ -157,20 +213,23 @@ create policy "product_images_public_read"
   using (bucket_id = 'product-images');
 
 drop policy if exists "product_images_anon_insert" on storage.objects;
-create policy "product_images_anon_insert"
+drop policy if exists "product_images_anon_update" on storage.objects;
+
+drop policy if exists "product_images_auth_insert" on storage.objects;
+create policy "product_images_auth_insert"
   on storage.objects for insert
-  to anon
+  to authenticated
   with check (bucket_id = 'product-images');
 
-drop policy if exists "product_images_anon_update" on storage.objects;
-create policy "product_images_anon_update"
+drop policy if exists "product_images_auth_update" on storage.objects;
+create policy "product_images_auth_update"
   on storage.objects for update
-  to anon
+  to authenticated
   using (bucket_id = 'product-images')
   with check (bucket_id = 'product-images');
 
 -- ============================================================================
--- 4. SEED DATA (VERBATIM FROM src/lib/seed.js)
+-- 5. SEED DATA (VERBATIM FROM src/lib/seed.js)
 -- ============================================================================
 
 insert into public.products (
@@ -451,7 +510,7 @@ on conflict (id) do nothing;
 
 insert into public.settings (
   id, store_name, store_suffix, tagline, whatsapp, whatsapp_display,
-  email, instagram, facebook, currency, admin_password, logo_url, payments
+  email, instagram, facebook, currency, logo_url, payments
 ) values (
   1,
   'NovaKey Digital',
@@ -463,8 +522,11 @@ insert into public.settings (
   '@novakey.demo',
   '@novakey.demo',
   'Rs.',
-  'demo123',
   '',
   '[{"id":"wallet","label":"Mobile Wallet","note":"Instant — wallet to wallet","bank":"Demo Wallet","title":"NovaKey Digital","number":"0300-0000000","extra":"Account title must match exactly"},{"id":"bank","label":"Bank Transfer","note":"IBFT / online transfer","bank":"Demo Bank Limited","title":"NovaKey Digital","number":"PK00DEMO0000000000000000","extra":"Branch code 0000"}]'::jsonb
 )
+on conflict (id) do nothing;
+
+insert into public.admin_auth (id, password_hash)
+values (1, crypt('demo123', gen_salt('bf')))
 on conflict (id) do nothing;

@@ -3,7 +3,7 @@ import { Lock, Plus, Trash2, Save, ArrowLeft, Package, Settings as Cog, Receipt,
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
 import { go } from '../lib/hooks';
-import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, MODE } from '../lib/db';
+import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, verifyAdminPassword, MODE } from '../lib/db';
 import { CATEGORIES } from '../lib/seed';
 
 const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400/50';
@@ -122,13 +122,22 @@ export default function Admin({ products, settings, orders }) {
     return (
       <section className="shell grid min-h-screen place-items-center py-24">
         <form
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            if (pw === settings.admin_password) {
-              sessionStorage.setItem(SESSION, 'ok');
-              setAuthed(true);
-              setError('');
-            } else setError('Incorrect password.');
+            if (busy) return;
+            setError('');
+            setBusy(true);
+            try {
+              const ok = await verifyAdminPassword(pw);
+              if (ok) {
+                sessionStorage.setItem(SESSION, 'ok');
+                setAuthed(true);
+              } else setError('Incorrect password.');
+            } catch (err) {
+              setError(err.message || 'Could not verify password.');
+            } finally {
+              setBusy(false);
+            }
           }}
           className="sheet-up glass relative w-full max-w-sm p-7"
         >
@@ -137,7 +146,9 @@ export default function Admin({ products, settings, orders }) {
           <p className="mt-1 text-sm text-slate-400">Enter your password to continue.</p>
           <input className={`${FIELD} mt-5`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" placeholder="Password" autoFocus autoComplete="current-password" />
           {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
-          <button className="mt-4 w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14]">Unlock</button>
+          <button disabled={busy} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] disabled:opacity-70">
+            {busy && <Loader2 size={15} className="animate-spin" />} Unlock
+          </button>
           <button type="button" onClick={() => go('/')} className="mt-3 w-full text-center text-xs text-slate-500 hover:text-slate-300">Back to store</button>
         </form>
       </section>
@@ -264,7 +275,6 @@ export default function Admin({ products, settings, orders }) {
               <label><span className={LABEL}>Instagram</span><input className={FIELD} value={draft.instagram} onChange={(e) => setDraft({ ...draft, instagram: e.target.value })} /></label>
               <label><span className={LABEL}>Facebook</span><input className={FIELD} value={draft.facebook || ''} onChange={(e) => setDraft({ ...draft, facebook: e.target.value })} /></label>
               <label><span className={LABEL}>Currency prefix</span><input className={FIELD} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} /></label>
-              <label><span className={LABEL}>Admin password</span><input className={FIELD} value={draft.admin_password} onChange={(e) => setDraft({ ...draft, admin_password: e.target.value })} /></label>
             </div>
 
             <h3 className="mt-7 font-display text-sm font-extrabold uppercase tracking-wider text-white">Payment accounts</h3>

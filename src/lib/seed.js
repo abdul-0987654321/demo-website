@@ -37,7 +37,6 @@ export const SEED_SETTINGS = {
   instagram: '@novakey.demo',
   facebook: '@novakey.demo',
   currency: 'Rs.',
-  admin_password: 'demo123',
   logo_url: '',
   payments: [
     { id: 'wallet', label: 'Mobile Wallet', note: 'Instant — wallet to wallet', bank: 'Demo Wallet', title: 'NovaKey Digital', number: '0300-0000000', extra: 'Account title must match exactly' },
