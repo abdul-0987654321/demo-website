@@ -22,6 +22,10 @@ export default function ProductDetail({ id, products, settings }) {
   const cat = CATEGORIES.find((c) => c.id === p.category);
   const off = p.compare_at > p.price ? Math.round((1 - p.price / p.compare_at) * 100) : 0;
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3);
+  const tracked = Boolean(p.track_stock);
+  const stockQty = Math.max(0, Number(p.stock_quantity) || 0);
+  const outOfStock = tracked && stockQty === 0;
+  const lowStock = tracked && stockQty >= 1 && stockQty <= 5;
 
   return (
     <>
@@ -55,8 +59,8 @@ export default function ProductDetail({ id, products, settings }) {
               </ul>
 
               <dl className="mt-7 grid gap-4 border-t border-white/10 pt-6 sm:grid-cols-3">
-                {[['Delivery', p.delivery], ['Licence term', p.unit === 'lifetime' ? 'Lifetime' : 'Yearly'], ['Availability', p.stock || 'In stock']].map(([k, v]) => (
-                  <div key={k}><dt className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{k}</dt><dd className="mt-1 text-sm font-semibold text-white">{v}</dd></div>
+                {[['Delivery', p.delivery], ['Licence term', p.unit === 'lifetime' ? 'Lifetime' : 'Yearly'], ['Availability', outOfStock ? 'Out of stock' : p.stock || 'In stock']].map(([k, v]) => (
+                  <div key={k}><dt className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{k}</dt><dd className={`mt-1 text-sm font-semibold ${k === 'Availability' && outOfStock ? 'text-rose-300' : 'text-white'}`}>{v}</dd></div>
                 ))}
               </dl>
             </div>
@@ -73,9 +77,25 @@ export default function ProductDetail({ id, products, settings }) {
                 </p>
               )}
 
-              <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer mt-6 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
-                Order now
-              </button>
+              {lowStock && (
+                <p className="mt-3 inline-flex rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
+                  Only {stockQty} left
+                </p>
+              )}
+
+              {outOfStock ? (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 min-h-[48px] w-full rounded-xl bg-white/8 px-6 py-4 font-bold text-slate-400 ring-1 ring-white/12 opacity-80"
+                >
+                  Out of stock
+                </button>
+              ) : (
+                <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer mt-6 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
+                  Order now
+                </button>
+              )}
               <a href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi, I'd like to ask about ${p.name}.`)}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-emerald-500/15 px-6 py-3.5 font-semibold text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25">
                 <MessageCircle size={17} /> Ask on WhatsApp
               </a>

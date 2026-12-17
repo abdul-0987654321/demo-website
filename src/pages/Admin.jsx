@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   Wallet,
   BarChart3,
+  AlertTriangle,
 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
@@ -37,7 +38,7 @@ const blank = () => ({
   id: '', name: '', category: 'creative', tagline: '', description: '',
   price: 1000, compare_at: 2000, unit: '/year', delivery: 'Licence key',
   badge: '', featured: false, best_seller: false, image_url: '',
-  features: [], stock: 'In stock', sort: 99,
+  features: [], stock: 'In stock', sort: 99, track_stock: false, stock_quantity: 0,
 });
 
 /* ---------------- dashboard stat card ---------------- */
@@ -49,6 +50,7 @@ function StatCard({ icon: Icon, label, value, prefix = '', tone = 'amber', spanC
     teal: 'bg-teal-400/15 text-teal-300 ring-teal-400/25',
     emerald: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/25',
     violet: 'bg-violet-400/15 text-violet-300 ring-violet-400/25',
+    rose: 'bg-rose-500/15 text-rose-300 ring-rose-400/25',
   };
 
   return (
@@ -245,6 +247,12 @@ function ProductFormModal({ value, onSave, onCancel }) {
       if (p.compare_at !== '' && (Number.isNaN(compareNum) || compareNum < 0)) {
         return { step: 2, message: 'Compare-at price must be 0 or higher.' };
       }
+      if (p.track_stock) {
+        const qtyNum = Number(p.stock_quantity);
+        if (p.stock_quantity === '' || Number.isNaN(qtyNum) || qtyNum < 0) {
+          return { step: 2, message: 'Quantity in stock must be 0 or higher.' };
+        }
+      }
     }
     return null;
   };
@@ -288,6 +296,8 @@ function ProductFormModal({ value, onSave, onCancel }) {
         price: Number(p.price) || 0,
         compare_at: Number(p.compare_at) || 0,
         sort: Number(p.sort) || 99,
+        track_stock: Boolean(p.track_stock),
+        stock_quantity: Math.max(0, Math.floor(Number(p.stock_quantity) || 0)),
       });
     } catch (err) {
       setError(err.message || 'Could not save.');
@@ -467,16 +477,40 @@ function ProductFormModal({ value, onSave, onCancel }) {
                 <span className={HELP}>Small label shown on the product card, for example Best seller. Leave empty for none.</span>
               </label>
 
-              <label>
-                <span className={LABEL}>Availability</span>
-                <input className={FIELD} value={p.stock || ''} onChange={(e) => set('stock', e.target.value)} placeholder="In stock" />
-              </label>
-
               <label className="sm:col-span-2">
                 <span className={LABEL}>Sort order</span>
                 <input className={FIELD} type="number" value={p.sort} onChange={(e) => set('sort', e.target.value)} />
                 <span className={HELP}>Lower numbers appear first in the catalog.</span>
               </label>
+
+              <div className="rounded-xl border border-white/10 bg-white/[.02] p-4 sm:col-span-2">
+                <label className="flex min-h-[44px] items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={!!p.track_stock}
+                    onChange={(e) => set('track_stock', e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-white">Track stock for this product</span>
+                    <span className={HELP}>Turn this on for limited items. The quantity counts down automatically as orders come in. Leave it off for digital licences you can sell any number of.</span>
+                  </span>
+                </label>
+
+                {!!p.track_stock && (
+                  <label className="mt-4 block border-t border-white/10 pt-4">
+                    <span className={LABEL}>Quantity in stock</span>
+                    <input
+                      className={FIELD}
+                      type="number"
+                      min="0"
+                      value={p.stock_quantity ?? 0}
+                      onChange={(e) => set('stock_quantity', e.target.value)}
+                    />
+                    <span className={HELP}>When this reaches zero the product shows as out of stock and cannot be ordered.</span>
+                  </label>
+                )}
+              </div>
             </div>
           )}
 
@@ -599,7 +633,8 @@ export default function Admin({ products, settings, orders }) {
     const revenue = orders
       .filter((o) => o.status === 'Delivered' && !o.is_quote)
       .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-    return { totalOrders, awaiting, delivered, revenue, totalProducts: products.length };
+    const outOfStock = products.filter((p) => Boolean(p.track_stock) && Math.max(0, Number(p.stock_quantity) || 0) === 0).length;
+    return { totalOrders, awaiting, delivered, revenue, totalProducts: products.length, outOfStock };
   }, [orders, products]);
 
   if (!authed) {
@@ -709,12 +744,13 @@ export default function Admin({ products, settings, orders }) {
           {tab === 'products' && (
             <div className="mt-6 space-y-6">
               {/* Dashboard Overview Stat Cards */}
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="sky" />
                 <StatCard icon={Clock} label="Awaiting payment" value={stats.awaiting} tone="amber" />
                 <StatCard icon={CheckCircle2} label="Delivered" value={stats.delivered} tone="teal" />
                 <StatCard icon={Package} label="Total products" value={stats.totalProducts} tone="violet" />
-                <StatCard icon={Wallet} label="Delivered revenue" value={stats.revenue} prefix={settings.currency} tone="emerald" spanClass="col-span-2 lg:col-span-1" />
+                <StatCard icon={AlertTriangle} label="Out of stock" value={stats.outOfStock} tone="rose" />
+                <StatCard icon={Wallet} label="Delivered revenue" value={stats.revenue} prefix={settings.currency} tone="emerald" />
               </div>
 
               {/* 14-day Orders Inline SVG Bar Chart */}
@@ -728,29 +764,46 @@ export default function Admin({ products, settings, orders }) {
               </div>
 
               <div className="grid gap-3">
-                {products.map((p) => (
-                  <div key={p.id} className="glass relative flex flex-wrap items-center gap-4 p-4">
-                    <ProductImage src={p.image_url} name={p.name} size={44} />
-                    <div className="min-w-[180px] flex-1">
-                      <p className="font-display text-sm font-bold text-white">
-                        {p.name}
-                        {p.featured && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Featured</span>}
-                        {p.best_seller && <span className="ml-1.5 rounded bg-teal-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-300">Best seller</span>}
-                      </p>
-                      <p className="text-xs text-slate-500">{CATEGORIES.find((c) => c.id === p.category)?.label} · {p.delivery}</p>
+                {products.map((p) => {
+                  const tracked = Boolean(p.track_stock);
+                  const stockQty = Math.max(0, Number(p.stock_quantity) || 0);
+                  const stockTone = stockQty === 0
+                    ? 'bg-rose-500/15 text-rose-300 ring-rose-400/30'
+                    : stockQty <= 5
+                      ? 'bg-amber-400/15 text-amber-300 ring-amber-400/30'
+                      : 'bg-white/8 text-slate-300 ring-white/12';
+
+                  return (
+                    <div key={p.id} className="glass relative flex flex-wrap items-center gap-4 p-4">
+                      <ProductImage src={p.image_url} name={p.name} size={44} />
+                      <div className="min-w-[180px] flex-1">
+                        <p className="font-display text-sm font-bold text-white">
+                          {p.name}
+                          {p.featured && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Featured</span>}
+                          {p.best_seller && <span className="ml-1.5 rounded bg-teal-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-300">Best seller</span>}
+                        </p>
+                        <p className="text-xs text-slate-500">{CATEGORIES.find((c) => c.id === p.category)?.label} · {p.delivery}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        {tracked && (
+                          <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${stockTone}`}>
+                            {stockQty} left
+                          </span>
+                        )}
+                        <p className="font-display text-sm font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}<span className="ml-1 text-[11px] font-normal text-slate-500">{p.unit}</span></p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
+                        <button
+                          disabled={busy}
+                          onClick={() => { if (window.confirm(`Delete “${p.name}”?`)) run(() => deleteProduct(p.id), 'Product deleted.'); }}
+                          aria-label={`Delete ${p.name}`}
+                          className="grid h-11 w-11 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                        ><Trash2 size={15} /></button>
+                      </div>
                     </div>
-                    <p className="font-display text-sm font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}<span className="ml-1 text-[11px] font-normal text-slate-500">{p.unit}</span></p>
-                    <div className="flex gap-2">
-                      <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
-                      <button
-                        disabled={busy}
-                        onClick={() => { if (window.confirm(`Delete “${p.name}”?`)) run(() => deleteProduct(p.id), 'Product deleted.'); }}
-                        aria-label={`Delete ${p.name}`}
-                        className="grid h-11 w-11 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
-                      ><Trash2 size={15} /></button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

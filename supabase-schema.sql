@@ -21,8 +21,13 @@ create table if not exists public.products (
   image_url text,
   features jsonb,
   stock text,
-  sort int
+  sort int,
+  track_stock boolean not null default false,
+  stock_quantity integer not null default 0
 );
+
+alter table public.products add column if not exists track_stock boolean not null default false;
+alter table public.products add column if not exists stock_quantity integer not null default 0;
 
 create table if not exists public.settings (
   id int primary key,
@@ -187,7 +192,99 @@ create policy "orders_auth_update"
   with check (true);
 
 -- ============================================================================
--- 4. STORAGE BUCKET (product-images)
+-- 4. STOCK TRACKING TRIGGERS
+-- ============================================================================
+
+create or replace function public.handle_order_insert_stock()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_track boolean;
+  v_qty integer;
+begin
+  if coalesce(new.is_quote, false) or new.product_id is null then
+    return new;
+  end if;
+
+  select track_stock, stock_quantity
+    into v_track, v_qty
+  from public.products
+  where id = new.product_id
+  for update;
+
+  if found and v_track then
+    update public.products
+    set stock_quantity = greatest(0, v_qty - greatest(0, coalesce(new.quantity, 0)))
+    where id = new.product_id;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_orders_insert_stock on public.orders;
+create trigger trg_orders_insert_stock
+  after insert on public.orders
+  for each row execute function public.handle_order_insert_stock();
+
+create or replace function public.handle_order_status_stock()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_track boolean;
+  v_qty integer;
+begin
+  if old.status is not distinct from new.status then
+    return new;
+  end if;
+
+  if coalesce(new.is_quote, false) or new.product_id is null then
+    return new;
+  end if;
+
+  if new.status = 'Cancelled' and old.status is distinct from 'Cancelled' then
+    select track_stock, stock_quantity
+      into v_track, v_qty
+    from public.products
+    where id = new.product_id
+    for update;
+
+    if found and v_track then
+      update public.products
+      set stock_quantity = v_qty + greatest(0, coalesce(new.quantity, 0))
+      where id = new.product_id;
+    end if;
+  elsif old.status = 'Cancelled' and new.status is distinct from 'Cancelled' then
+    select track_stock, stock_quantity
+      into v_track, v_qty
+    from public.products
+    where id = new.product_id
+    for update;
+
+    if found and v_track then
+      update public.products
+      set stock_quantity = greatest(0, v_qty - greatest(0, coalesce(new.quantity, 0)))
+      where id = new.product_id;
+    end if;
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_orders_update_stock on public.orders;
+create trigger trg_orders_update_stock
+  after update on public.orders
+  for each row execute function public.handle_order_status_stock();
+
+-- ============================================================================
+-- 5. STORAGE BUCKET (product-images)
 -- ============================================================================
 
 insert into storage.buckets (id, name, public)
@@ -217,7 +314,7 @@ create policy "product_images_auth_update"
   with check (bucket_id = 'product-images');
 
 -- ============================================================================
--- 5. SEED DATA (VERBATIM FROM src/lib/seed.js)
+-- 6. SEED DATA (VERBATIM FROM src/lib/seed.js)
 -- ============================================================================
 
 insert into public.products (
@@ -516,7 +613,7 @@ insert into public.settings (
 on conflict (id) do nothing;
 
 -- ============================================================================
--- 6. ADMIN USER SETUP (SUPABASE AUTH)
+-- 7. ADMIN USER SETUP (SUPABASE AUTH)
 -- ============================================================================
 -- Create the admin user once in the Supabase Dashboard:
 --   Authentication -> Users -> Add user -> Create new user

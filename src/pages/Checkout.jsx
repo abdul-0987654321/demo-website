@@ -29,9 +29,23 @@ export default function Checkout({ productId, products, settings }) {
   }
 
   const isQuote = Boolean(product.is_quote);
-  const qty = Math.max(1, Number(form.quantity) || 1);
+  const tracked = !isQuote && Boolean(product.track_stock);
+  const stockQty = Math.max(0, Number(product.stock_quantity) || 0);
+  const outOfStock = tracked && stockQty === 0;
+  const rawQty = Math.max(1, Number(form.quantity) || 1);
+  const qty = tracked && stockQty > 0 ? Math.min(rawQty, stockQty) : rawQty;
   const total = isQuote ? 0 : Number(product.price) * qty;
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k) => (e) => {
+    const val = e.target.value;
+    if (k === 'quantity' && tracked && stockQty > 0) {
+      const n = Number(val);
+      if (val !== '' && !Number.isNaN(n) && n > stockQty) {
+        setForm((f) => ({ ...f, quantity: stockQty }));
+        return;
+      }
+    }
+    setForm((f) => ({ ...f, [k]: val }));
+  };
   const nameOk = form.name.trim().length >= 2;
   const waOk = form.whatsapp.replace(/\D/g, '').length >= 10;
 
@@ -39,7 +53,7 @@ export default function Checkout({ productId, products, settings }) {
     e.preventDefault();
     setTouched(true);
     setError('');
-    if (!nameOk || !waOk || busy) return;
+    if (outOfStock || !nameOk || !waOk || busy) return;
     setBusy(true);
     const ref = newOrderRef();
     try {
@@ -109,7 +123,21 @@ export default function Checkout({ productId, products, settings }) {
                 </>
               ) : (
                 <>
-                  <label><span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Quantity</span><input className={field} type="number" min="1" max="99" value={form.quantity} onChange={set('quantity')} /></label>
+                  <label>
+                    <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Quantity</span>
+                    <input
+                      className={field}
+                      type="number"
+                      min="1"
+                      max={tracked && stockQty > 0 ? stockQty : 99}
+                      disabled={outOfStock}
+                      value={form.quantity}
+                      onChange={set('quantity')}
+                    />
+                    {tracked && stockQty > 0 && (
+                      <span className="mt-1 block text-xs font-semibold text-amber-300">Only {stockQty} available</span>
+                    )}
+                  </label>
                   <label><span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">City</span><input className={field} value={form.city} onChange={set('city')} placeholder="City" autoComplete="address-level2" /></label>
                 </>
               )}
@@ -136,11 +164,17 @@ export default function Checkout({ productId, products, settings }) {
               <textarea className={`${field} min-h-24 resize-y`} value={form.notes} onChange={set('notes')} placeholder="Anything we should know about this order" />
             </label>
 
+            {outOfStock && (
+              <p className="mt-5 rounded-xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-300 ring-1 ring-rose-400/25">
+                This product is currently out of stock and cannot be ordered.
+              </p>
+            )}
+
             {error && <p className="mt-5 rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 ring-1 ring-rose-400/25">{error}</p>}
 
-            <button type="submit" disabled={busy} className="gold-glow shimmer mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
+            <button type="submit" disabled={busy || outOfStock} className="gold-glow shimmer mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
               {busy && <Loader2 size={17} className="animate-spin" />}
-              {busy ? 'Placing order…' : isQuote ? 'Request quote' : 'Place order & get payment details'}
+              {outOfStock ? 'Out of stock' : busy ? 'Placing order…' : isQuote ? 'Request quote' : 'Place order & get payment details'}
             </button>
             <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><Lock size={12} /> Demo checkout — nothing is charged.</p>
           </form>
