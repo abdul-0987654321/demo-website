@@ -1,268 +1,124 @@
-import { useRef } from 'react';
-import {
-  ArrowRight,
-  Award,
-  CheckCircle2,
-  Headphones,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  Zap,
-} from 'lucide-react';
-import { DISPLAY_WHATSAPP, HERO_QUICK_DEALS, WHATSAPP_NUMBER } from '../data/catalog';
-import AnimatedCounter from './AnimatedCounter';
+import { ArrowRight, MessageCircle, Star, ShieldCheck, Zap } from 'lucide-react';
+import AppTile from './AppTile';
+import { useCounter } from '../lib/hooks';
 
-const TRUST_ITEMS = [
-  {
-    icon: Users,
-    target: 5000,
-    suffix: '+ Demo Users',
-    color: 'text-amber-400',
-  },
-  {
-    icon: ShieldCheck,
-    target: 100,
-    suffix: '% Genuine',
-    color: 'text-teal-400',
-  },
-  {
-    icon: Award,
-    target: 1,
-    suffix: ' Year Warranty',
-    color: 'text-sky-400',
-  },
-  {
-    icon: Headphones,
-    target: 7,
-    suffix: ' Days Support',
-    color: 'text-amber-300',
-  },
-];
+function Stat({ to, suffix, label }) {
+  const [ref, value] = useCounter(to);
+  return (
+    <div ref={ref} className="text-center sm:text-left">
+      <div className="font-display text-2xl font-extrabold text-white sm:text-3xl">
+        {value.toLocaleString('en-US')}
+        <span className="text-amber-400">{suffix}</span>
+      </div>
+      <div className="mt-0.5 text-[11px] uppercase tracking-[.14em] text-slate-500">{label}</div>
+    </div>
+  );
+}
 
-export default function Hero({ onSelectProduct }) {
-  const heroSpotlightRef = useRef(null);
-
-  const handleHeroMouseMove = (e) => {
-    const el = heroSpotlightRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-    el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-  };
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    'Hello! I want to inquire about demo software licenses from NovaKey Digital.'
-  )}`;
+export default function Hero({ settings, products, onShop, onFeatured }) {
+  const orbit = products.slice(0, 6);
+  const featured = products.find((p) => p.featured) ?? products[0];
 
   return (
-    <section
-      id="top"
-      onMouseMove={handleHeroMouseMove}
-      className="hero-aurora relative overflow-hidden border-b border-[#1E293B]"
-    >
-      {/* Hero Mouse-Tracking Aurora Spotlight */}
-      <div
-        ref={heroSpotlightRef}
-        aria-hidden="true"
-        className="cursor-spotlight pointer-events-none absolute inset-0 z-0"
-      />
-
-      {/* Subtle Gold Dot-Grid SVG Pattern */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern
-            id="gold-dot-grid"
-            width="28"
-            height="28"
-            patternUnits="userSpaceOnUse"
-          >
-            <circle cx="2" cy="2" r="1.25" fill="rgba(245, 158, 11, 0.12)" />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#gold-dot-grid)" />
-      </svg>
-
-      {/* Ambient Aurora Orbs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-28 -left-24 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-0 h-96 w-96 rounded-full bg-teal-500/10 blur-3xl"
-      />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
-        <div className="grid items-center gap-9 sm:gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column with Staggered Load Entrances */}
-          <div className="min-w-0 lg:col-span-7">
-            {/* Eyebrow Badge with Pulsing Live Status Dot */}
-            <div
-              style={{ animationDelay: '0ms' }}
-              className="hero-stagger inline-flex items-center gap-2.5 rounded-full border border-teal-500/30 bg-[#0F172A]/85 px-4 py-1.5 text-xs font-semibold text-teal-300 shadow-[0_0_24px_-8px_rgba(20,184,166,0.5)] backdrop-blur-md sm:text-sm"
-            >
-              <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-teal-400" />
-              </span>
-              <span>NovaKey Digital · Demo Digital Solutions Storefront</span>
-            </div>
-
-            {/* Headline */}
-            <h1
-              style={{ animationDelay: '100ms' }}
-              className="hero-stagger mt-5 font-display text-3xl font-extrabold tracking-tight text-white sm:mt-6 sm:text-5xl lg:text-6xl lg:leading-[1.08]"
-            >
-              Authentic Software.{' '}
-              <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-yellow-200 bg-clip-text text-transparent">
-                Unbeatable Prices.
-              </span>
-            </h1>
-
-            {/* Subtext */}
-            <p
-              style={{ animationDelay: '200ms' }}
-              className="hero-stagger mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
-            >
-              Skip risky cracks and overpriced renewals. Get genuine DesignSuite Pro,
-              CloudOffice 365, OS Pro Workstation, and CanvasMagic Pro demo licenses
-              with transparent pricing — pay easily via{' '}
-              <span className="font-medium text-amber-300">
-                Mobile Wallet, Bank Transfer, or Card
-              </span>{' '}
-              with instant digital delivery.
-            </p>
-
-            {/* Primary & Ghost CTAs */}
-            <div
-              style={{ animationDelay: '300ms' }}
-              className="hero-stagger mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
-            >
-              <a
-                href="#catalog"
-                className="btn-shimmer btn-shimmer-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_12px_32px_-8px_rgba(245,158,11,0.6)] transition duration-200 hover:-translate-y-0.5 hover:from-amber-400 hover:to-yellow-300 active:scale-95 sm:w-auto sm:text-base"
-              >
-                <span className="relative z-10">Explore Catalog</span>
-                <ArrowRight className="relative z-10 h-4 w-4" />
-              </a>
-
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#1E293B] bg-[#0F172A]/75 px-5 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-teal-400/50 hover:text-teal-300 active:scale-95 sm:w-auto sm:text-base"
-              >
-                <MessageCircle className="h-4 w-4 text-teal-400" />
-                <span>WhatsApp: {DISPLAY_WHATSAPP}</span>
-              </a>
-            </div>
-
-            {/* 4-Item Trust Bar with Animated Counters */}
-            <div
-              style={{ animationDelay: '400ms' }}
-              className="hero-stagger mt-8 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-4 sm:gap-3"
-            >
-              {TRUST_ITEMS.map(({ icon: Icon, target, suffix, color }) => (
-                <div
-                  key={suffix}
-                  className="flex min-w-0 items-center gap-2 rounded-xl border border-[#1E293B] bg-[#0F172A]/70 px-3 py-2.5 backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:border-amber-400/40 sm:gap-2.5 sm:px-3.5"
-                >
-                  <Icon className={`h-4 w-4 shrink-0 ${color}`} />
-                  <span className="text-[11px] font-semibold leading-tight text-slate-200 sm:text-xs md:text-sm">
-                    <AnimatedCounter target={target} suffix={suffix} />
-                  </span>
-                </div>
-              ))}
-            </div>
+    <section className="relative pt-28 pb-16 md:pt-36 md:pb-24">
+      <div className="shell grid items-center gap-14 lg:grid-cols-[1.05fr_.95fr] lg:gap-10">
+        {/* ---- copy ---- */}
+        <div>
+          <div className="rise inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-amber-300" style={{ animationDelay: '60ms' }}>
+            <Zap size={12} /> Instant delivery · Demo store
           </div>
 
-          {/* Right Column: Floating Glassmorphic Instant Activation Quick-Pick Card */}
-          <div
-            style={{ animationDelay: '250ms' }}
-            className="hero-stagger min-w-0 w-full lg:col-span-5"
-          >
-            <div className="animate-float min-w-0 w-full">
-              <div className="glass-card relative min-w-0 w-full rounded-2xl p-4 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] transition-colors duration-300 hover:border-amber-400/40 sm:p-6">
-                {/* Top Accent Line */}
-                <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent" />
+          <h1 className="rise mt-5 font-display text-[2.6rem] font-extrabold leading-[1.04] tracking-tight text-white sm:text-6xl lg:text-[4.2rem]" style={{ animationDelay: '140ms' }}>
+            Authentic Software.
+            <br />
+            <span className="text-grad">Unbeatable Prices.</span>
+          </h1>
 
-                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[#1E293B] pb-4">
-                  <div className="min-w-0">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-amber-400 uppercase sm:text-xs">
-                      <Zap className="h-3.5 w-3.5 shrink-0" />
-                      <span>Instant Activation · Featured Deals</span>
-                    </div>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Click any deal to reserve your Order ID immediately
-                    </p>
-                  </div>
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-teal-500/30 bg-teal-500/10 px-2.5 py-1 text-[11px] font-semibold text-teal-300">
-                    <CheckCircle2 className="h-3 w-3" />
-                    Live Stock
-                  </span>
-                </div>
+          <p className="rise mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg" style={{ animationDelay: '220ms' }}>
+            Genuine licences and keys, made accessible. {settings.tagline}
+          </p>
 
-                <div className="mt-4 space-y-2.5 sm:space-y-3">
-                  {HERO_QUICK_DEALS.map((deal) => {
-                    const badgeColors =
-                      deal.accent === 'teal'
-                        ? 'border-teal-500/30 bg-teal-500/10 text-teal-300'
-                        : deal.accent === 'sky'
-                          ? 'border-sky-500/30 bg-sky-500/10 text-sky-300'
-                          : 'border-amber-500/30 bg-amber-500/10 text-amber-300';
+          <div className="rise mt-8 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ animationDelay: '300ms' }}>
+            <button onClick={onShop} className="shimmer group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] shadow-xl shadow-amber-500/25 transition hover:brightness-110 active:scale-[.98]">
+              Browse products
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            </button>
+            <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:brightness-110 active:scale-[.98]">
+              <MessageCircle size={18} /> Order on WhatsApp
+            </a>
+          </div>
 
-                    return (
-                      <button
-                        key={deal.id}
-                        type="button"
-                        onClick={() => onSelectProduct(deal)}
-                        className="group flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-[#1E293B] bg-[#070B14]/75 px-3.5 py-3 text-left transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.01] hover:border-amber-400/50 hover:bg-[#0F172A] hover:shadow-[0_10px_28px_-10px_rgba(245,158,11,0.28)] active:scale-[0.98] sm:px-4 sm:py-3.5"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <span className="font-display text-sm font-bold text-white transition-colors group-hover:text-amber-300 sm:text-base">
-                              {deal.name}
-                            </span>
-                            <span
-                              className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${badgeColors}`}
-                            >
-                              {deal.tag}
-                            </span>
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-xs text-slate-400 sm:truncate">
-                            {deal.subtitle}
-                          </p>
-                        </div>
+          <div className="rise mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm" style={{ animationDelay: '380ms' }}>
+            <span className="inline-flex items-center gap-1.5 text-slate-400">
+              <span className="flex text-amber-400">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} fill="currentColor" />)}</span>
+              <strong className="text-white">5,000+</strong> happy customers
+            </span>
+            <span className="inline-flex items-center gap-1.5 text-slate-400">
+              <ShieldCheck size={15} className="text-teal-400" /> Official licences. Never cracked.
+            </span>
+          </div>
 
-                        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
-                          <span className="font-mono-num text-sm font-bold text-amber-400 sm:text-base">
-                            {deal.price}
-                          </span>
-                          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#1E293B] bg-[#0F172A] text-slate-300 transition-all duration-300 group-hover:translate-x-0.5 group-hover:border-amber-400/50 group-hover:bg-amber-400 group-hover:text-slate-950">
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#1E293B] bg-[#070B14]/60 px-3.5 py-2.5 text-xs text-slate-400">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400" />
-                    <span>Pay via Mobile Wallet · Bank Transfer · Card</span>
-                  </span>
-                  <span className="font-mono-num shrink-0 text-teal-400">5–15 min</span>
-                </div>
-              </div>
-            </div>
+          <div className="rise mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-7" style={{ animationDelay: '460ms' }}>
+            <Stat to={5000} suffix="+" label="Customers" />
+            <Stat to={100} suffix="%" label="Genuine" />
+            <Stat to={12} suffix="m" label="Warranty" />
           </div>
         </div>
+
+        {/* ---- orbit visual ---- */}
+        <div className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[420px] lg:max-w-none">
+          <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.42),transparent_68%)] blur-2xl" />
+          <div className="absolute inset-[14%] rounded-full border border-white/8" />
+          <div className="absolute inset-[30%] rounded-full border border-white/8" />
+
+          {/* outer ring */}
+          <div className="orbit absolute inset-[6%]">
+            {orbit.map((p, i) => {
+              const a = (i / Math.max(orbit.length, 1)) * 2 * Math.PI - Math.PI / 2;
+              return (
+                <div
+                  key={p.id}
+                  className="orbit-rev absolute"
+                  style={{
+                    left: `${50 + 47 * Math.cos(a)}%`,
+                    top: `${50 + 47 * Math.sin(a)}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                >
+                  <div className="orbit-rev">
+                    <AppTile mark={p.mark} from={p.from} to={p.to} logo={p.logo} size={52} className="sm:scale-110" />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* core */}
+          <div className="bob absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <div className="pulse-ring relative grid h-28 w-28 place-items-center rounded-[26%] bg-gradient-to-br from-violet-400 via-violet-500 to-indigo-700 shadow-[0_30px_70px_-20px_rgba(124,58,237,.8)] ring-1 ring-white/20 sm:h-36 sm:w-36">
+              <span className="font-display text-5xl font-extrabold text-white sm:text-6xl">N</span>
+            </div>
+          </div>
+
+        </div>
+
+        {/* featured deal chip — static so it can never collide with the orbit */}
+        {featured && (
+          <button
+            onClick={() => onFeatured(featured)}
+            className="glass relative mx-auto -mt-2 flex w-full max-w-[340px] items-center gap-3 p-3.5 text-left lg:col-start-2"
+          >
+            <AppTile mark={featured.mark} from={featured.from} to={featured.to} logo={featured.logo} size={42} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[9px] font-bold uppercase tracking-[.16em] text-amber-400">Featured deal</span>
+              <span className="block truncate text-sm font-bold text-white">{featured.name}</span>
+            </span>
+            <span className="shrink-0 text-right">
+              <span className="block font-display text-base font-extrabold text-white">{settings.currency} {featured.price.toLocaleString('en-US')}</span>
+              <span className="block text-[10px] text-slate-500">{featured.unit}</span>
+            </span>
+          </button>
+        )}
       </div>
     </section>
   );

@@ -1,82 +1,79 @@
-import { useRef, useState } from 'react';
+import { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import SpotlightPlans from './components/SpotlightPlans';
-import CatalogSection from './components/CatalogSection';
-import ComparisonSection from './components/ComparisonSection';
-import HowItWorks from './components/HowItWorks';
-import BusinessBanner from './components/BusinessBanner';
-import ReviewsSection from './components/ReviewsSection';
-import FaqAndFooter from './components/FaqAndFooter';
-import OrderModal from './components/OrderModal';
+import Marquee from './components/Marquee';
+import Catalog from './components/Catalog';
+import { HowItWorks, TrustStrip, BusinessBanner, Faq, Footer } from './components/Sections';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
-import { HERO_QUICK_DEALS } from './data/catalog';
+import Checkout from './pages/Checkout';
+import OrderPlaced from './pages/OrderPlaced';
+import Admin from './pages/Admin';
+import { useStore, useRoute, go } from './lib/hooks';
 
 export default function App() {
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [modalOpen, setModalOpen] = useState(false);
-  const pageSpotlightRef = useRef(null);
+  const { products, settings, orders } = useStore();
+  const { head, tail } = useRoute();
 
-  const handlePageMouseMove = (e) => {
-    const el = pageSpotlightRef.current;
-    if (!el) return;
-    el.style.setProperty('--mouse-x', `${e.clientX}px`);
-    el.style.setProperty('--mouse-y', `${e.clientY}px`);
+  /* cursor spotlight — pointer devices only */
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (!mq.matches) return undefined;
+    let raf = 0;
+    const onMove = (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty('--mx', `${e.clientX}px`);
+        document.documentElement.style.setProperty('--my', `${e.clientY}px`);
+      });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
+  }, []);
+
+  const buy = (product) => go(`/checkout/${product.id}`);
+  const shop = () => {
+    const el = document.getElementById('catalog');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else go('/');
   };
 
-  const openOrderModal = (product) => {
-    setSelectedProduct(product);
-    setModalOpen(true);
-  };
-
-  const openQuickOrder = () => {
-    openOrderModal(HERO_QUICK_DEALS[0]);
-  };
-
-  const openBusinessQuote = () => {
-    openOrderModal({
-      id: 'business-bulk-quote',
-      name: 'Volume Licensing (5+ Seats)',
-      price: 'Custom Bulk Quote',
-      subtitle: 'Workstation OS · CloudOffice · Desktop Plus · DesignSuite + Invoice',
-      isBusinessQuote: true,
-    });
-  };
+  let page;
+  if (head === 'admin') {
+    page = <Admin products={products} settings={settings} orders={orders} />;
+  } else if (head === 'checkout') {
+    page = <Checkout productId={tail} products={products} settings={settings} />;
+  } else if (head === 'order') {
+    page = <OrderPlaced orderRef={tail} orders={orders} settings={settings} />;
+  } else {
+    page = (
+      <>
+        <Hero settings={settings} products={products} onShop={shop} onFeatured={buy} />
+        <Marquee />
+        <Catalog products={products} settings={settings} onOpen={buy} />
+        <TrustStrip />
+        <HowItWorks />
+        <BusinessBanner onQuote={() => go('/checkout/business-quote')} />
+        <Faq />
+      </>
+    );
+  }
 
   return (
-    <div
-      onMouseMove={handlePageMouseMove}
-      className="relative min-h-screen overflow-x-clip bg-[#070B14] text-slate-100"
-    >
-      {/* Global Fixed Cursor Aurora Spotlight */}
-      <div
-        ref={pageSpotlightRef}
-        aria-hidden="true"
-        className="cursor-spotlight pointer-events-none fixed inset-0 z-0 opacity-75"
-      />
+    <div className="relative min-h-screen overflow-x-clip">
+      <div className="aurora" aria-hidden="true">
+        <span className="blob blob-a" />
+        <span className="blob blob-b" />
+        <span className="blob blob-c" />
+      </div>
+      <div className="spotlight" aria-hidden="true" />
 
       <div className="relative z-10">
-        <Navbar onOpenQuickOrder={openQuickOrder} />
-
-        <main>
-          <Hero onSelectProduct={openOrderModal} />
-          <SpotlightPlans onSelectProduct={openOrderModal} />
-          <CatalogSection onSelectProduct={openOrderModal} />
-          <ComparisonSection />
-          <HowItWorks />
-          <BusinessBanner onRequestBusinessQuote={openBusinessQuote} />
-          <ReviewsSection />
-          <FaqAndFooter onOpenQuickOrder={openQuickOrder} />
-        </main>
+        <Navbar settings={settings} />
+        <main>{page}</main>
+        <Footer settings={settings} />
       </div>
 
-      <FloatingWhatsApp />
-
-      <OrderModal
-        isOpen={modalOpen}
-        product={selectedProduct}
-        onClose={() => setModalOpen(false)}
-      />
+      <FloatingWhatsApp settings={settings} />
     </div>
   );
 }
