@@ -1,0 +1,470 @@
+-- NovaKey Digital — Supabase Schema, RLS Policies, Storage Bucket & Seed Data
+-- Matches src/lib/db.js and src/lib/seed.js verbatim.
+
+-- ============================================================================
+-- 1. TABLES
+-- ============================================================================
+
+create table if not exists public.products (
+  id text primary key,
+  name text,
+  category text,
+  tagline text,
+  description text,
+  price numeric,
+  compare_at numeric,
+  unit text,
+  delivery text,
+  badge text,
+  featured bool,
+  best_seller bool,
+  image_url text,
+  features jsonb,
+  stock text,
+  sort int
+);
+
+create table if not exists public.settings (
+  id int primary key,
+  store_name text,
+  store_suffix text,
+  tagline text,
+  whatsapp text,
+  whatsapp_display text,
+  email text,
+  instagram text,
+  facebook text,
+  currency text,
+  admin_password text,
+  logo_url text,
+  payments jsonb
+);
+
+create table if not exists public.orders (
+  ref text primary key,
+  created_at timestamptz,
+  status text,
+  is_quote bool,
+  product_id text,
+  product_name text,
+  unit text,
+  quantity int,
+  unit_price numeric,
+  total numeric,
+  method text,
+  method_id text,
+  customer_name text,
+  customer_whatsapp text,
+  customer_email text,
+  customer_city text,
+  customer_organization text,
+  notes text
+);
+
+-- ============================================================================
+-- 2. ROW LEVEL SECURITY (RLS) & POLICIES
+-- ============================================================================
+
+alter table public.products enable row level security;
+alter table public.settings enable row level security;
+alter table public.orders enable row level security;
+
+-- products: allow anon select, insert, update, delete
+drop policy if exists "products_anon_select" on public.products;
+create policy "products_anon_select"
+  on public.products for select
+  to anon
+  using (true);
+
+drop policy if exists "products_anon_insert" on public.products;
+create policy "products_anon_insert"
+  on public.products for insert
+  to anon
+  with check (true);
+
+drop policy if exists "products_anon_update" on public.products;
+create policy "products_anon_update"
+  on public.products for update
+  to anon
+  using (true)
+  with check (true);
+
+drop policy if exists "products_anon_delete" on public.products;
+create policy "products_anon_delete"
+  on public.products for delete
+  to anon
+  using (true);
+
+-- settings: allow anon select, insert, update, delete
+drop policy if exists "settings_anon_select" on public.settings;
+create policy "settings_anon_select"
+  on public.settings for select
+  to anon
+  using (true);
+
+drop policy if exists "settings_anon_insert" on public.settings;
+create policy "settings_anon_insert"
+  on public.settings for insert
+  to anon
+  with check (true);
+
+drop policy if exists "settings_anon_update" on public.settings;
+create policy "settings_anon_update"
+  on public.settings for update
+  to anon
+  using (true)
+  with check (true);
+
+drop policy if exists "settings_anon_delete" on public.settings;
+create policy "settings_anon_delete"
+  on public.settings for delete
+  to anon
+  using (true);
+
+-- orders: allow anon insert, plus anon select & update required by db.js
+-- (createOrder uses Prefer: return=representation, loadAll & updateOrderStatus read/patch orders)
+drop policy if exists "orders_anon_insert" on public.orders;
+create policy "orders_anon_insert"
+  on public.orders for insert
+  to anon
+  with check (true);
+
+drop policy if exists "orders_anon_select" on public.orders;
+create policy "orders_anon_select"
+  on public.orders for select
+  to anon
+  using (true);
+
+drop policy if exists "orders_anon_update" on public.orders;
+create policy "orders_anon_update"
+  on public.orders for update
+  to anon
+  using (true)
+  with check (true);
+
+-- ============================================================================
+-- 3. STORAGE BUCKET (product-images)
+-- ============================================================================
+
+insert into storage.buckets (id, name, public)
+values ('product-images', 'product-images', true)
+on conflict (id) do update set public = true;
+
+drop policy if exists "product_images_public_read" on storage.objects;
+create policy "product_images_public_read"
+  on storage.objects for select
+  to public
+  using (bucket_id = 'product-images');
+
+drop policy if exists "product_images_anon_insert" on storage.objects;
+create policy "product_images_anon_insert"
+  on storage.objects for insert
+  to anon
+  with check (bucket_id = 'product-images');
+
+drop policy if exists "product_images_anon_update" on storage.objects;
+create policy "product_images_anon_update"
+  on storage.objects for update
+  to anon
+  using (bucket_id = 'product-images')
+  with check (bucket_id = 'product-images');
+
+-- ============================================================================
+-- 4. SEED DATA (VERBATIM FROM src/lib/seed.js)
+-- ============================================================================
+
+insert into public.products (
+  id, name, category, tagline, description, price, compare_at, unit,
+  delivery, badge, featured, best_seller, image_url, features, stock, sort
+) values
+  (
+    'designsuite-pro',
+    'DesignSuite Pro',
+    'creative',
+    'Full creative suite — 20+ apps for photo, vector, video and layout.',
+    'A complete creative toolkit covering photo editing, vector illustration, page layout, video editing and motion graphics. Activation is linked to your own email address so the licence stays with you.',
+    7500,
+    14000,
+    '/year',
+    'Own Email activation',
+    'Best seller',
+    true,
+    true,
+    '',
+    '["20+ desktop apps","Windows & Mac","1 to 12 months","WhatsApp support"]'::jsonb,
+    'In stock',
+    1
+  ),
+  (
+    'cloudoffice-365',
+    'CloudOffice 365',
+    'office',
+    'Ready-to-use account with docs, sheets, slides, mail and 1TB cloud.',
+    'A ready account with the full desktop and web office apps plus a terabyte of cloud storage. Credentials are sent on WhatsApp as soon as payment is confirmed.',
+    3000,
+    5200,
+    '/year',
+    'Ready account',
+    'Featured deal',
+    true,
+    true,
+    '',
+    '["Docs, Sheets, Slides, Mail","1TB cloud storage","PC, Mac, phone & tablet","Login provided instantly"]'::jsonb,
+    'In stock',
+    2
+  ),
+  (
+    'os-pro-workstation',
+    'OS Pro Workstation',
+    'os',
+    'Lifetime workstation licence key with genuine activation.',
+    'A retail-grade workstation licence that activates permanently on one machine. Clean-install help over WhatsApp is included.',
+    2200,
+    4500,
+    'lifetime',
+    'Licence key',
+    null,
+    true,
+    true,
+    '',
+    '["Lifetime activation","Retail-grade key","Clean install support","Warranty included"]'::jsonb,
+    'In stock',
+    3
+  ),
+  (
+    'os-home-edition',
+    'OS Home Edition',
+    'os',
+    'Lifetime desktop licence for home and study machines.',
+    'The home edition licence, ideal for a family or study machine. Same genuine activation, lower price than the workstation edition.',
+    1600,
+    3200,
+    'lifetime',
+    'Licence key',
+    null,
+    false,
+    false,
+    '',
+    '["Lifetime activation","One device","Install support","Warranty included"]'::jsonb,
+    'In stock',
+    4
+  ),
+  (
+    'canvasmagic-pro',
+    'CanvasMagic Pro',
+    'creative',
+    'Templates, brand kits and AI editing for everyday design work.',
+    'Drag-and-drop design with thousands of templates, a brand kit for consistent colours and fonts, and AI background removal.',
+    1800,
+    3600,
+    '/year',
+    'Own Email activation',
+    null,
+    false,
+    false,
+    '',
+    '["Unlimited templates","Brand kit","AI background tools","Team invite"]'::jsonb,
+    'In stock',
+    5
+  ),
+  (
+    'videocut-studio',
+    'VideoCut Studio',
+    'creative',
+    'Timeline editing, motion titles and colour grading in one app.',
+    'A full video editing suite with 4K timeline support, animated title packs, colour grading tools and ready export presets for social platforms.',
+    4200,
+    7800,
+    '/year',
+    'Ready account',
+    null,
+    false,
+    false,
+    '',
+    '["4K timeline editing","Motion title packs","Colour grading","Export presets"]'::jsonb,
+    'In stock',
+    6
+  ),
+  (
+    'office-desktop-plus',
+    'Office Desktop Plus',
+    'office',
+    'One-time desktop licence — no subscription, no renewals.',
+    'The desktop office suite as a one-time purchase. Installs offline and never asks for a renewal.',
+    2600,
+    5000,
+    'lifetime',
+    'Licence key',
+    null,
+    false,
+    false,
+    '',
+    '["One-time payment","Word, Sheet, Slide, Mail apps","Offline install","Warranty included"]'::jsonb,
+    'In stock',
+    7
+  ),
+  (
+    'writerai-plus',
+    'WriterAI Plus',
+    'ai',
+    'AI writing and research assistant with a full yearly account.',
+    'A full-tier AI assistant account for writing, research and document work, with file uploads and priority response speed.',
+    3500,
+    6500,
+    '/year',
+    'Ready account',
+    null,
+    false,
+    false,
+    '',
+    '["Unlimited prompts","Long-document mode","File uploads","Priority speed"]'::jsonb,
+    'In stock',
+    8
+  ),
+  (
+    'imagegen-studio',
+    'ImageGen Studio',
+    'ai',
+    'AI image generation with commercial usage rights.',
+    'Generate images and product mockups with commercial usage rights, built-in upscaling and a private generation mode.',
+    2800,
+    5400,
+    '/year',
+    'Ready account',
+    null,
+    false,
+    false,
+    '',
+    '["Unlimited generations","Commercial rights","Upscaling","Private mode"]'::jsonb,
+    'In stock',
+    9
+  ),
+  (
+    'shieldguard-total',
+    'ShieldGuard Total',
+    'security',
+    'Antivirus, firewall and VPN for up to 5 devices.',
+    'Complete protection across five devices with real-time scanning, a managed firewall and an unlimited built-in VPN.',
+    1500,
+    3200,
+    '/year',
+    'Licence key',
+    null,
+    false,
+    false,
+    '',
+    '["5 devices","Real-time protection","Built-in VPN","Auto updates"]'::jsonb,
+    'In stock',
+    10
+  ),
+  (
+    'vaultvpn-premium',
+    'VaultVPN Premium',
+    'security',
+    'Private browsing across 60+ countries, 10 devices.',
+    'A premium VPN account covering more than sixty countries with no activity logging and servers tuned for streaming.',
+    1200,
+    2600,
+    '/year',
+    'Ready account',
+    null,
+    false,
+    false,
+    '',
+    '["60+ countries","10 devices","No activity logs","Fast streaming servers"]'::jsonb,
+    'In stock',
+    11
+  ),
+  (
+    'stockvault-library',
+    'StockVault Library',
+    'assets',
+    'Stock photos, vectors and templates with commercial licence.',
+    'Unlimited downloads across a huge stock library of photos, vectors, templates and video clips, all under a commercial licence.',
+    2400,
+    4800,
+    '/year',
+    'Ready account',
+    null,
+    false,
+    false,
+    '',
+    '["Millions of assets","Commercial licence","Photos, vectors, video","Unlimited downloads"]'::jsonb,
+    'In stock',
+    12
+  ),
+  (
+    'fontforge-collection',
+    'FontForge Collection',
+    'assets',
+    'Premium font families and mockup packs for brand work.',
+    'A curated collection of premium font families and product mockup packs, licensed for commercial client work.',
+    1400,
+    3000,
+    'lifetime',
+    'Licence key',
+    null,
+    false,
+    false,
+    '',
+    '["300+ font families","Mockup packs","Commercial use","Lifetime access"]'::jsonb,
+    'In stock',
+    13
+  ),
+  (
+    'studio-mega-bundle',
+    'Studio Mega Bundle',
+    'bundle',
+    'DesignSuite + VideoCut + CanvasMagic together at one price.',
+    'Our three most popular creative products bundled together on a single invoice, with priority support across all of them.',
+    11000,
+    23000,
+    '/year',
+    'Mixed delivery',
+    'Save 52%',
+    true,
+    false,
+    '',
+    '["3 products in one","Single invoice","Priority support","Best value per app"]'::jsonb,
+    'In stock',
+    14
+  ),
+  (
+    'office-security-bundle',
+    'Office + Security Bundle',
+    'bundle',
+    'CloudOffice 365 and ShieldGuard Total in one package.',
+    'Everyday office work plus full device protection, bundled on one invoice and covering up to five devices.',
+    3900,
+    8200,
+    '/year',
+    'Mixed delivery',
+    'Save 52%',
+    false,
+    false,
+    '',
+    '["2 products in one","Single invoice","Covers 5 devices","Priority support"]'::jsonb,
+    'In stock',
+    15
+  )
+on conflict (id) do nothing;
+
+insert into public.settings (
+  id, store_name, store_suffix, tagline, whatsapp, whatsapp_display,
+  email, instagram, facebook, currency, admin_password, logo_url, payments
+) values (
+  1,
+  'NovaKey Digital',
+  '(Demo)',
+  'Pakistan''s Trusted Digital Solutions Partner.',
+  '923000000000',
+  '+92 300 0000000',
+  'support@novakey-demo.example',
+  '@novakey.demo',
+  '@novakey.demo',
+  'Rs.',
+  'demo123',
+  '',
+  '[{"id":"wallet","label":"Mobile Wallet","note":"Instant — wallet to wallet","bank":"Demo Wallet","title":"NovaKey Digital","number":"0300-0000000","extra":"Account title must match exactly"},{"id":"bank","label":"Bank Transfer","note":"IBFT / online transfer","bank":"Demo Bank Limited","title":"NovaKey Digital","number":"PK00DEMO0000000000000000","extra":"Branch code 0000"}]'::jsonb
+)
+on conflict (id) do nothing;
