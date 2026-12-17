@@ -7,7 +7,17 @@ import { SUPABASE_URL, SUPABASE_ANON_KEY, IS_CONFIGURED } from './supabase-confi
 import { SEED_PRODUCTS, SEED_SETTINGS } from './seed';
 
 const LOCAL_KEY = 'novakey.store.v2';
+const TOKEN_KEY = 'novakey.admin.token';
+const LOCAL_ADMIN_PASSWORD = 'demo123';
 export const MODE = IS_CONFIGURED ? 'supabase' : 'local';
+
+let accessToken = null;
+export function setAccessToken(token) {
+  accessToken = token || null;
+}
+export function getAccessToken() {
+  return accessToken;
+}
 
 /* ---------- events ---------- */
 const EVENT = 'novakey:changed';
@@ -27,7 +37,7 @@ async function sb(path, options = {}) {
     ...options,
     headers: {
       apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
       'Content-Type': 'application/json',
       Prefer: 'return=representation',
       ...(options.headers || {}),
@@ -133,17 +143,50 @@ export async function updateOrderStatus(ref, status) {
   emit();
 }
 
-const LOCAL_ADMIN_PASSWORD = 'demo123';
-
-export async function verifyAdminPassword(password) {
+export async function adminSignIn(email, password) {
   if (MODE === 'local') {
-    return password === LOCAL_ADMIN_PASSWORD;
+    return password === LOCAL_ADMIN_PASSWORD
+      ? { ok: true }
+      : { ok: false, error: 'Incorrect password.' };
   }
-  const ok = await sb('rpc/verify_admin_password', {
-    method: 'POST',
-    body: JSON.stringify({ candidate: password }),
-  });
-  return Boolean(ok);
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.access_token) {
+      return {
+        ok: false,
+        error: data?.error_description || data?.msg || data?.message || 'Sign in failed.',
+      };
+    }
+    setAccessToken(data.access_token);
+    try { sessionStorage.setItem(TOKEN_KEY, data.access_token); } catch { /* private mode */ }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Sign in failed.' };
+  }
+}
+
+export function adminSignOut() {
+  setAccessToken(null);
+  try { sessionStorage.removeItem(TOKEN_KEY); } catch { /* private mode */ }
+}
+
+export function restoreSession() {
+  try {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (token) {
+      setAccessToken(token);
+      return token;
+    }
+  } catch { /* private mode */ }
+  return null;
 }
 
 /* ---------- image upload ----------
@@ -169,7 +212,7 @@ export async function uploadImage(file) {
     method: 'POST',
     headers: {
       apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
       'Content-Type': file.type,
       'x-upsert': 'true',
     },

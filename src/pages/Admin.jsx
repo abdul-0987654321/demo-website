@@ -3,7 +3,7 @@ import { Lock, Plus, Trash2, Save, ArrowLeft, Package, Settings as Cog, Receipt,
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
 import { go } from '../lib/hooks';
-import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, verifyAdminPassword, MODE } from '../lib/db';
+import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, adminSignIn, adminSignOut, restoreSession, MODE } from '../lib/db';
 import { CATEGORIES } from '../lib/seed';
 
 const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400/50';
@@ -106,6 +106,7 @@ function ProductForm({ value, onSave, onCancel }) {
 /* ---------------- admin ---------------- */
 export default function Admin({ products, settings, orders }) {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem(SESSION) === 'ok');
+  const [email, setEmail] = useState('');
   const [pw, setPw] = useState('');
   const [error, setError] = useState('');
   const [tab, setTab] = useState('products');
@@ -113,6 +114,14 @@ export default function Admin({ products, settings, orders }) {
   const [draft, setDraft] = useState(settings);
   const [flash, setFlash] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const token = restoreSession();
+    if (MODE === 'supabase' && !token) {
+      sessionStorage.removeItem(SESSION);
+      setAuthed(false);
+    }
+  }, []);
 
   useEffect(() => { setDraft(settings); }, [settings]);
 
@@ -128,13 +137,13 @@ export default function Admin({ products, settings, orders }) {
             setError('');
             setBusy(true);
             try {
-              const ok = await verifyAdminPassword(pw);
-              if (ok) {
+              const res = await adminSignIn(email.trim(), pw);
+              if (res.ok) {
                 sessionStorage.setItem(SESSION, 'ok');
                 setAuthed(true);
-              } else setError('Incorrect password.');
+              } else setError(res.error || 'Incorrect password.');
             } catch (err) {
-              setError(err.message || 'Could not verify password.');
+              setError(err.message || 'Could not sign in.');
             } finally {
               setBusy(false);
             }
@@ -143,8 +152,13 @@ export default function Admin({ products, settings, orders }) {
         >
           <span className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25"><Lock size={20} /></span>
           <h1 className="mt-4 font-display text-xl font-extrabold text-white">Admin dashboard</h1>
-          <p className="mt-1 text-sm text-slate-400">Enter your password to continue.</p>
-          <input className={`${FIELD} mt-5`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" placeholder="Password" autoFocus autoComplete="current-password" />
+          <p className="mt-1 text-sm text-slate-400">
+            {MODE === 'supabase' ? 'Sign in with your admin email and password.' : 'Enter your password to continue.'}
+          </p>
+          {MODE === 'supabase' && (
+            <input className={`${FIELD} mt-5`} value={email} onChange={(e) => setEmail(e.target.value)} type="email" required placeholder="Admin email" autoFocus autoComplete="email" />
+          )}
+          <input className={`${FIELD} ${MODE === 'supabase' ? 'mt-3' : 'mt-5'}`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" required placeholder="Password" autoFocus={MODE !== 'supabase'} autoComplete="current-password" />
           {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
           <button disabled={busy} className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] disabled:opacity-70">
             {busy && <Loader2 size={15} className="animate-spin" />} Unlock
@@ -179,7 +193,7 @@ export default function Admin({ products, settings, orders }) {
               <Database size={12} /> {MODE === 'supabase' ? 'Connected to Supabase' : 'Local storage — add Supabase keys to go live'}
             </p>
           </div>
-          <button onClick={() => { sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); }} className="inline-flex items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 hover:text-white">
+          <button onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }} className="inline-flex items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 hover:text-white">
             <LogOut size={15} /> Sign out
           </button>
         </div>
