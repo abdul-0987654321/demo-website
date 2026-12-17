@@ -1,13 +1,34 @@
-import { useEffect, useState } from 'react';
-import { Lock, Plus, Trash2, Save, ArrowLeft, Package, Settings as Cog, Receipt, Pencil, X, Loader2, Database, LogOut } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Lock,
+  Plus,
+  Trash2,
+  Save,
+  ArrowLeft,
+  ArrowRight,
+  Package,
+  Settings as Cog,
+  Receipt,
+  Pencil,
+  X,
+  Loader2,
+  Database,
+  LogOut,
+  ShoppingBag,
+  Clock,
+  CheckCircle2,
+  Wallet,
+  BarChart3,
+} from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
-import { go } from '../lib/hooks';
+import { go, useBodyLock, useCounter, cardSpotlight } from '../lib/hooks';
 import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, adminSignIn, adminSignOut, restoreSession, onAuthExpired, MODE } from '../lib/db';
 import { CATEGORIES } from '../lib/seed';
 
 const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400/50';
 const LABEL = 'mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400';
+const HELP = 'mt-1.5 block text-xs leading-relaxed text-slate-500';
 const SESSION = 'novakey.admin.session';
 
 const slug = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `product-${Date.now()}`;
@@ -19,20 +40,250 @@ const blank = () => ({
   features: [], stock: 'In stock', sort: 99,
 });
 
-/* ---------------- product form ---------------- */
-function ProductForm({ value, onSave, onCancel }) {
+/* ---------------- dashboard stat card ---------------- */
+function StatCard({ icon: Icon, label, value, prefix = '', tone = 'amber', spanClass = '' }) {
+  const [ref, count] = useCounter(value);
+  const tones = {
+    amber: 'bg-amber-400/15 text-amber-300 ring-amber-400/25',
+    sky: 'bg-sky-400/15 text-sky-300 ring-sky-400/25',
+    teal: 'bg-teal-400/15 text-teal-300 ring-teal-400/25',
+    emerald: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/25',
+    violet: 'bg-violet-400/15 text-violet-300 ring-violet-400/25',
+  };
+
+  return (
+    <div ref={ref} className={`glass relative p-4 sm:p-5 ${spanClass}`} onMouseMove={cardSpotlight}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</span>
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ring-1 ${tones[tone]}`}>
+          <Icon size={15} />
+        </span>
+      </div>
+      <p className="mt-3 font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+        {prefix}{prefix ? ' ' : ''}{count.toLocaleString('en-US')}
+      </p>
+    </div>
+  );
+}
+
+/* ---------------- 14-day orders SVG bar chart ---------------- */
+function OrdersChart({ orders }) {
+  const days = useMemo(() => {
+    const counts = new Map();
+    orders.forEach((o) => {
+      if (!o.created_at) return;
+      const d = new Date(o.created_at);
+      if (Number.isNaN(d.getTime())) return;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    });
+
+    const list = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(today);
+      d.setDate(today.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      list.push({
+        key,
+        short: `${d.getDate()}/${d.getMonth() + 1}`,
+        label: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        count: counts.get(key) || 0,
+      });
+    }
+    return list;
+  }, [orders]);
+
+  const maxCount = Math.max(...days.map((d) => d.count), 1);
+
+  return (
+    <div className="glass relative p-5 sm:p-6" onMouseMove={cardSpotlight}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25">
+            <BarChart3 size={15} />
+          </span>
+          <div>
+            <h2 className="font-display text-sm font-extrabold text-white">Orders per day</h2>
+            <p className="text-xs text-slate-500">Last 14 days</p>
+          </div>
+        </div>
+        {orders.length > 0 && (
+          <span className="text-xs text-slate-400">
+            Peak: <strong className="text-white">{Math.max(...days.map((d) => d.count))}</strong> / day
+          </span>
+        )}
+      </div>
+
+      {!orders.length ? (
+        <p className="mt-5 rounded-xl border border-dashed border-white/12 bg-white/[.02] px-4 py-8 text-center text-sm text-slate-400">
+          No orders yet. Daily order activity for the last 14 days will appear here once customers place orders.
+        </p>
+      ) : (
+        <div className="mt-4">
+          <svg
+            viewBox="0 0 560 176"
+            className="h-44 w-full overflow-visible"
+            role="img"
+            aria-label="Bar chart of orders per day over the last 14 days"
+          >
+            <defs>
+              <linearGradient id="admin-bar-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FBBF24" />
+                <stop offset="100%" stopColor="#D97706" stopOpacity="0.82" />
+              </linearGradient>
+            </defs>
+
+            {/* Horizontal guides */}
+            {[0, 0.5, 1].map((t) => {
+              const y = 132 - t * 104;
+              return (
+                <line
+                  key={t}
+                  x1="8"
+                  y1={y}
+                  x2="552"
+                  y2={y}
+                  stroke="rgba(148, 163, 184, 0.14)"
+                  strokeDasharray={t > 0 ? '3 4' : undefined}
+                />
+              );
+            })}
+
+            {days.map((d, idx) => {
+              const slotW = 544 / 14;
+              const barW = Math.min(24, slotW - 10);
+              const x = 8 + idx * slotW + (slotW - barW) / 2;
+              const barH = d.count > 0 ? Math.max((d.count / maxCount) * 100, 8) : 3;
+              const y = 132 - barH;
+              const showLabel = idx === 0 || idx === 13 || idx % 3 === 0;
+
+              return (
+                <g key={d.key}>
+                  <title>{`${d.label}: ${d.count} order${d.count === 1 ? '' : 's'}`}</title>
+                  <rect
+                    x={x}
+                    y={y}
+                    width={barW}
+                    height={barH}
+                    rx="5"
+                    fill={d.count > 0 ? 'url(#admin-bar-grad)' : 'rgba(148, 163, 184, 0.16)'}
+                  />
+                  {d.count > 0 && (
+                    <text
+                      x={x + barW / 2}
+                      y={y - 6}
+                      textAnchor="middle"
+                      fill="#FDE68A"
+                      fontSize="10"
+                      fontWeight="700"
+                    >
+                      {d.count}
+                    </text>
+                  )}
+                  {showLabel && (
+                    <text
+                      x={x + barW / 2}
+                      y="156"
+                      textAnchor="middle"
+                      fill="#64748B"
+                      fontSize="10"
+                    >
+                      {d.short}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- 3-step centered product modal ---------------- */
+const FORM_STEPS = [
+  { id: 1, title: 'Basics', short: 'Basics' },
+  { id: 2, title: 'Pricing and delivery', short: 'Pricing' },
+  { id: 3, title: 'Image and visibility', short: 'Media' },
+];
+
+function ProductFormModal({ value, onSave, onCancel }) {
   const [p, setP] = useState(value);
+  const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const set = (k, v) => setP((x) => ({ ...x, [k]: v }));
+  useBodyLock(true);
 
-  const submit = async (e) => {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !busy) onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [busy, onCancel]);
+
+  const set = (k, v) => {
+    setError('');
+    setP((x) => ({ ...x, [k]: v }));
+  };
+
+  const validateStep = (targetStep) => {
+    if (targetStep === 1) {
+      if (!String(p.name || '').trim()) {
+        return { step: 1, message: 'Product name is required.' };
+      }
+    }
+    if (targetStep === 2) {
+      const priceNum = Number(p.price);
+      const compareNum = Number(p.compare_at);
+      if (p.price === '' || Number.isNaN(priceNum) || priceNum < 0) {
+        return { step: 2, message: 'Please enter a valid price (0 or higher).' };
+      }
+      if (p.compare_at !== '' && (Number.isNaN(compareNum) || compareNum < 0)) {
+        return { step: 2, message: 'Compare-at price must be 0 or higher.' };
+      }
+    }
+    return null;
+  };
+
+  const handleNext = () => {
+    const err = validateStep(step);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    setError('');
+    setStep((s) => Math.min(3, s + 1));
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (step < 3) {
+      handleNext();
+      return;
+    }
+    const step1Err = validateStep(1);
+    if (step1Err) {
+      setStep(1);
+      setError(step1Err.message);
+      return;
+    }
+    const step2Err = validateStep(2);
+    if (step2Err) {
+      setStep(2);
+      setError(step2Err.message);
+      return;
+    }
+
     setError('');
     setBusy(true);
     try {
       await onSave({
         ...p,
+        name: p.name.trim(),
         id: p.id || slug(p.name),
         price: Number(p.price) || 0,
         compare_at: Number(p.compare_at) || 0,
@@ -45,61 +296,267 @@ function ProductForm({ value, onSave, onCancel }) {
   };
 
   return (
-    <form onSubmit={submit} className="glass relative p-5 md:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <h3 className="font-display text-base font-extrabold text-white">{value.id ? 'Edit product' : 'New product'}</h3>
-        <button type="button" onClick={onCancel} aria-label="Cancel" className="grid h-8 w-8 place-items-center rounded-lg bg-white/6 text-slate-300"><X size={15} /></button>
-      </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+    >
+      <div
+        onClick={() => { if (!busy) onCancel(); }}
+        className="fade-in absolute inset-0 bg-[#070B14]/82 backdrop-blur-sm"
+      />
 
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <label className="sm:col-span-2"><span className={LABEL}>Name</span><input className={FIELD} required value={p.name} onChange={(e) => set('name', e.target.value)} /></label>
-        <label className="sm:col-span-2"><span className={LABEL}>Tagline (one line, shown on cards)</span><input className={FIELD} value={p.tagline} onChange={(e) => set('tagline', e.target.value)} /></label>
-        <label className="sm:col-span-2"><span className={LABEL}>Description (shown on the product page)</span><textarea className={`${FIELD} min-h-24 resize-y`} value={p.description || ''} onChange={(e) => set('description', e.target.value)} /></label>
+      <form
+        noValidate
+        onSubmit={handleSubmit}
+        onClick={(e) => e.stopPropagation()}
+        className="sheet-up glass relative flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden border border-white/15 bg-[#0B1220]/98 shadow-2xl"
+      >
+        {/* Modal Header + Step Indicator */}
+        <div className="shrink-0 border-b border-white/10 px-5 py-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 id="product-modal-title" className="font-display text-base font-extrabold text-white sm:text-lg">
+                {value.id ? 'Edit product' : 'New product'}
+              </h3>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Step {step} of 3 — {FORM_STEPS[step - 1].title}
+              </p>
+            </div>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onCancel}
+              aria-label="Close modal"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/6 text-slate-300 ring-1 ring-white/10 transition hover:bg-white/14 hover:text-white"
+            >
+              <X size={16} />
+            </button>
+          </div>
 
-        <div className="sm:col-span-2"><ImageUpload value={p.image_url} onChange={(url) => set('image_url', url)} label="Product image" /></div>
-
-        <label><span className={LABEL}>Category</span>
-          <select className={FIELD} value={p.category} onChange={(e) => set('category', e.target.value)}>
-            {CATEGORIES.map((c) => <option key={c.id} value={c.id} className="bg-[#0B1220]">{c.label}</option>)}
-          </select>
-        </label>
-        <label><span className={LABEL}>Delivery</span>
-          <select className={FIELD} value={p.delivery} onChange={(e) => set('delivery', e.target.value)}>
-            {['Licence key', 'Own Email activation', 'Ready account', 'Mixed delivery'].map((d) => <option key={d} value={d} className="bg-[#0B1220]">{d}</option>)}
-          </select>
-        </label>
-        <label><span className={LABEL}>Price</span><input className={FIELD} type="number" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} /></label>
-        <label><span className={LABEL}>Compare-at price</span><input className={FIELD} type="number" min="0" value={p.compare_at} onChange={(e) => set('compare_at', e.target.value)} /></label>
-        <label><span className={LABEL}>Unit</span><input className={FIELD} value={p.unit} onChange={(e) => set('unit', e.target.value)} placeholder="/year or lifetime" /></label>
-        <label><span className={LABEL}>Badge (optional)</span><input className={FIELD} value={p.badge || ''} onChange={(e) => set('badge', e.target.value)} placeholder="Best seller" /></label>
-        <label><span className={LABEL}>Availability</span><input className={FIELD} value={p.stock || ''} onChange={(e) => set('stock', e.target.value)} /></label>
-        <label><span className={LABEL}>Sort order</span><input className={FIELD} type="number" value={p.sort} onChange={(e) => set('sort', e.target.value)} /></label>
-
-        <label className="sm:col-span-2"><span className={LABEL}>Features (one per line)</span>
-          <textarea className={`${FIELD} min-h-24 resize-y`} value={(p.features || []).join('\n')} onChange={(e) => set('features', e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))} />
-        </label>
-
-        <div className="flex flex-wrap gap-5 sm:col-span-2">
-          <label className="flex items-center gap-2.5">
-            <input type="checkbox" checked={!!p.featured} onChange={(e) => set('featured', e.target.checked)} className="h-4 w-4 accent-amber-500" />
-            <span className="text-sm text-slate-300">Featured on the home page</span>
-          </label>
-          <label className="flex items-center gap-2.5">
-            <input type="checkbox" checked={!!p.best_seller} onChange={(e) => set('best_seller', e.target.checked)} className="h-4 w-4 accent-amber-500" />
-            <span className="text-sm text-slate-300">Show in best sellers</span>
-          </label>
+          {/* Step Indicator */}
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {FORM_STEPS.map((s) => {
+              const active = step === s.id;
+              const done = step > s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    if (s.id < step) {
+                      setError('');
+                      setStep(s.id);
+                    } else if (s.id > step) {
+                      const err = validateStep(step);
+                      if (err) {
+                        setError(err.message);
+                        return;
+                      }
+                      if (s.id === 3 && step === 1) {
+                        const err2 = validateStep(2);
+                        if (err2) {
+                          setStep(2);
+                          setError(err2.message);
+                          return;
+                        }
+                      }
+                      setError('');
+                      setStep(s.id);
+                    }
+                  }}
+                  className={`flex min-h-[38px] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
+                    active
+                      ? 'border-amber-400/50 bg-amber-400/12 text-amber-200'
+                      : done
+                        ? 'border-teal-400/35 bg-teal-400/10 text-teal-200 hover:bg-teal-400/15'
+                        : 'border-white/10 bg-white/[.03] text-slate-400 hover:bg-white/[.06]'
+                  }`}
+                >
+                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[10px] font-bold ${
+                    active
+                      ? 'bg-amber-400 text-[#070B14]'
+                      : done
+                        ? 'bg-teal-400 text-[#052e22]'
+                        : 'bg-white/10 text-slate-400'
+                  }`}>
+                    {s.id}
+                  </span>
+                  <span className="truncate font-semibold sm:hidden">{s.short}</span>
+                  <span className="hidden truncate font-semibold sm:inline">{s.title}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
 
-      {error && <p className="mt-5 rounded-lg bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300 ring-1 ring-rose-400/25">{error}</p>}
+        {/* Scrollable Step Body */}
+        <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          {step === 1 && (
+            <div className="grid gap-4">
+              <label>
+                <span className={LABEL}>Name *</span>
+                <input
+                  className={FIELD}
+                  value={p.name}
+                  onChange={(e) => set('name', e.target.value)}
+                  placeholder="e.g. DesignSuite Pro"
+                  autoFocus
+                />
+              </label>
 
-      <div className="mt-6 flex gap-3">
-        <button type="submit" disabled={busy} className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
-          {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save product
-        </button>
-        <button type="button" onClick={onCancel} className="min-h-[44px] rounded-xl bg-white/8 px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14">Cancel</button>
-      </div>
-    </form>
+              <label>
+                <span className={LABEL}>Tagline (one line, shown on cards)</span>
+                <input
+                  className={FIELD}
+                  value={p.tagline || ''}
+                  onChange={(e) => set('tagline', e.target.value)}
+                  placeholder="Short one-line summary"
+                />
+              </label>
+
+              <label>
+                <span className={LABEL}>Description (shown on the product page)</span>
+                <textarea
+                  className={`${FIELD} min-h-28 resize-y`}
+                  value={p.description || ''}
+                  onChange={(e) => set('description', e.target.value)}
+                  placeholder="Detailed product overview..."
+                />
+              </label>
+
+              <label>
+                <span className={LABEL}>Category</span>
+                <select className={FIELD} value={p.category} onChange={(e) => set('category', e.target.value)}>
+                  {CATEGORIES.map((c) => <option key={c.id} value={c.id} className="bg-[#0B1220]">{c.label}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label>
+                <span className={LABEL}>Price</span>
+                <input className={FIELD} type="number" min="0" value={p.price} onChange={(e) => set('price', e.target.value)} />
+              </label>
+
+              <label>
+                <span className={LABEL}>Compare-at price</span>
+                <input className={FIELD} type="number" min="0" value={p.compare_at} onChange={(e) => set('compare_at', e.target.value)} />
+                <span className={HELP}>The old or list price, shown crossed out to display the discount. Leave as 0 to hide it.</span>
+              </label>
+
+              <label>
+                <span className={LABEL}>Unit</span>
+                <input className={FIELD} value={p.unit || ''} onChange={(e) => set('unit', e.target.value)} placeholder="/year or lifetime" />
+                <span className={HELP}>How the licence is sold — for example /year, /month or lifetime. This appears next to the price.</span>
+              </label>
+
+              <label>
+                <span className={LABEL}>Delivery</span>
+                <select className={FIELD} value={p.delivery} onChange={(e) => set('delivery', e.target.value)}>
+                  {['Licence key', 'Own Email activation', 'Ready account', 'Mixed delivery'].map((d) => <option key={d} value={d} className="bg-[#0B1220]">{d}</option>)}
+                </select>
+              </label>
+
+              <label>
+                <span className={LABEL}>Badge (optional)</span>
+                <input className={FIELD} value={p.badge || ''} onChange={(e) => set('badge', e.target.value)} placeholder="Best seller" />
+                <span className={HELP}>Small label shown on the product card, for example Best seller. Leave empty for none.</span>
+              </label>
+
+              <label>
+                <span className={LABEL}>Availability</span>
+                <input className={FIELD} value={p.stock || ''} onChange={(e) => set('stock', e.target.value)} placeholder="In stock" />
+              </label>
+
+              <label className="sm:col-span-2">
+                <span className={LABEL}>Sort order</span>
+                <input className={FIELD} type="number" value={p.sort} onChange={(e) => set('sort', e.target.value)} />
+                <span className={HELP}>Lower numbers appear first in the catalog.</span>
+              </label>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="grid gap-5">
+              <ImageUpload value={p.image_url} onChange={(url) => set('image_url', url)} label="Product image" />
+
+              <label>
+                <span className={LABEL}>Features (one per line)</span>
+                <textarea
+                  className={`${FIELD} min-h-28 resize-y`}
+                  value={(p.features || []).join('\n')}
+                  onChange={(e) => set('features', e.target.value.split('\n').map((s) => s.trim()).filter(Boolean))}
+                  placeholder={'Lifetime activation\nOfficial updates\nWhatsApp support'}
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-5 pt-1">
+                <label className="flex min-h-[44px] items-center gap-2.5">
+                  <input type="checkbox" checked={!!p.featured} onChange={(e) => set('featured', e.target.checked)} className="h-4 w-4 accent-amber-500" />
+                  <span className="text-sm text-slate-300">Featured on the home page</span>
+                </label>
+                <label className="flex min-h-[44px] items-center gap-2.5">
+                  <input type="checkbox" checked={!!p.best_seller} onChange={(e) => set('best_seller', e.target.checked)} className="h-4 w-4 accent-amber-500" />
+                  <span className="text-sm text-slate-300">Show in best sellers</span>
+                </label>
+              </div>
+            </div>
+          )}
+
+          {error && (
+            <p className="mt-4 rounded-lg bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300 ring-1 ring-rose-400/25">
+              {error}
+            </p>
+          )}
+        </div>
+
+        {/* Sticky Modal Footer */}
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-t border-white/10 px-5 py-4 sm:px-6">
+          <div className="flex gap-2">
+            {step > 1 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => { setError(''); setStep((s) => s - 1); }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
+              >
+                <ArrowLeft size={15} /> Back
+              </button>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={onCancel}
+              className="min-h-[44px] rounded-xl bg-white/6 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/12 hover:text-white"
+            >
+              Cancel
+            </button>
+          </div>
+
+          {step < 3 ? (
+            <button
+              type="button"
+              onClick={handleNext}
+              className="gold-glow inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]"
+            >
+              Next <ArrowRight size={15} />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={busy}
+              className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70"
+            >
+              {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save product
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
   );
 }
 
@@ -135,9 +592,19 @@ export default function Admin({ products, settings, orders }) {
 
   const note = (m) => { setFlash(m); setTimeout(() => setFlash(''), 2400); };
 
+  const stats = useMemo(() => {
+    const totalOrders = orders.length;
+    const awaiting = orders.filter((o) => o.status === 'Awaiting payment').length;
+    const delivered = orders.filter((o) => o.status === 'Delivered').length;
+    const revenue = orders
+      .filter((o) => o.status === 'Delivered' && !o.is_quote)
+      .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+    return { totalOrders, awaiting, delivered, revenue, totalProducts: products.length };
+  }, [orders, products]);
+
   if (!authed) {
     return (
-      <section className="shell grid min-h-screen place-items-center py-24">
+      <section className="shell grid min-h-screen place-items-center py-16">
         <div className="w-full max-w-sm">
           {expiredNotice && (
             <p className="mb-4 rounded-xl bg-rose-500/10 px-4 py-2.5 text-sm text-rose-300 ring-1 ring-rose-400/25">
@@ -199,136 +666,170 @@ export default function Admin({ products, settings, orders }) {
   ];
 
   return (
-    <section className="pt-[112px] pb-20">
-      <div className="shell">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <button onClick={() => go('/')} className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 text-sm text-slate-400 transition hover:text-white"><ArrowLeft size={15} /> Back to store</button>
-            <h1 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-white md:text-3xl">Admin dashboard</h1>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-slate-500">
+    <div className="min-h-screen pb-20">
+      {/* Minimal Admin Header (replaces public navbar) */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#070B14]/90 backdrop-blur-xl">
+        <div className="shell flex flex-wrap items-center justify-between gap-3 py-3.5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <button onClick={() => go('/')} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-1 text-xs font-medium text-slate-400 transition hover:text-white">
+                <ArrowLeft size={14} /> Back to store
+              </button>
+              <span className="hidden text-slate-700 sm:inline">·</span>
+              <h1 className="font-display text-base font-extrabold tracking-tight text-white sm:text-lg">
+                {settings.store_name} <span className="text-amber-400/80">Admin</span>
+              </h1>
+            </div>
+            <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
               <Database size={12} /> {MODE === 'supabase' ? 'Connected to Supabase' : 'Local storage — add Supabase keys to go live'}
             </p>
           </div>
-          <button onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }} className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white">
+
+          <button
+            onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"
+          >
             <LogOut size={15} /> Sign out
           </button>
         </div>
+      </header>
 
-        <div className="no-scrollbar mt-7 flex gap-2 overflow-x-auto pb-1">
-          {TABS.map((t) => (
-            <button key={t.id} onClick={() => { setTab(t.id); setEditing(null); }} className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === t.id ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>
-              <t.icon size={15} /> {t.label}
-            </button>
-          ))}
-        </div>
-
-        {flash && <p className="mt-4 rounded-xl bg-teal-400/10 px-4 py-2.5 text-sm text-teal-300 ring-1 ring-teal-400/20">{flash}</p>}
-
-        {tab === 'products' && (
-          <div className="mt-6 space-y-5">
-            {editing ? (
-              <ProductForm
-                value={editing}
-                onCancel={() => setEditing(null)}
-                onSave={async (p) => { await upsertProduct(p); setEditing(null); note('Product saved.'); }}
-              />
-            ) : (
-              <button onClick={() => setEditing(blank())} className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]"><Plus size={16} /> Add product</button>
-            )}
-
-            <div className="grid gap-3">
-              {products.map((p) => (
-                <div key={p.id} className="glass relative flex flex-wrap items-center gap-4 p-4">
-                  <ProductImage src={p.image_url} name={p.name} size={44} />
-                  <div className="min-w-[180px] flex-1">
-                    <p className="font-display text-sm font-bold text-white">
-                      {p.name}
-                      {p.featured && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Featured</span>}
-                      {p.best_seller && <span className="ml-1.5 rounded bg-teal-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-300">Best seller</span>}
-                    </p>
-                    <p className="text-xs text-slate-500">{CATEGORIES.find((c) => c.id === p.category)?.label} · {p.delivery}</p>
-                  </div>
-                  <p className="font-display text-sm font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}<span className="ml-1 text-[11px] font-normal text-slate-500">{p.unit}</span></p>
-                  <div className="flex gap-2">
-                    <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
-                    <button
-                      disabled={busy}
-                      onClick={() => { if (window.confirm(`Delete “${p.name}”?`)) run(() => deleteProduct(p.id), 'Product deleted.'); }}
-                      aria-label={`Delete ${p.name}`}
-                      className="grid h-11 w-11 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
-                    ><Trash2 size={15} /></button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {tab === 'orders' && (
-          <div className="mt-6 grid gap-3">
-            {!orders.length && <p className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-500">No orders yet.</p>}
-            {orders.map((o) => (
-              <div key={o.ref} className="glass relative p-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="font-mono text-sm font-bold text-amber-400">{o.ref}</p>
-                  <select
-                    value={o.status}
-                    disabled={busy}
-                    onChange={(e) => run(() => updateOrderStatus(o.ref, e.target.value), 'Status updated.')}
-                    className="min-h-[44px] rounded-full bg-white/8 px-3.5 py-2 text-[11px] font-semibold text-slate-200 ring-1 ring-white/12 transition hover:bg-white/14"
-                  >
-                    {['Awaiting payment', 'Payment received', 'Delivered', 'Cancelled'].map((s) => <option key={s} value={s} className="bg-[#0B1220]">{s}</option>)}
-                  </select>
-                </div>
-                <p className="mt-2 font-display text-base font-bold text-white">{o.product_name} × {o.quantity}</p>
-                <p className="mt-1 text-sm text-slate-400">{o.is_quote ? 'Custom quote' : `${settings.currency} ${Number(o.total).toLocaleString('en-US')}`} · {o.method}</p>
-                <p className="mt-2 text-xs text-slate-500">
-                  {o.customer_name} · {o.customer_whatsapp}{o.customer_city ? ` · ${o.customer_city}` : ''} · {new Date(o.created_at).toLocaleString()}
-                </p>
-                {o.notes && <p className="mt-2 rounded-lg bg-white/4 px-3 py-2 text-xs text-slate-400">{o.notes}</p>}
-                <a href={`https://wa.me/${String(o.customer_whatsapp).replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-semibold text-emerald-400 hover:text-emerald-300">Message customer on WhatsApp →</a>
-              </div>
+      <section className="pt-6 sm:pt-8">
+        <div className="shell">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+            {TABS.map((t) => (
+              <button key={t.id} onClick={() => { setTab(t.id); setEditing(null); }} className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === t.id ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>
+                <t.icon size={15} /> {t.label}
+              </button>
             ))}
           </div>
-        )}
 
-        {tab === 'settings' && (
-          <form onSubmit={(e) => { e.preventDefault(); run(() => saveSettings(draft), 'Settings saved.'); }} className="glass relative mt-6 p-5 md:p-7">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label><span className={LABEL}>Store name</span><input className={FIELD} value={draft.store_name} onChange={(e) => setDraft({ ...draft, store_name: e.target.value })} /></label>
-              <label><span className={LABEL}>Suffix</span><input className={FIELD} value={draft.store_suffix} onChange={(e) => setDraft({ ...draft, store_suffix: e.target.value })} /></label>
-              <label className="sm:col-span-2"><span className={LABEL}>Tagline</span><input className={FIELD} value={draft.tagline} onChange={(e) => setDraft({ ...draft, tagline: e.target.value })} /></label>
-              <div className="sm:col-span-2"><ImageUpload value={draft.logo_url} onChange={(url) => setDraft({ ...draft, logo_url: url })} label="Store logo" /></div>
-              <label><span className={LABEL}>WhatsApp (digits with country code)</span><input className={FIELD} value={draft.whatsapp} onChange={(e) => setDraft({ ...draft, whatsapp: e.target.value.replace(/\D/g, '') })} /></label>
-              <label><span className={LABEL}>WhatsApp (display)</span><input className={FIELD} value={draft.whatsapp_display} onChange={(e) => setDraft({ ...draft, whatsapp_display: e.target.value })} /></label>
-              <label><span className={LABEL}>Email</span><input className={FIELD} value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
-              <label><span className={LABEL}>Instagram</span><input className={FIELD} value={draft.instagram} onChange={(e) => setDraft({ ...draft, instagram: e.target.value })} /></label>
-              <label><span className={LABEL}>Facebook</span><input className={FIELD} value={draft.facebook || ''} onChange={(e) => setDraft({ ...draft, facebook: e.target.value })} /></label>
-              <label><span className={LABEL}>Currency prefix</span><input className={FIELD} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} /></label>
-            </div>
+          {flash && <p className="mt-4 rounded-xl bg-teal-400/10 px-4 py-2.5 text-sm text-teal-300 ring-1 ring-teal-400/20">{flash}</p>}
 
-            <h3 className="mt-7 font-display text-sm font-extrabold uppercase tracking-wider text-white">Payment accounts</h3>
-            <p className="mt-1 text-xs text-slate-500">Shown to the customer after checkout.</p>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              {(draft.payments || []).map((m, i) => (
-                <div key={m.id} className="rounded-xl border border-white/10 bg-white/[.03] p-4">
-                  <div className="grid gap-3">
-                    {[['label', 'Method name'], ['note', 'Short note'], ['bank', 'Bank / wallet name'], ['title', 'Account title'], ['number', 'Account number / IBAN'], ['extra', 'Extra line']].map(([k, lbl]) => (
-                      <label key={k}><span className={LABEL}>{lbl}</span>
-                        <input className={FIELD} value={m[k] || ''} onChange={(e) => setDraft({ ...draft, payments: draft.payments.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)) })} />
-                      </label>
-                    ))}
+          {tab === 'products' && (
+            <div className="mt-6 space-y-6">
+              {/* Dashboard Overview Stat Cards */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="sky" />
+                <StatCard icon={Clock} label="Awaiting payment" value={stats.awaiting} tone="amber" />
+                <StatCard icon={CheckCircle2} label="Delivered" value={stats.delivered} tone="teal" />
+                <StatCard icon={Package} label="Total products" value={stats.totalProducts} tone="violet" />
+                <StatCard icon={Wallet} label="Delivered revenue" value={stats.revenue} prefix={settings.currency} tone="emerald" spanClass="col-span-2 lg:col-span-1" />
+              </div>
+
+              {/* 14-day Orders Inline SVG Bar Chart */}
+              <OrdersChart orders={orders} />
+
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="font-display text-base font-extrabold text-white">Catalog</h2>
+                <button onClick={() => setEditing(blank())} className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
+                  <Plus size={16} /> Add product
+                </button>
+              </div>
+
+              <div className="grid gap-3">
+                {products.map((p) => (
+                  <div key={p.id} className="glass relative flex flex-wrap items-center gap-4 p-4">
+                    <ProductImage src={p.image_url} name={p.name} size={44} />
+                    <div className="min-w-[180px] flex-1">
+                      <p className="font-display text-sm font-bold text-white">
+                        {p.name}
+                        {p.featured && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Featured</span>}
+                        {p.best_seller && <span className="ml-1.5 rounded bg-teal-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-300">Best seller</span>}
+                      </p>
+                      <p className="text-xs text-slate-500">{CATEGORIES.find((c) => c.id === p.category)?.label} · {p.delivery}</p>
+                    </div>
+                    <p className="font-display text-sm font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}<span className="ml-1 text-[11px] font-normal text-slate-500">{p.unit}</span></p>
+                    <div className="flex gap-2">
+                      <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
+                      <button
+                        disabled={busy}
+                        onClick={() => { if (window.confirm(`Delete “${p.name}”?`)) run(() => deleteProduct(p.id), 'Product deleted.'); }}
+                        aria-label={`Delete ${p.name}`}
+                        className="grid h-11 w-11 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                      ><Trash2 size={15} /></button>
+                    </div>
                   </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {tab === 'orders' && (
+            <div className="mt-6 grid gap-3">
+              {!orders.length && <p className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-500">No orders yet.</p>}
+              {orders.map((o) => (
+                <div key={o.ref} className="glass relative p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-mono text-sm font-bold text-amber-400">{o.ref}</p>
+                    <select
+                      value={o.status}
+                      disabled={busy}
+                      onChange={(e) => run(() => updateOrderStatus(o.ref, e.target.value), 'Status updated.')}
+                      className="min-h-[44px] rounded-full bg-white/8 px-3.5 py-2 text-[11px] font-semibold text-slate-200 ring-1 ring-white/12 transition hover:bg-white/14"
+                    >
+                      {['Awaiting payment', 'Payment received', 'Delivered', 'Cancelled'].map((s) => <option key={s} value={s} className="bg-[#0B1220]">{s}</option>)}
+                    </select>
+                  </div>
+                  <p className="mt-2 font-display text-base font-bold text-white">{o.product_name} × {o.quantity}</p>
+                  <p className="mt-1 text-sm text-slate-400">{o.is_quote ? 'Custom quote' : `${settings.currency} ${Number(o.total).toLocaleString('en-US')}`} · {o.method}</p>
+                  <p className="mt-2 text-xs text-slate-500">
+                    {o.customer_name} · {o.customer_whatsapp}{o.customer_city ? ` · ${o.customer_city}` : ''} · {new Date(o.created_at).toLocaleString()}
+                  </p>
+                  {o.notes && <p className="mt-2 rounded-lg bg-white/4 px-3 py-2 text-xs text-slate-400">{o.notes}</p>}
+                  <a href={`https://wa.me/${String(o.customer_whatsapp).replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-semibold text-emerald-400 hover:text-emerald-300">Message customer on WhatsApp →</a>
                 </div>
               ))}
             </div>
+          )}
 
-            <button disabled={busy} className="gold-glow mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save settings
-            </button>
-          </form>
-        )}
-      </div>
-    </section>
+          {tab === 'settings' && (
+            <form onSubmit={(e) => { e.preventDefault(); run(() => saveSettings(draft), 'Settings saved.'); }} className="glass relative mt-6 p-5 md:p-7">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label><span className={LABEL}>Store name</span><input className={FIELD} value={draft.store_name} onChange={(e) => setDraft({ ...draft, store_name: e.target.value })} /></label>
+                <label><span className={LABEL}>Suffix</span><input className={FIELD} value={draft.store_suffix} onChange={(e) => setDraft({ ...draft, store_suffix: e.target.value })} /></label>
+                <label className="sm:col-span-2"><span className={LABEL}>Tagline</span><input className={FIELD} value={draft.tagline} onChange={(e) => setDraft({ ...draft, tagline: e.target.value })} /></label>
+                <div className="sm:col-span-2"><ImageUpload value={draft.logo_url} onChange={(url) => setDraft({ ...draft, logo_url: url })} label="Store logo" /></div>
+                <label><span className={LABEL}>WhatsApp (digits with country code)</span><input className={FIELD} value={draft.whatsapp} onChange={(e) => setDraft({ ...draft, whatsapp: e.target.value.replace(/\D/g, '') })} /></label>
+                <label><span className={LABEL}>WhatsApp (display)</span><input className={FIELD} value={draft.whatsapp_display} onChange={(e) => setDraft({ ...draft, whatsapp_display: e.target.value })} /></label>
+                <label><span className={LABEL}>Email</span><input className={FIELD} value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
+                <label><span className={LABEL}>Instagram</span><input className={FIELD} value={draft.instagram} onChange={(e) => setDraft({ ...draft, instagram: e.target.value })} /></label>
+                <label><span className={LABEL}>Facebook</span><input className={FIELD} value={draft.facebook || ''} onChange={(e) => setDraft({ ...draft, facebook: e.target.value })} /></label>
+                <label><span className={LABEL}>Currency prefix</span><input className={FIELD} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} /></label>
+              </div>
+
+              <h3 className="mt-7 font-display text-sm font-extrabold uppercase tracking-wider text-white">Payment accounts</h3>
+              <p className="mt-1 text-xs text-slate-500">Shown to the customer after checkout.</p>
+              <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                {(draft.payments || []).map((m, i) => (
+                  <div key={m.id} className="rounded-xl border border-white/10 bg-white/[.03] p-4">
+                    <div className="grid gap-3">
+                      {[['label', 'Method name'], ['note', 'Short note'], ['bank', 'Bank / wallet name'], ['title', 'Account title'], ['number', 'Account number / IBAN'], ['extra', 'Extra line']].map(([k, lbl]) => (
+                        <label key={k}><span className={LABEL}>{lbl}</span>
+                          <input className={FIELD} value={m[k] || ''} onChange={(e) => setDraft({ ...draft, payments: draft.payments.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)) })} />
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <button disabled={busy} className="gold-glow mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
+                {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save settings
+              </button>
+            </form>
+          )}
+        </div>
+      </section>
+
+      {editing && (
+        <ProductFormModal
+          key={editing.id || 'new'}
+          value={editing}
+          onCancel={() => setEditing(null)}
+          onSave={async (p) => { await upsertProduct(p); setEditing(null); note('Product saved.'); }}
+        />
+      )}
+    </div>
   );
 }

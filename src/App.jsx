@@ -149,14 +149,14 @@ export default function App() {
       <div className="spotlight" aria-hidden="true" />
 
       <div className="relative z-10">
-        <Navbar settings={settings} products={products} onSearch={() => setSearchOpen(true)} />
+        {!isAdmin && <Navbar settings={settings} products={products} onSearch={() => setSearchOpen(true)} />}
         <main>
           <Suspense fallback={<RouteFallback />}>{page}</Suspense>
         </main>
         {!isAdmin && <Footer settings={settings} products={products} />}
       </div>
 
-      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} products={products} settings={settings} />
+      {!isAdmin && <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} products={products} settings={settings} />}
       {!isAdmin && <FloatingWhatsApp settings={settings} />}
       <BackToTop hasWhatsApp={!isAdmin} />
     </div>

@@ -42,7 +42,7 @@ export default function ImageUpload({ value, onChange, label = 'Image' }) {
               </button>
             )}
           </div>
-          <p className="mt-2 text-xs text-slate-500">PNG, JPG, SVG or WebP. Up to 2 MB. A square image with a transparent background looks best.</p>
+          <p className="mt-2 text-xs text-slate-500">PNG, JPG, SVG or WebP. Up to 2 MB.</p>
           {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
         </div>
       </div>
