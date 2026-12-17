@@ -64,7 +64,22 @@ create table if not exists public.orders (
 );
 
 -- ============================================================================
--- 2. ROW LEVEL SECURITY (RLS) & POLICIES
+-- 2. GRANTS
+-- ============================================================================
+-- RLS policies only filter rows; table-level GRANTs are still required for
+-- relation access. Supabase only adds these automatically for tables created
+-- through the dashboard UI, not raw SQL scripts.
+
+grant usage on schema public to anon, authenticated;
+grant select on public.products to anon;
+grant select on public.settings to anon;
+grant select, insert on public.orders to anon;
+grant select, insert, update, delete on public.products to authenticated;
+grant select, insert, update, delete on public.settings to authenticated;
+grant select, insert, update on public.orders to authenticated;
+
+-- ============================================================================
+-- 3. ROW LEVEL SECURITY (RLS) & POLICIES
 -- ============================================================================
 
 alter table public.products enable row level security;
@@ -172,7 +187,7 @@ create policy "orders_auth_update"
   with check (true);
 
 -- ============================================================================
--- 3. STORAGE BUCKET (product-images)
+-- 4. STORAGE BUCKET (product-images)
 -- ============================================================================
 
 insert into storage.buckets (id, name, public)
@@ -202,7 +217,7 @@ create policy "product_images_auth_update"
   with check (bucket_id = 'product-images');
 
 -- ============================================================================
--- 4. SEED DATA (VERBATIM FROM src/lib/seed.js)
+-- 5. SEED DATA (VERBATIM FROM src/lib/seed.js)
 -- ============================================================================
 
 insert into public.products (
@@ -501,7 +516,7 @@ insert into public.settings (
 on conflict (id) do nothing;
 
 -- ============================================================================
--- 5. ADMIN USER SETUP (SUPABASE AUTH)
+-- 6. ADMIN USER SETUP (SUPABASE AUTH)
 -- ============================================================================
 -- Create the admin user once in the Supabase Dashboard:
 --   Authentication -> Users -> Add user -> Create new user
