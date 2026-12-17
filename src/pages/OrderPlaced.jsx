@@ -46,24 +46,6 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
   const account = settings.payments.find((p) => p.id === order.method_id) ?? settings.payments[0];
   const isQuote = Boolean(order.is_quote);
 
-  const summary = [
-    `${settings.store_name} ${settings.store_suffix} — ${isQuote ? 'Quote request' : 'Order'}`, ``,
-    `Ref: ${order.ref}`,
-    `Product: ${order.product_name}`,
-    isQuote ? `Seats: ${order.quantity}+` : `Quantity: ${order.quantity}`,
-    isQuote ? `Pricing: custom quote requested` : `Total: ${settings.currency} ${Number(order.total).toLocaleString('en-US')}`,
-    `Payment method: ${order.method}`, ``,
-    `Name: ${order.customer_name}`,
-    `WhatsApp: ${order.customer_whatsapp}`,
-    order.customer_email ? `Email: ${order.customer_email}` : null,
-    order.customer_city ? `City: ${order.customer_city}` : null,
-    order.customer_organization ? `Organization: ${order.customer_organization}` : null,
-    order.notes ? `Notes: ${order.notes}` : null, ``,
-    isQuote ? `Please send pricing and an invoice.` : `Payment receipt attached below.`,
-  ].filter((l) => l !== null).join('\n');
-
-  const waLink = `https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(summary)}`;
-
   return (
     <section className="pt-[120px] pb-20 md:pt-[150px]">
       <div className="shell max-w-3xl">
@@ -77,17 +59,6 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
               <p className="mt-1 text-sm text-slate-400">Your reference is <span className="font-mono font-bold text-amber-400">{order.ref}</span> — keep it for your records.</p>
             </div>
           </div>
-
-          <ol className="mt-8 grid gap-3 sm:grid-cols-3">
-            {[{ n: 1, t: isQuote ? 'Quote requested' : 'Order placed', done: true },
-              { n: 2, t: isQuote ? 'We send pricing' : 'Send payment', done: false },
-              { n: 3, t: isQuote ? 'Invoice & delivery' : 'Receive your licence', done: false }].map((s) => (
-              <li key={s.n} className={`rounded-xl border px-4 py-3 ${s.done ? 'border-teal-400/30 bg-teal-400/8' : 'border-white/10 bg-white/[.03]'}`}>
-                <span className={`font-mono text-xs font-bold ${s.done ? 'text-teal-300' : 'text-slate-600'}`}>0{s.n}</span>
-                <p className={`mt-1 text-sm font-semibold ${s.done ? 'text-white' : 'text-slate-400'}`}>{s.t}</p>
-              </li>
-            ))}
-          </ol>
 
           {!isQuote && account && (
             <div className="mt-8 rounded-2xl border border-amber-400/25 bg-amber-400/[.06] p-5 md:p-6">
@@ -104,13 +75,23 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
             </div>
           )}
 
-          <div className="mt-6 rounded-2xl border border-emerald-400/25 bg-emerald-400/[.06] p-5 md:p-6">
-            <h2 className="font-display text-base font-extrabold text-white">Step {isQuote ? '2' : '3'} — send us the {isQuote ? 'request' : 'receipt'} on WhatsApp</h2>
-            <p className="mt-1 text-sm text-slate-400">The button below opens WhatsApp with your order summary already written. {isQuote ? 'Send it and we reply with pricing.' : 'Attach your payment screenshot and send.'}</p>
-            <pre className="mt-4 max-h-56 overflow-auto whitespace-pre-wrap rounded-xl bg-[#070B14]/60 p-4 font-mono text-[12px] leading-relaxed text-slate-300">{summary}</pre>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <a href={waLink} target="_blank" rel="noreferrer" className="shimmer inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-                <MessageCircle size={18} /> Continue on WhatsApp
+          <div className={`${!isQuote && account ? 'mt-6' : 'mt-8'} rounded-2xl border border-emerald-400/25 bg-emerald-400/[.06] p-5 md:p-6`}>
+            <h2 className="font-display text-base font-extrabold text-white">
+              {isQuote ? 'Step 2 — send your request to this number' : 'Step 3 — send your receipt to this number'}
+            </h2>
+            <p className="mt-1 text-sm text-slate-400">
+              {isQuote
+                ? 'Send us a message on WhatsApp and we will reply with pricing and an invoice.'
+                : 'Once you have paid, send your payment receipt to us on WhatsApp and we will activate your order.'}
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={`https://wa.me/${settings.whatsapp}`}
+                target="_blank"
+                rel="noreferrer"
+                className="shimmer inline-flex min-h-[48px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-emerald-500 px-6 py-4 font-display text-lg font-extrabold tracking-tight text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]"
+              >
+                <MessageCircle size={20} /> {settings.whatsapp_display}
               </a>
               <button onClick={() => go('/products')} className="min-h-[48px] rounded-xl bg-white/8 px-6 py-4 font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14 hover:ring-white/25">Keep shopping</button>
             </div>

@@ -18,7 +18,38 @@ export default function Navbar({ settings, products, onSearch }) {
   const progress = useScrollProgress();
   const { path } = useRoute();
   const navRef = useRef(null);
+  const closeTimer = useRef(null);
+  const productsBtnRef = useRef(null);
+  const guidesBtnRef = useRef(null);
   useBodyLock(open);
+
+  const canHover = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const cancelClose = () => {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  };
+
+  const openOnHover = (name) => {
+    if (!canHover()) return;
+    cancelClose();
+    setMenu(name);
+  };
+
+  const scheduleClose = () => {
+    if (!canHover()) return;
+    cancelClose();
+    closeTimer.current = setTimeout(() => {
+      setMenu(null);
+      closeTimer.current = null;
+    }, 180);
+  };
+
+  useEffect(() => () => cancelClose(), []);
 
   useEffect(() => {
     let raf = 0;
@@ -37,10 +68,24 @@ export default function Navbar({ settings, products, onSearch }) {
   useEffect(() => { setOpen(false); setMenu(null); setMobileSub(null); }, [path]);
 
   useEffect(() => {
-    const onDoc = (e) => { if (navRef.current && !navRef.current.contains(e.target)) setMenu(null); };
+    const onDoc = (e) => { if (navRef.current && !navRef.current.contains(e.target)) { cancelClose(); setMenu(null); } };
     document.addEventListener('pointerdown', onDoc);
     return () => document.removeEventListener('pointerdown', onDoc);
   }, []);
+
+  useEffect(() => {
+    if (!menu) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      const prev = menu;
+      cancelClose();
+      setMenu(null);
+      if (prev === 'products') productsBtnRef.current?.focus();
+      else if (prev === 'guides') guidesBtnRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
 
   const count = (id) => products.filter((p) => p.category === id).length;
   const cats = CATEGORIES.filter((c) => count(c.id) > 0);
@@ -73,40 +118,60 @@ export default function Navbar({ settings, products, onSearch }) {
 
           {/* desktop nav */}
           <nav className="hidden items-center gap-0.5 xl:flex">
-            <div className="relative">
+            <div
+              className="relative"
+              onPointerEnter={() => openOnHover('products')}
+              onPointerLeave={scheduleClose}
+            >
               <button
-                onClick={() => setMenu(menu === 'products' ? null : 'products')}
+                ref={productsBtnRef}
+                type="button"
+                aria-expanded={menu === 'products'}
+                aria-haspopup="menu"
+                onClick={() => { cancelClose(); setMenu(menu === 'products' ? null : 'products'); }}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white ${active('/products') ? 'text-white' : 'text-slate-300'}`}
               >
                 Products <ChevronDown size={14} className={`transition-transform ${menu === 'products' ? 'rotate-180' : ''}`} />
               </button>
               {menu === 'products' && (
-                <div className="pop-in absolute left-0 top-full w-[300px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B1220]/98 p-2 shadow-2xl">
-                  <button onClick={() => go('/products')} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-white/6">
-                    All products <span className="text-xs text-slate-500">{products.length}</span>
-                  </button>
-                  <div className="my-1 h-px bg-white/8" />
-                  {cats.map((c) => (
-                    <button key={c.id} onClick={() => go(`/products/${c.id}`)} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-slate-300 hover:bg-white/6 hover:text-white">
-                      {c.label} <span className="text-xs text-slate-600">{count(c.id)}</span>
+                <div className="absolute left-0 top-full pt-1.5" onPointerEnter={() => openOnHover('products')}>
+                  <div role="menu" className="pop-in w-[300px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B1220]/98 p-2 shadow-2xl">
+                    <button role="menuitem" onClick={() => { cancelClose(); setMenu(null); go('/products'); }} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/6">
+                      All products <span className="text-xs text-slate-500">{products.length}</span>
                     </button>
-                  ))}
+                    <div className="my-1 h-px bg-white/8" />
+                    {cats.map((c) => (
+                      <button key={c.id} role="menuitem" onClick={() => { cancelClose(); setMenu(null); go(`/products/${c.id}`); }} className="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-slate-300 transition hover:bg-white/6 hover:text-white">
+                        {c.label} <span className="text-xs text-slate-600">{count(c.id)}</span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
 
-            <div className="relative">
+            <div
+              className="relative"
+              onPointerEnter={() => openOnHover('guides')}
+              onPointerLeave={scheduleClose}
+            >
               <button
-                onClick={() => setMenu(menu === 'guides' ? null : 'guides')}
+                ref={guidesBtnRef}
+                type="button"
+                aria-expanded={menu === 'guides'}
+                aria-haspopup="menu"
+                onClick={() => { cancelClose(); setMenu(menu === 'guides' ? null : 'guides'); }}
                 className={`inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-white/5 hover:text-white ${active('/guides') ? 'text-white' : 'text-slate-300'}`}
               >
                 Guides <ChevronDown size={14} className={`transition-transform ${menu === 'guides' ? 'rotate-180' : ''}`} />
               </button>
               {menu === 'guides' && (
-                <div className="pop-in absolute left-0 top-full w-[240px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B1220]/98 p-2 shadow-2xl">
-                  {GUIDES.map((g) => (
-                    <button key={g.to} onClick={() => go(g.to)} className="block w-full rounded-xl px-3.5 py-2.5 text-left text-sm text-slate-300 hover:bg-white/6 hover:text-white">{g.label}</button>
-                  ))}
+                <div className="absolute left-0 top-full pt-1.5" onPointerEnter={() => openOnHover('guides')}>
+                  <div role="menu" className="pop-in w-[240px] overflow-hidden rounded-2xl border border-white/12 bg-[#0B1220]/98 p-2 shadow-2xl">
+                    {GUIDES.map((g) => (
+                      <button key={g.to} role="menuitem" onClick={() => { cancelClose(); setMenu(null); go(g.to); }} className="block w-full rounded-xl px-3.5 py-2.5 text-left text-sm text-slate-300 transition hover:bg-white/6 hover:text-white">{g.label}</button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
