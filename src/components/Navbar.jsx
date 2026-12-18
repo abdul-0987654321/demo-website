@@ -98,7 +98,7 @@ export default function Navbar({ settings, products, onSearch }) {
         <div className="marquee" aria-hidden="true">
           {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, i) => (
             <span key={i} className="flex shrink-0 items-center gap-1.5 px-5 text-[11px] font-medium text-slate-400">
-              <Check size={11} className="text-teal-400" />{t}
+              <Check size={11} className="text-success" />{t}
             </span>
           ))}
         </div>
@@ -109,10 +109,10 @@ export default function Navbar({ settings, products, onSearch }) {
           <button onClick={() => go('/')} className="group flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl transition hover:opacity-90">
             {settings.logo_url
               ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
-              : <span className="logo-mark grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">N</span>}
+              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">N</span>}
             <span className="text-left leading-tight">
               <span className="block font-display text-[15px] font-extrabold tracking-tight text-white md:text-[17px]">{settings.store_name}</span>
-              <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-amber-400/80">{settings.store_suffix}</span>
+              <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-accent-soft/85">{settings.store_suffix}</span>
             </span>
           </button>
 
@@ -188,7 +188,7 @@ export default function Navbar({ settings, products, onSearch }) {
             <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="hidden h-11 w-11 place-items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25 hover:ring-emerald-400/50 active:scale-95 sm:grid">
               <MessageCircle size={17} />
             </a>
-            <button onClick={() => go('/products')} className="gold-glow shimmer hidden min-h-[44px] rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97] sm:block">
+            <button onClick={() => go('/products')} className="accent-glow shimmer hidden min-h-[44px] rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.97] sm:block">
               Shop now
             </button>
             <button onClick={() => setOpen((v) => !v)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} className="grid h-11 w-11 place-items-center rounded-xl border border-white/12 bg-white/5 text-slate-200 transition hover:border-white/25 hover:bg-white/10 hover:text-white active:scale-95 xl:hidden">
@@ -198,7 +198,7 @@ export default function Navbar({ settings, products, onSearch }) {
         </div>
 
         <div className="h-[2px] w-full bg-white/5">
-          <div className="h-full bg-gradient-to-r from-amber-400 via-teal-400 to-sky-400 transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full bg-gradient-to-r from-accent-soft via-accent to-warm transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
         </div>
       </header>
 
@@ -237,7 +237,7 @@ export default function Navbar({ settings, products, onSearch }) {
             ))}
 
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-              <button onClick={() => go('/products')} className="gold-glow min-h-[44px] rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">Shop now</button>
+              <button onClick={() => go('/products')} className="accent-glow min-h-[44px] rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98]">Shop now</button>
               <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="grid min-h-[44px] place-items-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#052e22] transition hover:bg-emerald-400 active:scale-[.98]">WhatsApp</a>
             </div>
           </div>

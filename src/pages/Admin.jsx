@@ -27,7 +27,7 @@ import { go, useBodyLock, useCounter, cardSpotlight } from '../lib/hooks';
 import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, adminSignIn, adminSignOut, restoreSession, onAuthExpired, MODE } from '../lib/db';
 import { CATEGORIES } from '../lib/seed';
 
-const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-amber-400/50';
+const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-accent-soft/50';
 const LABEL = 'mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400';
 const HELP = 'mt-1.5 block text-xs leading-relaxed text-slate-500';
 const SESSION = 'novakey.admin.session';
@@ -42,13 +42,13 @@ const blank = () => ({
 });
 
 /* ---------------- dashboard stat card ---------------- */
-function StatCard({ icon: Icon, label, value, prefix = '', tone = 'amber', spanClass = '' }) {
+function StatCard({ icon: Icon, label, value, prefix = '', tone = 'accent', spanClass = '' }) {
   const [ref, count] = useCounter(value);
   const tones = {
-    amber: 'bg-amber-400/15 text-amber-300 ring-amber-400/25',
-    sky: 'bg-sky-400/15 text-sky-300 ring-sky-400/25',
-    teal: 'bg-teal-400/15 text-teal-300 ring-teal-400/25',
-    emerald: 'bg-emerald-400/15 text-emerald-300 ring-emerald-400/25',
+    accent: 'bg-accent/15 text-accent-soft ring-accent-soft/25',
+    warm: 'bg-warm/15 text-warm-soft ring-warm/25',
+    'warm-soft': 'bg-warm-soft/15 text-warm-soft ring-warm-soft/25',
+    success: 'bg-success/15 text-success ring-success/25',
     violet: 'bg-violet-400/15 text-violet-300 ring-violet-400/25',
     rose: 'bg-rose-500/15 text-rose-300 ring-rose-400/25',
   };
@@ -103,7 +103,7 @@ function OrdersChart({ orders }) {
     <div className="glass relative p-5 sm:p-6" onMouseMove={cardSpotlight}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent/15 text-accent-soft ring-1 ring-accent-soft/25">
             <BarChart3 size={15} />
           </span>
           <div>
@@ -132,8 +132,8 @@ function OrdersChart({ orders }) {
           >
             <defs>
               <linearGradient id="admin-bar-grad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FBBF24" />
-                <stop offset="100%" stopColor="#D97706" stopOpacity="0.82" />
+                <stop offset="0%" stopColor="var(--color-accent-soft)" />
+                <stop offset="100%" stopColor="var(--color-accent-deep)" stopOpacity="0.88" />
               </linearGradient>
             </defs>
 
@@ -378,17 +378,17 @@ function ProductFormModal({ value, onSave, onCancel }) {
                   }}
                   className={`flex min-h-[38px] items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left text-xs transition ${
                     active
-                      ? 'border-amber-400/50 bg-amber-400/12 text-amber-200'
+                      ? 'border-accent-soft/50 bg-accent/15 text-violet-200'
                       : done
-                        ? 'border-teal-400/35 bg-teal-400/10 text-teal-200 hover:bg-teal-400/15'
+                        ? 'border-success/35 bg-success/10 text-emerald-200 hover:bg-success/15'
                         : 'border-white/10 bg-white/[.03] text-slate-400 hover:bg-white/[.06]'
                   }`}
                 >
                   <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full font-mono text-[10px] font-bold ${
                     active
-                      ? 'bg-amber-400 text-[#070B14]'
+                      ? 'bg-accent text-white'
                       : done
-                        ? 'bg-teal-400 text-[#052e22]'
+                        ? 'bg-success text-[#052e22]'
                         : 'bg-white/10 text-slate-400'
                   }`}>
                     {s.id}
@@ -489,7 +489,7 @@ function ProductFormModal({ value, onSave, onCancel }) {
                     type="checkbox"
                     checked={!!p.track_stock}
                     onChange={(e) => set('track_stock', e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-amber-500"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
                   />
                   <span>
                     <span className="block text-sm font-semibold text-white">Track stock for this product</span>
@@ -530,11 +530,11 @@ function ProductFormModal({ value, onSave, onCancel }) {
 
               <div className="flex flex-wrap gap-5 pt-1">
                 <label className="flex min-h-[44px] items-center gap-2.5">
-                  <input type="checkbox" checked={!!p.featured} onChange={(e) => set('featured', e.target.checked)} className="h-4 w-4 accent-amber-500" />
+                  <input type="checkbox" checked={!!p.featured} onChange={(e) => set('featured', e.target.checked)} className="h-4 w-4 accent-accent" />
                   <span className="text-sm text-slate-300">Featured on the home page</span>
                 </label>
                 <label className="flex min-h-[44px] items-center gap-2.5">
-                  <input type="checkbox" checked={!!p.best_seller} onChange={(e) => set('best_seller', e.target.checked)} className="h-4 w-4 accent-amber-500" />
+                  <input type="checkbox" checked={!!p.best_seller} onChange={(e) => set('best_seller', e.target.checked)} className="h-4 w-4 accent-accent" />
                   <span className="text-sm text-slate-300">Show in best sellers</span>
                 </label>
               </div>
@@ -575,7 +575,7 @@ function ProductFormModal({ value, onSave, onCancel }) {
             <button
               type="button"
               onClick={handleNext}
-              className="gold-glow inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]"
+              className="accent-glow inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98]"
             >
               Next <ArrowRight size={15} />
             </button>
@@ -583,7 +583,7 @@ function ProductFormModal({ value, onSave, onCancel }) {
             <button
               type="submit"
               disabled={busy}
-              className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-2.5 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70"
+              className="accent-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-70"
             >
               {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save product
             </button>
@@ -667,7 +667,7 @@ export default function Admin({ products, settings, orders }) {
             }}
             className="sheet-up glass relative w-full p-7"
           >
-            <span className="grid h-12 w-12 place-items-center rounded-xl bg-amber-400/15 text-amber-300 ring-1 ring-amber-400/25"><Lock size={20} /></span>
+            <span className="grid h-12 w-12 place-items-center rounded-xl bg-accent/15 text-accent-soft ring-1 ring-accent-soft/25"><Lock size={20} /></span>
             <h1 className="mt-4 font-display text-xl font-extrabold text-white">Admin dashboard</h1>
             <p className="mt-1 text-sm text-slate-400">
               {MODE === 'supabase' ? 'Sign in with your admin email and password.' : 'Enter your password to continue.'}
@@ -677,7 +677,7 @@ export default function Admin({ products, settings, orders }) {
             )}
             <input className={`${FIELD} ${MODE === 'supabase' ? 'mt-3' : 'mt-5'}`} value={pw} onChange={(e) => setPw(e.target.value)} type="password" required placeholder="Password" autoFocus={MODE !== 'supabase'} autoComplete="current-password" />
             {error && <p className="mt-2 text-xs text-rose-400">{error}</p>}
-            <button disabled={busy} className="gold-glow mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
+            <button disabled={busy} className="accent-glow mt-4 inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-3 font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
               {busy && <Loader2 size={15} className="animate-spin" />} Unlock
             </button>
             <button type="button" onClick={() => go('/')} className="mt-3 min-h-[44px] w-full text-center text-xs text-slate-500 transition hover:text-slate-300">Back to store</button>
@@ -712,7 +712,7 @@ export default function Admin({ products, settings, orders }) {
               </button>
               <span className="hidden text-slate-700 sm:inline">·</span>
               <h1 className="font-display text-base font-extrabold tracking-tight text-white sm:text-lg">
-                {settings.store_name} <span className="text-amber-400/80">Admin</span>
+                {settings.store_name} <span className="text-accent-soft/85">Admin</span>
               </h1>
             </div>
             <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
@@ -733,24 +733,24 @@ export default function Admin({ products, settings, orders }) {
         <div className="shell">
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
             {TABS.map((t) => (
-              <button key={t.id} onClick={() => { setTab(t.id); setEditing(null); }} className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === t.id ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>
+              <button key={t.id} onClick={() => { setTab(t.id); setEditing(null); }} className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition ${tab === t.id ? 'bg-gradient-to-r from-accent-soft to-accent-deep text-white' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>
                 <t.icon size={15} /> {t.label}
               </button>
             ))}
           </div>
 
-          {flash && <p className="mt-4 rounded-xl bg-teal-400/10 px-4 py-2.5 text-sm text-teal-300 ring-1 ring-teal-400/20">{flash}</p>}
+          {flash && <p className="mt-4 rounded-xl bg-success/10 px-4 py-2.5 text-sm text-success ring-1 ring-success/20">{flash}</p>}
 
           {tab === 'products' && (
             <div className="mt-6 space-y-6">
               {/* Dashboard Overview Stat Cards */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="sky" />
-                <StatCard icon={Clock} label="Awaiting payment" value={stats.awaiting} tone="amber" />
-                <StatCard icon={CheckCircle2} label="Delivered" value={stats.delivered} tone="teal" />
-                <StatCard icon={Package} label="Total products" value={stats.totalProducts} tone="violet" />
+                <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="warm-soft" />
+                <StatCard icon={Clock} label="Awaiting payment" value={stats.awaiting} tone="warm" />
+                <StatCard icon={CheckCircle2} label="Delivered" value={stats.delivered} tone="success" />
+                <StatCard icon={Package} label="Total products" value={stats.totalProducts} tone="accent" />
                 <StatCard icon={AlertTriangle} label="Out of stock" value={stats.outOfStock} tone="rose" />
-                <StatCard icon={Wallet} label="Delivered revenue" value={stats.revenue} prefix={settings.currency} tone="emerald" />
+                <StatCard icon={Wallet} label="Delivered revenue" value={stats.revenue} prefix={settings.currency} tone="success" />
               </div>
 
               {/* 14-day Orders Inline SVG Bar Chart */}
@@ -758,7 +758,7 @@ export default function Admin({ products, settings, orders }) {
 
               <div className="flex items-center justify-between gap-3">
                 <h2 className="font-display text-base font-extrabold text-white">Catalog</h2>
-                <button onClick={() => setEditing(blank())} className="gold-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
+                <button onClick={() => setEditing(blank())} className="accent-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98]">
                   <Plus size={16} /> Add product
                 </button>
               </div>
@@ -770,7 +770,7 @@ export default function Admin({ products, settings, orders }) {
                   const stockTone = stockQty === 0
                     ? 'bg-rose-500/15 text-rose-300 ring-rose-400/30'
                     : stockQty <= 5
-                      ? 'bg-amber-400/15 text-amber-300 ring-amber-400/30'
+                      ? 'bg-warm/15 text-warm-soft ring-warm/30'
                       : 'bg-white/8 text-slate-300 ring-white/12';
 
                   return (
@@ -779,8 +779,8 @@ export default function Admin({ products, settings, orders }) {
                       <div className="min-w-[180px] flex-1">
                         <p className="font-display text-sm font-bold text-white">
                           {p.name}
-                          {p.featured && <span className="ml-2 rounded bg-amber-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-300">Featured</span>}
-                          {p.best_seller && <span className="ml-1.5 rounded bg-teal-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-300">Best seller</span>}
+                          {p.featured && <span className="ml-2 rounded bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-accent-soft">Featured</span>}
+                          {p.best_seller && <span className="ml-1.5 rounded bg-warm/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-warm-soft">Best seller</span>}
                         </p>
                         <p className="text-xs text-slate-500">{CATEGORIES.find((c) => c.id === p.category)?.label} · {p.delivery}</p>
                       </div>
@@ -814,7 +814,7 @@ export default function Admin({ products, settings, orders }) {
               {orders.map((o) => (
                 <div key={o.ref} className="glass relative p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="font-mono text-sm font-bold text-amber-400">{o.ref}</p>
+                    <p className="font-mono text-sm font-bold text-accent-soft">{o.ref}</p>
                     <select
                       value={o.status}
                       disabled={busy}
@@ -867,7 +867,7 @@ export default function Admin({ products, settings, orders }) {
                 ))}
               </div>
 
-              <button disabled={busy} className="gold-glow mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-5 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
+              <button disabled={busy} className="accent-glow mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
                 {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save settings
               </button>
             </form>

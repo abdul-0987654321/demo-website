@@ -22,7 +22,7 @@ function CopyRow({ label, value }) {
         <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{label}</p>
         <p className="mt-0.5 break-all font-mono text-sm text-white">{value}</p>
       </div>
-      <button onClick={copy} aria-label={`Copy ${label}`} className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ring-1 transition ${done ? 'bg-teal-400/20 text-teal-300 ring-teal-400/30' : 'bg-white/6 text-slate-300 ring-white/12 hover:bg-white/12 hover:text-white'}`}>
+      <button onClick={copy} aria-label={`Copy ${label}`} className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ring-1 transition ${done ? 'bg-success/20 text-success ring-success/30' : 'bg-white/6 text-slate-300 ring-white/12 hover:bg-white/12 hover:text-white'}`}>
         {done ? <Check size={15} /> : <Copy size={15} />}
       </button>
     </div>
@@ -35,7 +35,7 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
   if (!order) {
     return (
       <section className="shell py-48 text-center">
-        <AlertTriangle size={34} className="mx-auto text-amber-400" />
+        <AlertTriangle size={34} className="mx-auto text-warm" />
         <h1 className="mt-4 font-display text-2xl font-extrabold text-white">Order not found</h1>
         <p className="mt-2 text-slate-400">This order reference could not be located.</p>
         <button onClick={() => go('/')} className="mt-6 min-h-[44px] rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/16">Back to store</button>
@@ -53,15 +53,15 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
 
         <div className="sheet-up glass relative mt-6 p-6 md:p-9">
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-teal-400/15 text-teal-300 ring-1 ring-teal-400/30"><CheckCircle2 size={28} /></span>
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-success/15 text-success ring-1 ring-success/30"><CheckCircle2 size={28} /></span>
             <div className="min-w-0">
               <h1 className="font-display text-2xl font-extrabold tracking-tight text-white md:text-3xl">{isQuote ? 'Quote request received' : 'Order placed'}</h1>
-              <p className="mt-1 text-sm text-slate-400">Your reference is <span className="font-mono font-bold text-amber-400">{order.ref}</span> — keep it for your records.</p>
+              <p className="mt-1 text-sm text-slate-400">Your reference is <span className="font-mono font-bold text-accent-soft">{order.ref}</span> — keep it for your records.</p>
             </div>
           </div>
 
           {!isQuote && account && (
-            <div className="mt-8 rounded-2xl border border-amber-400/25 bg-amber-400/[.06] p-5 md:p-6">
+            <div className="mt-8 rounded-2xl border border-accent-soft/25 bg-accent/[.06] p-5 md:p-6">
               <h2 className="font-display text-base font-extrabold text-white">Step 2 — send {settings.currency} {Number(order.total).toLocaleString('en-US')} to this account</h2>
               <p className="mt-1 text-sm text-slate-400">{account.label} · {account.note}</p>
               <div className="mt-4 rounded-xl bg-[#070B14]/60 px-4">

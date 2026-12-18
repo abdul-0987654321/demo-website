@@ -84,7 +84,7 @@ export default function Checkout({ productId, products, settings }) {
     }
   };
 
-  const field = 'w-full rounded-xl border border-white/12 bg-white/[.04] px-4 py-3 text-[15px] text-white placeholder:text-slate-600 transition focus:border-amber-400/50';
+  const field = 'w-full rounded-xl border border-white/12 bg-white/[.04] px-4 py-3 text-[15px] text-white placeholder:text-slate-600 transition focus:border-accent-soft/50';
   const cat = CATEGORIES.find((c) => c.id === product.category)?.label;
 
   return (
@@ -135,7 +135,7 @@ export default function Checkout({ productId, products, settings }) {
                       onChange={set('quantity')}
                     />
                     {tracked && stockQty > 0 && (
-                      <span className="mt-1 block text-xs font-semibold text-amber-300">Only {stockQty} available</span>
+                      <span className="mt-1 block text-xs font-semibold text-warm-soft">Only {stockQty} available</span>
                     )}
                   </label>
                   <label><span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">City</span><input className={field} value={form.city} onChange={set('city')} placeholder="City" autoComplete="address-level2" /></label>
@@ -147,11 +147,11 @@ export default function Checkout({ productId, products, settings }) {
               <legend className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">Payment method</legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {settings.payments.map((m) => (
-                  <label key={m.id} className={`cursor-pointer rounded-xl border px-4 py-3.5 transition ${form.method === m.id ? 'border-amber-400/55 bg-amber-400/10' : 'border-white/12 bg-white/[.03] hover:border-white/25'}`}>
+                  <label key={m.id} className={`cursor-pointer rounded-xl border px-4 py-3.5 transition ${form.method === m.id ? 'border-accent-soft/55 bg-accent/12' : 'border-white/12 bg-white/[.03] hover:border-white/25'}`}>
                     <input type="radio" name="method" value={m.id} checked={form.method === m.id} onChange={set('method')} className="sr-only" />
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-white">{m.label}</span>
-                      {form.method === m.id && <Check size={15} className="shrink-0 text-amber-400" />}
+                      {form.method === m.id && <Check size={15} className="shrink-0 text-success" />}
                     </span>
                     <span className="mt-0.5 block text-xs text-slate-400">{m.note}</span>
                   </label>
@@ -172,7 +172,7 @@ export default function Checkout({ productId, products, settings }) {
 
             {error && <p className="mt-5 rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-300 ring-1 ring-rose-400/25">{error}</p>}
 
-            <button type="submit" disabled={busy || outOfStock} className="gold-glow shimmer mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
+            <button type="submit" disabled={busy || outOfStock} className="accent-glow shimmer mt-7 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-6 py-4 font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-60">
               {busy && <Loader2 size={17} className="animate-spin" />}
               {outOfStock ? 'Out of stock' : busy ? 'Placing order…' : isQuote ? 'Request quote' : 'Place order & get payment details'}
             </button>
@@ -191,7 +191,7 @@ export default function Checkout({ productId, products, settings }) {
             </div>
             <ul className="mt-5 space-y-1.5 border-t border-white/10 pt-5">
               {(product.features || []).map((f) => (
-                <li key={f} className="flex items-start gap-2 text-[13px] text-slate-400"><Check size={13} className="mt-[3px] shrink-0 text-teal-400" /><span className="min-w-0">{f}</span></li>
+                <li key={f} className="flex items-start gap-2 text-[13px] text-slate-400"><Check size={13} className="mt-[3px] shrink-0 text-success" /><span className="min-w-0">{f}</span></li>
               ))}
             </ul>
             <dl className="mt-5 space-y-2.5 border-t border-white/10 pt-5 text-sm">
@@ -203,11 +203,11 @@ export default function Checkout({ productId, products, settings }) {
               )}
               <div className="flex items-end justify-between gap-3 border-t border-white/10 pt-3">
                 <dt className="font-semibold text-white">Total</dt>
-                <dd className="font-display text-xl font-extrabold text-amber-400">{isQuote ? 'Custom quote' : `${settings.currency} ${total.toLocaleString('en-US')}`}</dd>
+                <dd className="font-display text-xl font-extrabold text-accent-soft">{isQuote ? 'Custom quote' : `${settings.currency} ${total.toLocaleString('en-US')}`}</dd>
               </div>
             </dl>
-            <p className="mt-5 flex items-start gap-2 rounded-xl bg-teal-400/8 px-3.5 py-3 text-xs leading-relaxed text-teal-200 ring-1 ring-teal-400/20">
-              <ShieldCheck size={14} className="mt-0.5 shrink-0" /> Genuine licence with warranty. Delivery on WhatsApp once payment is confirmed.
+            <p className="mt-5 flex items-start gap-2 rounded-xl bg-success/10 px-3.5 py-3 text-xs leading-relaxed text-emerald-200 ring-1 ring-success/20">
+              <ShieldCheck size={14} className="mt-0.5 shrink-0 text-success" /> Genuine licence with warranty. Delivery on WhatsApp once payment is confirmed.
             </p>
           </aside>
         </div>

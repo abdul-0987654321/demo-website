@@ -11,7 +11,7 @@ export default function Marquee() {
       <div className="marquee" aria-hidden="true">
         {row.map((t, i) => (
           <span key={i} className="flex shrink-0 items-center gap-2 px-6 text-sm font-medium text-slate-300">
-            <Check size={14} className="text-teal-400" />
+            <Check size={14} className="text-success" />
             {t}
           </span>
         ))}

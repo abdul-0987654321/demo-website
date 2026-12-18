@@ -24,27 +24,27 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
             Out of stock
           </span>
         ) : p.badge ? (
-          <span className="rounded-md bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/25">
+          <span className="rounded-md bg-accent/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-accent-soft ring-1 ring-accent-soft/25">
             {p.badge}
           </span>
         ) : null}
       </div>
 
       <p className="mt-4 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{cat}</p>
-      <button onClick={() => go(`/product/${p.id}`)} className="mt-1 inline-flex min-h-[44px] items-center text-left font-display text-lg font-extrabold leading-snug text-white transition-colors hover:text-amber-300">{p.name}</button>
+      <button onClick={() => go(`/product/${p.id}`)} className="mt-1 inline-flex min-h-[44px] items-center text-left font-display text-lg font-extrabold leading-snug text-white transition-colors hover:text-accent-soft">{p.name}</button>
       <p className="clamp-2 mt-2 text-sm leading-relaxed text-slate-400">{p.tagline}</p>
 
       <ul className="mt-4 space-y-1.5">
         {(p.features || []).slice(0, 3).map((f) => (
           <li key={f} className="flex items-start gap-2 text-[13px] text-slate-400">
-            <Check size={13} className="mt-[3px] shrink-0 text-teal-400" /><span className="min-w-0">{f}</span>
+            <Check size={13} className="mt-[3px] shrink-0 text-success" /><span className="min-w-0">{f}</span>
           </li>
         ))}
       </ul>
 
       <div className="mt-auto">
         {lowStock && (
-          <p className="mt-4 text-xs font-semibold text-amber-300">Only {stockQty} left</p>
+          <p className="mt-4 text-xs font-semibold text-warm-soft">Only {stockQty} left</p>
         )}
 
         <div className={`${lowStock ? 'mt-2' : 'mt-5'} flex flex-wrap items-end gap-x-2 gap-y-1 border-t border-white/10 pt-4`}>
@@ -53,7 +53,7 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
           {off > 0 && (
             <span className="ml-auto flex items-baseline gap-2 pb-1">
               <s className="text-xs text-slate-600">{settings.currency} {Number(p.compare_at).toLocaleString('en-US')}</s>
-              <span className="rounded bg-teal-400/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-300">-{off}%</span>
+              <span className="rounded bg-success/15 px-1.5 py-0.5 text-[10px] font-bold text-success">-{off}%</span>
             </span>
           )}
         </div>
@@ -68,7 +68,7 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
               Out of stock
             </button>
           ) : (
-            <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
+            <button onClick={() => go(`/checkout/${p.id}`)} className="accent-glow shimmer group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-accent-soft to-accent-deep px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.97]">
               Order now <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
             </button>
           )}

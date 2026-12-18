@@ -42,7 +42,7 @@ export default function ProductDetail({ id, products, settings }) {
             <div className="sheet-up glass relative p-7 md:p-10">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <ProductImage src={p.image_url} name={p.name} size={88} rounded="20%" />
-                {p.badge && <span className="rounded-full bg-amber-400/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/25">{p.badge}</span>}
+                {p.badge && <span className="rounded-full bg-accent/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-accent-soft ring-1 ring-accent-soft/25">{p.badge}</span>}
               </div>
               <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">{cat?.label}</p>
               <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">{p.name}</h1>
@@ -53,7 +53,7 @@ export default function ProductDetail({ id, products, settings }) {
               <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
                 {(p.features || []).map((f) => (
                   <li key={f} className="flex items-start gap-2.5 text-sm text-slate-300">
-                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal-400/15 text-teal-300"><Check size={12} /></span>{f}
+                    <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success/15 text-success"><Check size={12} /></span>{f}
                   </li>
                 ))}
               </ul>
@@ -73,12 +73,12 @@ export default function ProductDetail({ id, products, settings }) {
               {off > 0 && (
                 <p className="mt-2 flex items-center gap-2 text-sm">
                   <s className="text-slate-600">{settings.currency} {Number(p.compare_at).toLocaleString('en-US')}</s>
-                  <span className="rounded bg-teal-400/15 px-2 py-0.5 text-xs font-bold text-teal-300">Save {off}%</span>
+                  <span className="rounded bg-success/15 px-2 py-0.5 text-xs font-bold text-success">Save {off}%</span>
                 </p>
               )}
 
               {lowStock && (
-                <p className="mt-3 inline-flex rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
+                <p className="mt-3 inline-flex rounded-full bg-warm/15 px-3 py-1 text-xs font-semibold text-warm-soft ring-1 ring-warm/30">
                   Only {stockQty} left
                 </p>
               )}
@@ -92,7 +92,7 @@ export default function ProductDetail({ id, products, settings }) {
                   Out of stock
                 </button>
               ) : (
-                <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer mt-6 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.98]">
+                <button onClick={() => go(`/checkout/${p.id}`)} className="accent-glow shimmer mt-6 min-h-[48px] w-full rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-6 py-4 font-bold text-white transition hover:brightness-110 active:scale-[.98]">
                   Order now
                 </button>
               )}
@@ -101,8 +101,8 @@ export default function ProductDetail({ id, products, settings }) {
               </a>
 
               <ul className="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm text-slate-400">
-                <li className="flex items-start gap-2.5"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-teal-400" /> Genuine licence with warranty</li>
-                <li className="flex items-start gap-2.5"><Clock size={15} className="mt-0.5 shrink-0 text-amber-400" /> Usually delivered within minutes</li>
+                <li className="flex items-start gap-2.5"><ShieldCheck size={15} className="mt-0.5 shrink-0 text-success" /> Genuine licence with warranty</li>
+                <li className="flex items-start gap-2.5"><Clock size={15} className="mt-0.5 shrink-0 text-accent-soft" /> Usually delivered within minutes</li>
                 <li className="flex items-start gap-2.5"><MessageCircle size={15} className="mt-0.5 shrink-0 text-emerald-400" /> Setup help included</li>
               </ul>
             </aside>
@@ -113,11 +113,11 @@ export default function ProductDetail({ id, products, settings }) {
       {!!related.length && (
         <section className="py-16 md:py-24">
           <div className="shell">
-            <SectionHead eyebrow="Related" title="More in" accent={cat?.label} tone="teal" />
+            <SectionHead eyebrow="Related" title="More in" accent={cat?.label} tone="warm" />
             <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r, i) => <ProductCard key={r.id} product={r} settings={settings} index={i} />)}
             </div>
-            <button onClick={() => go('/products')} className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300 hover:underline">
+            <button onClick={() => go('/products')} className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-accent-soft transition hover:text-white hover:underline">
               See all products <ArrowRight size={15} />
             </button>
           </div>

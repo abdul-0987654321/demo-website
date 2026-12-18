@@ -63,7 +63,7 @@ function BackToTop({ hasWhatsApp }) {
       type="button"
       onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
       aria-label="Back to top"
-      className={`fixed z-40 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#0B1220]/90 text-slate-200 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-amber-400/50 hover:bg-[#131d33] hover:text-amber-300 active:scale-95 ${pos} ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+      className={`fixed z-40 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-[#0B1220]/90 text-slate-200 shadow-lg backdrop-blur-md transition-all duration-300 hover:border-accent-soft/50 hover:bg-[#131d33] hover:text-accent-soft active:scale-95 ${pos} ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
       <ArrowUp size={17} />
     </button>
@@ -73,7 +73,7 @@ function BackToTop({ hasWhatsApp }) {
 function RouteFallback() {
   return (
     <div className="grid min-h-[60vh] place-items-center pt-28">
-      <Loader2 size={28} className="animate-spin text-amber-400" />
+      <Loader2 size={28} className="animate-spin text-accent-soft" />
     </div>
   );
 }
@@ -92,7 +92,7 @@ export default function App() {
   if (loading) {
     return (
       <div className="grid min-h-screen place-items-center bg-[#070B14]">
-        <Loader2 size={30} className="animate-spin text-amber-400" />
+        <Loader2 size={30} className="animate-spin text-accent-soft" />
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function App() {
     return (
       <div className="grid min-h-screen place-items-center bg-[#070B14] px-6 text-center">
         <div>
-          <AlertTriangle size={32} className="mx-auto text-amber-400" />
+          <AlertTriangle size={32} className="mx-auto text-warm" />
           <h1 className="mt-4 font-display text-xl font-extrabold text-white">Could not load the store</h1>
           <p className="mt-2 max-w-md text-sm text-slate-400">{error}</p>
           <button onClick={() => window.location.reload()} className="mt-6 min-h-[44px] rounded-full bg-white/10 px-6 py-3 font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15">Try again</button>

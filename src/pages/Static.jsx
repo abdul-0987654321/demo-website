@@ -22,7 +22,7 @@ export function HowItWorks({ settings }) {
             {FULL_STEPS.map((s, i) => (
               <div key={s.title} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
                 <div className="flex items-center gap-3">
-                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-amber-400/20 to-teal-400/10 text-amber-300 ring-1 ring-white/10"><s.icon size={20} /></span>
+                  <span className="grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-warm/15 text-accent-soft ring-1 ring-white/10"><s.icon size={20} /></span>
                   <span className="font-mono text-sm font-semibold text-slate-600">0{i + 1}</span>
                 </div>
                 <h2 className="mt-4 font-display text-lg font-extrabold text-white">{s.title}</h2>
@@ -34,7 +34,7 @@ export function HowItWorks({ settings }) {
       </section>
       <section className="pb-20 md:pb-28">
         <div className="shell">
-          <SectionHead eyebrow="Payment" title="Accepted" accent="methods" tone="teal" />
+          <SectionHead eyebrow="Payment" title="Accepted" accent="methods" tone="warm" />
           <div className="mt-12 grid gap-5 sm:grid-cols-2">
             {settings.payments.map((m) => (
               <div key={m.id} className="glass relative p-6">
@@ -69,7 +69,7 @@ export function About({ settings }) {
           <div ref={ref} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {VALUES.map((v, i) => (
               <div key={v.title} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-amber-400/20 to-teal-400/10 text-amber-300 ring-1 ring-white/10"><v.icon size={19} /></span>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-warm/15 text-accent-soft ring-1 ring-white/10"><v.icon size={19} /></span>
                 <h2 className="mt-4 font-display text-lg font-extrabold text-white">{v.title}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-400">{v.body}</p>
               </div>
@@ -115,10 +115,10 @@ export function Faq({ settings }) {
             {FAQS.map((f, i) => {
               const isOpen = open === i;
               return (
-                <div key={f.q} data-reveal={i} className="reveal rounded-2xl border border-white/12 bg-white/[.035] transition hover:border-amber-400/35 hover:bg-white/[.055]">
+                <div key={f.q} data-reveal={i} className="reveal rounded-2xl border border-white/12 bg-white/[.035] transition hover:border-accent-soft/35 hover:bg-white/[.055]">
                   <button onClick={() => setOpen(isOpen ? -1 : i)} aria-expanded={isOpen} className="group flex min-h-[52px] w-full items-center justify-between gap-4 px-5 py-4 text-left">
-                    <span className="font-display text-[15px] font-bold text-white transition-colors group-hover:text-amber-200">{f.q}</span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/8 text-amber-300 transition group-hover:bg-amber-400/20">{isOpen ? <Minus size={14} /> : <Plus size={14} />}</span>
+                    <span className="font-display text-[15px] font-bold text-white transition-colors group-hover:text-accent-soft">{f.q}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/8 text-accent-soft transition group-hover:bg-accent/20">{isOpen ? <Minus size={14} /> : <Plus size={14} />}</span>
                   </button>
                   <div className="grid transition-[grid-template-rows] duration-300 ease-out" style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}>
                     <div className="overflow-hidden"><p className="px-5 pb-5 text-sm leading-relaxed text-slate-400">{f.a}</p></div>
@@ -162,13 +162,13 @@ export function Guides({ kind, settings }) {
       <section className="pb-20 md:pb-28">
         <div className="shell">
           <div className="mb-10 flex gap-2">
-            <button onClick={() => go('/guides/activation')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${!download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Activation</button>
-            <button onClick={() => go('/guides/download')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Download</button>
+            <button onClick={() => go('/guides/activation')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${!download ? 'bg-gradient-to-r from-accent-soft to-accent-deep text-white' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Activation</button>
+            <button onClick={() => go('/guides/download')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${download ? 'bg-gradient-to-r from-accent-soft to-accent-deep text-white' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Download</button>
           </div>
           <div ref={ref} className="grid gap-5 lg:grid-cols-3">
             {data.map((g, i) => (
               <div key={g.title} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-amber-400/20 to-teal-400/10 text-amber-300 ring-1 ring-white/10">{download ? <Download size={19} /> : <KeyRound size={19} />}</span>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-warm/15 text-accent-soft ring-1 ring-white/10">{download ? <Download size={19} /> : <KeyRound size={19} />}</span>
                 <h2 className="mt-4 font-display text-lg font-extrabold text-white">{g.title}</h2>
                 <ol className="mt-4 space-y-3">
                   {g.steps.map((s, k) => (
@@ -192,7 +192,7 @@ export function Contact({ settings }) {
   const ref = useReveal();
   const cards = [
     { icon: MessageCircle, label: 'WhatsApp', value: settings.whatsapp_display, href: `https://wa.me/${settings.whatsapp}`, note: 'Fastest — usually a reply within minutes', tone: 'text-emerald-400' },
-    { icon: Mail, label: 'Email', value: settings.email, href: `mailto:${settings.email}`, note: 'For invoices and business enquiries', tone: 'text-sky-400' },
+    { icon: Mail, label: 'Email', value: settings.email, href: `mailto:${settings.email}`, note: 'For invoices and business enquiries', tone: 'text-warm-soft' },
     { icon: Instagram, label: 'Instagram', value: settings.instagram, href: '#', note: 'Deals and customer reviews', tone: 'text-pink-400' },
     { icon: Facebook, label: 'Facebook', value: settings.facebook, href: '#', note: 'Announcements and support posts', tone: 'text-blue-400' },
   ];
@@ -218,11 +218,11 @@ export function Contact({ settings }) {
             <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
               {['Volume pricing', 'Single invoice', 'One point of contact', 'Setup support for your team'].map((f) => (
                 <li key={f} className="flex items-center gap-2.5 text-sm text-slate-300">
-                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-teal-400/15 text-teal-300"><Check size={12} /></span>{f}
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success/15 text-success"><Check size={12} /></span>{f}
                 </li>
               ))}
             </ul>
-            <button onClick={() => go('/checkout/business-quote')} className="gold-glow shimmer mt-6 min-h-[46px] rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-6 py-3.5 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">Request business quote</button>
+            <button onClick={() => go('/checkout/business-quote')} className="accent-glow shimmer mt-6 min-h-[46px] rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-6 py-3.5 font-bold text-white transition hover:brightness-110 active:scale-[.97]">Request business quote</button>
           </div>
         </div>
       </section>

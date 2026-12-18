@@ -36,7 +36,7 @@ export default function SearchOverlay({ open, onClose, products, settings }) {
       <button aria-label="Close search" onClick={onClose} className="overlay-in absolute inset-0 bg-[#070B14]/85 backdrop-blur-md" />
       <div className="pop-in relative mx-auto mt-20 w-[min(100%-2rem,640px)] overflow-hidden rounded-2xl border border-white/14 bg-[#0B1220]/97 shadow-2xl">
         <div className="flex items-center gap-3 border-b border-white/10 px-4">
-          <SearchIcon size={18} className="shrink-0 text-amber-400" />
+          <SearchIcon size={18} className="shrink-0 text-accent-soft" />
           <input
             ref={inputRef}
             value={q}
@@ -57,7 +57,7 @@ export default function SearchOverlay({ open, onClose, products, settings }) {
                 <span className="block truncate text-sm font-semibold text-white">{p.name}</span>
                 <span className="block truncate text-xs text-slate-500">{p.tagline}</span>
               </span>
-              <span className="shrink-0 font-display text-sm font-bold text-amber-400">{settings.currency} {Number(p.price).toLocaleString('en-US')}</span>
+              <span className="shrink-0 font-display text-sm font-bold text-accent-soft">{settings.currency} {Number(p.price).toLocaleString('en-US')}</span>
             </button>
           ))}
         </div>

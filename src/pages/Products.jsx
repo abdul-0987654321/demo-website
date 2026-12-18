@@ -40,14 +40,14 @@ export default function Products({ products, settings, category }) {
                   key={t.id}
                   onClick={() => go(t.id === 'all' ? '/products' : `/products/${t.id}`)}
                   aria-pressed={activeId === t.id}
-                  className={`min-h-[44px] shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition ${activeId === t.id ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14] shadow-lg shadow-amber-500/20' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}
+                  className={`min-h-[44px] shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold transition ${activeId === t.id ? 'bg-gradient-to-r from-accent-soft to-accent-deep text-white shadow-lg shadow-accent/20' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}
                 >
                   {t.label}
                 </button>
               ))}
             </div>
 
-            <label className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-white/12 bg-white/[.04] px-3.5 py-2.5 transition hover:border-amber-400/40 hover:bg-white/[.08]">
+            <label className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-white/12 bg-white/[.04] px-3.5 py-2.5 transition hover:border-accent-soft/40 hover:bg-white/[.08]">
               <SlidersHorizontal size={15} className="text-slate-400" />
               <span className="sr-only">Sort products</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)} className="bg-transparent text-sm text-white outline-none">
