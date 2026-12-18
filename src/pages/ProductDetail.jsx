@@ -29,7 +29,7 @@ export default function ProductDetail({ id, products, settings }) {
 
   return (
     <>
-      <section className="pt-[120px] pb-14 md:pt-[150px]">
+      <section className="pt-[128px] pb-16 md:pt-[160px] md:pb-24">
         <div className="shell">
           <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
             <button onClick={() => go('/products')} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0"><ArrowLeft size={14} /> Products</button>
@@ -45,7 +45,7 @@ export default function ProductDetail({ id, products, settings }) {
                 {p.badge && <span className="rounded-full bg-amber-400/15 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/25">{p.badge}</span>}
               </div>
               <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">{cat?.label}</p>
-              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{p.name}</h1>
+              <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">{p.name}</h1>
               <p className="mt-3 text-base leading-relaxed text-slate-400">{p.tagline}</p>
               {p.description && <p className="mt-5 border-t border-white/10 pt-5 text-[15px] leading-relaxed text-slate-300">{p.description}</p>}
 
@@ -111,10 +111,10 @@ export default function ProductDetail({ id, products, settings }) {
       </section>
 
       {!!related.length && (
-        <section className="pb-16 md:pb-20">
+        <section className="py-16 md:py-24">
           <div className="shell">
             <SectionHead eyebrow="Related" title="More in" accent={cat?.label} tone="teal" />
-            <div ref={ref} className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r, i) => <ProductCard key={r.id} product={r} settings={settings} index={i} />)}
             </div>
             <button onClick={() => go('/products')} className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300 hover:underline">

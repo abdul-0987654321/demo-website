@@ -83,21 +83,6 @@ export default function App() {
   const { parts, anchor } = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
 
-  /* page-level cursor spotlight */
-  useEffect(() => {
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
-    let raf = 0;
-    const onMove = (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        document.documentElement.style.setProperty('--mx', `${e.clientX}px`);
-        document.documentElement.style.setProperty('--my', `${e.clientY}px`);
-      });
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
-  }, []);
-
   /* in-page anchors */
   useEffect(() => {
     if (!anchor) return;
@@ -146,7 +131,6 @@ export default function App() {
       <div className="aurora" aria-hidden="true">
         <span className="blob blob-a" /><span className="blob blob-b" /><span className="blob blob-c" />
       </div>
-      <div className="spotlight" aria-hidden="true" />
 
       <div className="relative z-10">
         {!isAdmin && <Navbar settings={settings} products={products} onSearch={() => setSearchOpen(true)} />}

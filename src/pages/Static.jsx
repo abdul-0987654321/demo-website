@@ -16,9 +16,9 @@ export function HowItWorks({ settings }) {
   return (
     <>
       <PageHead eyebrow="How it works" title="From order to" accent="activation" lead="Four steps, and a person on WhatsApp for all of them." />
-      <section className="pb-16">
+      <section className="pb-20 md:pb-28">
         <div className="shell">
-          <div ref={ref} className="grid gap-5 md:grid-cols-2">
+          <div ref={ref} className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             {FULL_STEPS.map((s, i) => (
               <div key={s.title} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
                 <div className="flex items-center gap-3">
@@ -32,10 +32,10 @@ export function HowItWorks({ settings }) {
           </div>
         </div>
       </section>
-      <section className="pb-16">
+      <section className="pb-20 md:pb-28">
         <div className="shell">
           <SectionHead eyebrow="Payment" title="Accepted" accent="methods" tone="teal" />
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div className="mt-12 grid gap-5 sm:grid-cols-2">
             {settings.payments.map((m) => (
               <div key={m.id} className="glass relative p-6">
                 <h3 className="font-display text-base font-bold text-white">{m.label}</h3>
@@ -64,9 +64,9 @@ export function About({ settings }) {
   return (
     <>
       <PageHead eyebrow="About" title={`About ${settings.store_name}`} lead={`${settings.tagline} We make genuine software affordable for freelancers, students and small businesses who were otherwise being pushed toward cracked downloads.`} />
-      <section className="pb-16">
+      <section className="pb-20 md:pb-28">
         <div className="shell">
-          <div ref={ref} className="grid gap-5 sm:grid-cols-2">
+          <div ref={ref} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {VALUES.map((v, i) => (
               <div key={v.title} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-amber-400/20 to-teal-400/10 text-amber-300 ring-1 ring-white/10"><v.icon size={19} /></span>
@@ -109,9 +109,9 @@ export function Faq({ settings }) {
   return (
     <>
       <PageHead eyebrow="FAQ" title="Questions," accent="answered" lead="Everything customers usually ask before ordering. If yours is not here, message us on WhatsApp." />
-      <section className="pb-16">
-        <div className="shell max-w-3xl">
-          <div ref={ref} className="space-y-3">
+      <section className="pb-20 md:pb-28">
+        <div className="shell">
+          <div ref={ref} className="max-w-3xl space-y-3">
             {FAQS.map((f, i) => {
               const isOpen = open === i;
               return (
@@ -159,9 +159,9 @@ export function Guides({ kind, settings }) {
         accent="guides"
         lead={download ? 'How to get the installer, what to remove first, and what to do if an install fails.' : 'How to activate each kind of product we deliver.'}
       />
-      <section className="pb-16">
+      <section className="pb-20 md:pb-28">
         <div className="shell">
-          <div className="mb-8 flex gap-2">
+          <div className="mb-10 flex gap-2">
             <button onClick={() => go('/guides/activation')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${!download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Activation</button>
             <button onClick={() => go('/guides/download')} className={`min-h-[44px] rounded-full px-4 py-2.5 text-sm font-semibold transition ${download ? 'bg-gradient-to-r from-amber-400 to-amber-600 text-[#070B14]' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}>Download</button>
           </div>
@@ -199,9 +199,9 @@ export function Contact({ settings }) {
   return (
     <>
       <PageHead eyebrow="Contact" title="Talk to" accent="us" lead="WhatsApp is the quickest way to reach us — that is where orders, delivery and support all happen." />
-      <section className="pb-16">
+      <section className="pb-20 md:pb-28">
         <div className="shell">
-          <div ref={ref} className="grid gap-5 sm:grid-cols-2">
+          <div ref={ref} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {cards.map((c, i) => (
               <a key={c.label} href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer" data-reveal={i} className="reveal glass relative block p-7" onMouseMove={cardSpotlight}>
                 <c.icon size={22} className={c.tone} />

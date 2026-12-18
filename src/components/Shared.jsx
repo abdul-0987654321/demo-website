@@ -4,14 +4,16 @@ import { CATEGORIES } from '../lib/seed';
 
 export function PageHead({ eyebrow, title, accent, lead, children }) {
   return (
-    <section className="pt-[124px] pb-10 md:pt-[150px] md:pb-14">
-      <div className="shell max-w-3xl">
-        {eyebrow && <p className="rise text-[11px] font-bold uppercase tracking-[.2em] text-amber-400">{eyebrow}</p>}
-        <h1 className="rise mt-3 font-display text-[2.1rem] font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl" style={{ animationDelay: '80ms' }}>
-          {title} {accent && <span className="text-grad">{accent}</span>}
-        </h1>
-        {lead && <p className="rise mt-4 text-base leading-relaxed text-slate-400 sm:text-lg" style={{ animationDelay: '160ms' }}>{lead}</p>}
-        {children}
+    <section className="pt-[132px] pb-12 md:pt-[164px] md:pb-16">
+      <div className="shell">
+        <div className="max-w-4xl">
+          {eyebrow && <p className="rise text-[11px] font-bold uppercase tracking-[.22em] text-amber-400">{eyebrow}</p>}
+          <h1 className="rise mt-3 font-display text-[2.35rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-white sm:text-5xl lg:text-[3.75rem]" style={{ animationDelay: '80ms' }}>
+            {title} {accent && <span className="text-grad">{accent}</span>}
+          </h1>
+          {lead && <p className="rise mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg" style={{ animationDelay: '160ms' }}>{lead}</p>}
+          {children}
+        </div>
       </div>
     </section>
   );
@@ -19,26 +21,36 @@ export function PageHead({ eyebrow, title, accent, lead, children }) {
 
 export function SectionHead({ eyebrow, title, accent, lead, tone = 'amber' }) {
   const tones = { amber: 'text-amber-400', teal: 'text-teal-400', sky: 'text-sky-400' };
+  const bars = {
+    amber: 'bg-gradient-to-b from-amber-400 to-amber-600',
+    teal: 'bg-gradient-to-b from-teal-400 to-amber-500',
+    sky: 'bg-gradient-to-b from-sky-400 to-amber-500',
+  };
   return (
-    <div className="max-w-2xl">
-      <p className={`text-[11px] font-bold uppercase tracking-[.2em] ${tones[tone]}`}>{eyebrow}</p>
-      <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-[2.75rem]">
-        {title} {accent && <span className="text-grad">{accent}</span>}
-      </h2>
-      {lead && <p className="mt-3 text-base leading-relaxed text-slate-400">{lead}</p>}
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+      <div className="flex items-stretch gap-4 sm:gap-5 lg:max-w-2xl">
+        <span aria-hidden="true" className={`w-1 shrink-0 rounded-full ${bars[tone] || bars.amber}`} />
+        <div className="min-w-0">
+          {eyebrow && <p className={`text-[11px] font-bold uppercase tracking-[.22em] ${tones[tone] || tones.amber}`}>{eyebrow}</p>}
+          <h2 className="mt-2 font-display text-[2.15rem] font-extrabold leading-[1.03] tracking-[-0.035em] text-white sm:text-5xl lg:text-[3.5rem]">
+            {title} {accent && <span className="text-grad">{accent}</span>}
+          </h2>
+        </div>
+      </div>
+      {lead && <p className="max-w-md text-base leading-relaxed text-slate-400 lg:pb-1 lg:text-[17px]">{lead}</p>}
     </div>
   );
 }
 
 export function MissingSoftware({ settings }) {
   return (
-    <section className="py-12">
+    <section className="py-16 md:py-24">
       <div className="shell">
-        <div className="glass relative flex flex-col items-start gap-5 overflow-hidden p-7 md:flex-row md:items-center md:justify-between md:p-9">
-          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(20,184,166,.18),transparent_68%)] sm:block" />
+        <div className="glass relative flex flex-col items-start gap-6 overflow-hidden p-7 md:flex-row md:items-center md:justify-between md:p-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(255,107,87,.18),transparent_68%)] sm:block" />
           <div className="relative max-w-xl">
-            <h3 className="font-display text-xl font-extrabold text-white sm:text-2xl">Can’t find the software you need?</h3>
-            <p className="mt-2 text-sm leading-relaxed text-slate-400">Send us the name on WhatsApp. We source most titles within a day and quote you a local price before you commit to anything.</p>
+            <h3 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">Can’t find the software you need?</h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">Send us the name on WhatsApp. We source most titles within a day and quote you a local price before you commit to anything.</p>
           </div>
           <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="relative inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 font-bold text-[#052e22] shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
             <MessageCircle size={18} /> Request on WhatsApp
@@ -51,19 +63,19 @@ export function MissingSoftware({ settings }) {
 
 export function FinalCta({ settings }) {
   return (
-    <section className="py-16 md:py-24">
+    <section className="py-20 md:py-32">
       <div className="shell">
-        <div className="glass relative overflow-hidden p-9 text-center md:p-14">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,.22),transparent_68%)] sm:block" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,.18),transparent_68%)] sm:block" />
+        <div className="glass relative overflow-hidden p-9 text-center md:p-16">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.26),transparent_68%)] sm:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(255,107,87,.18),transparent_68%)] sm:block" />
           <div className="relative">
-            <h2 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl md:text-5xl">Go genuine <span className="text-grad">today</span></h2>
-            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-slate-400">Official licences, local prices and a real person on WhatsApp when you need help.</p>
-            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <button onClick={() => go('/products')} className="gold-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
+            <h2 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">Go genuine <span className="text-grad">today</span></h2>
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">Official licences, local prices and a real person on WhatsApp when you need help.</p>
+            <div className="mt-9 flex flex-col justify-center gap-3.5 sm:flex-row">
+              <button onClick={() => go('/products')} className="gold-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-8 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
                 Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </button>
-              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-7 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
+              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-8 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
                 <MessageCircle size={18} /> Order on WhatsApp
               </a>
             </div>
@@ -94,7 +106,7 @@ export function Footer({ settings, products }) {
           <div className="flex items-center gap-2.5">
             {settings.logo_url
               ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
-              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14]">N</span>}
+              : <span className="logo-mark grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] font-display text-lg font-extrabold text-[#070B14]">N</span>}
             <span className="font-display text-lg font-extrabold text-white">{settings.store_name} <span className="text-amber-400/80">{settings.store_suffix}</span></span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">

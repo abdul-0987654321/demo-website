@@ -14,17 +14,17 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
   return (
     <article
       data-reveal={index}
-      className={`reveal glass relative flex flex-col p-5 ${outOfStock ? 'opacity-70 grayscale-[25%]' : ''}`}
+      className={`reveal product-card relative flex flex-col p-5 sm:p-6 ${outOfStock ? 'opacity-70 grayscale-[25%]' : ''}`}
       onMouseMove={cardSpotlight}
     >
       <div className="flex items-start justify-between gap-3">
-        <ProductImage src={p.image_url} name={p.name} size={54} />
+        <ProductImage src={p.image_url} name={p.name} size={54} rounded="8px" />
         {outOfStock ? (
-          <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-400/30">
+          <span className="rounded-md bg-rose-500/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-400/30">
             Out of stock
           </span>
         ) : p.badge ? (
-          <span className="rounded-full bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/25">
+          <span className="rounded-md bg-amber-400/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-300 ring-1 ring-amber-400/25">
             {p.badge}
           </span>
         ) : null}
@@ -63,16 +63,16 @@ export default function ProductCard({ product: p, settings, index = 0 }) {
             <button
               type="button"
               disabled
-              className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-white/8 px-4 py-3 text-sm font-semibold text-slate-400 ring-1 ring-white/12 opacity-80"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-white/8 px-4 py-3 text-sm font-semibold text-slate-400 ring-1 ring-white/12 opacity-80"
             >
               Out of stock
             </button>
           ) : (
-            <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
+            <button onClick={() => go(`/checkout/${p.id}`)} className="gold-glow shimmer group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-amber-400 to-amber-600 px-4 py-3 text-sm font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
               Order now <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
             </button>
           )}
-          <button onClick={() => go(`/product/${p.id}`)} className="min-h-[44px] rounded-xl bg-white/8 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14 hover:ring-white/25 active:scale-[.98]">Details</button>
+          <button onClick={() => go(`/product/${p.id}`)} className="min-h-[44px] rounded-lg bg-white/8 px-4 py-3 text-sm font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14 hover:ring-white/25 active:scale-[.98]">Details</button>
         </div>
       </div>
     </article>

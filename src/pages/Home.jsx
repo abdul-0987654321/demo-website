@@ -1,10 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronRight, MessageCircle, Star, ShieldCheck, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck } from 'lucide-react';
+import { ArrowRight, ChevronRight, MessageCircle, Star, ShieldCheck, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck, Palette, FileSpreadsheet, Monitor, Sparkles, Shield, Images, Layers } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ProductCard from '../components/ProductCard';
 import { SectionHead, MissingSoftware, FinalCta } from '../components/Shared';
 import { go, useCounter, useReveal, useParallax, useLogoTilt, cardSpotlight, asset } from '../lib/hooks';
 import { CATEGORIES } from '../lib/seed';
+
+const CATEGORY_ICONS = {
+  creative: Palette,
+  office: FileSpreadsheet,
+  os: Monitor,
+  ai: Sparkles,
+  security: Shield,
+  assets: Images,
+  bundle: Layers,
+};
 
 const ORBIT_ICONS = [
   { src: 'brand/orbit/word-processor.svg', dur: '26s', delay: '0s' },
@@ -68,19 +78,19 @@ function Hero({ settings, products }) {
   };
 
   return (
-    <section ref={heroRef} className="relative pt-[124px] pb-16 sm:pt-[152px] sm:pb-24 lg:pt-[176px] lg:pb-28">
-      <div className="shell grid items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-14">
-        <div className="min-w-0">
+    <section ref={heroRef} className="relative border-b border-white/[0.06] pt-[128px] pb-16 sm:pt-[156px] sm:pb-20 lg:pt-[180px] lg:pb-24">
+      <div className="shell grid items-start gap-12 lg:grid-cols-[1.22fr_1fr] lg:gap-12 xl:gap-16">
+        <div className="min-w-0 lg:pt-4">
           <div className="rise inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-amber-300" style={{ animationDelay: '60ms' }}>
             <Zap size={12} /> Instant delivery · Demo store
           </div>
-          <h1 className="rise mt-6 font-display text-[2.45rem] font-extrabold leading-[1.02] tracking-tight text-white sm:text-6xl md:mt-7 lg:text-[4.5rem] xl:text-[5rem]" style={{ animationDelay: '140ms' }}>
+          <h1 className="rise mt-6 font-display text-[2.65rem] font-extrabold leading-[0.98] tracking-[-0.04em] text-white sm:text-6xl md:mt-7 lg:text-[4.85rem] xl:text-[5.5rem]" style={{ animationDelay: '140ms' }}>
             Authentic Software.<br /><span className="text-grad">Unbeatable Prices.</span>
           </h1>
-          <p className="rise mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg md:mt-7 lg:text-xl" style={{ animationDelay: '220ms' }}>
+          <p className="rise mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg md:mt-8 lg:text-xl" style={{ animationDelay: '220ms' }}>
             Genuine licences and keys, made accessible. {settings.tagline}
           </p>
-          <div className="rise mt-9 flex flex-col gap-3.5 sm:flex-row md:mt-10" style={{ animationDelay: '300ms' }}>
+          <div className="rise mt-9 flex flex-col gap-3.5 sm:flex-row md:mt-11" style={{ animationDelay: '300ms' }}>
             <button onClick={() => go('/products')} className="gold-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-8 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
               Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
@@ -88,7 +98,7 @@ function Hero({ settings, products }) {
               <MessageCircle size={18} /> Order on WhatsApp
             </a>
           </div>
-          <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm md:mt-9" style={{ animationDelay: '380ms' }}>
+          <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm md:mt-10" style={{ animationDelay: '380ms' }}>
             <span className="inline-flex items-center gap-1.5 text-slate-400">
               <span className="flex text-amber-400">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} fill="currentColor" />)}</span>
               <strong className="text-white">5,000+</strong> happy customers
@@ -102,13 +112,13 @@ function Hero({ settings, products }) {
           </div>
         </div>
 
-        {/* cursor-following orbit + decorative app icons */}
-        <div className={`min-w-0 w-full ${heroInView ? '' : 'paused-offscreen'}`}>
-          <div className="relative mx-auto w-full max-w-[248px] sm:max-w-[390px] lg:max-w-[440px]" style={{ perspective: '900px' }}>
+        {/* cursor-following orbit + decorative app icons, offset lower & right */}
+        <div className={`relative z-10 min-w-0 w-full lg:mt-16 lg:-mb-24 lg:translate-x-4 xl:mt-20 xl:-mb-28 xl:translate-x-8 ${heroInView ? '' : 'paused-offscreen'}`}>
+          <div className="relative mx-auto w-full max-w-[264px] sm:max-w-[390px] lg:ml-auto lg:mr-0 lg:max-w-[460px] xl:max-w-[500px]" style={{ perspective: '900px' }}>
             <div ref={px} className="parallax relative aspect-square">
-              <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.38)_0%,rgba(245,158,11,.12)_42%,transparent_72%)]" />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-[14%] hidden rounded-full border border-white/8 sm:block" />
-              <div aria-hidden="true" className="pointer-events-none absolute inset-[31%] rounded-full border border-white/8" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.40)_0%,rgba(255,107,87,.14)_44%,transparent_72%)]" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[8.6%] hidden rounded-full border border-white/8 sm:block" />
+              <div aria-hidden="true" className="pointer-events-none absolute inset-[23.5%] rounded-full border border-white/8" />
 
               <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] select-none">
                 {ORBIT_ICONS.map((icon) => (
@@ -138,12 +148,12 @@ function Hero({ settings, products }) {
                 ))}
               </div>
 
-              <div className="bob absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div className="pointer-events-none absolute inset-0 grid place-items-center">
                 <div ref={logoTilt} className="logo-tilt">
-                  <div className="pulse-ring logo-sweep relative grid h-24 w-24 place-items-center rounded-[26%] bg-gradient-to-br from-violet-400 via-violet-500 to-indigo-700 shadow-[0_28px_72px_-16px_rgba(124,58,237,.85),0_0_46px_-10px_rgba(245,158,11,.35)] ring-1 ring-white/25 sm:h-36 sm:w-36">
+                  <div className="pulse-ring logo-sweep relative grid h-28 w-28 place-items-center rounded-[26%] bg-gradient-to-br from-violet-400 via-violet-600 to-indigo-800 shadow-[0_28px_72px_-16px_rgba(124,58,237,.88),0_0_46px_-10px_rgba(255,107,87,.25)] ring-1 ring-white/25 sm:h-44 sm:w-44 lg:h-[202px] lg:w-[202px]">
                     {settings.logo_url
-                      ? <img src={asset(settings.logo_url)} alt="" width={78} height={78} loading="lazy" decoding="async" className="relative z-[1] h-[55%] w-[55%] object-contain" />
-                      : <span className="relative z-[1] font-display text-4xl font-extrabold text-white sm:text-6xl">{settings.store_name.charAt(0)}</span>}
+                      ? <img src={asset(settings.logo_url)} alt="" width={112} height={112} loading="lazy" decoding="async" className="relative z-[1] h-[56%] w-[56%] object-contain" />
+                      : <span className="relative z-[1] font-display text-5xl font-extrabold text-[#F59E0B] sm:text-7xl lg:text-[5.25rem]">{settings.store_name.charAt(0)}</span>}
                   </div>
                 </div>
               </div>
@@ -158,7 +168,7 @@ function Hero({ settings, products }) {
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(`/product/${deal.id}`); } }}
               onMouseEnter={() => setDealPaused(true)}
               onMouseLeave={() => setDealPaused(false)}
-              className="glass relative mx-auto mt-3 flex w-full max-w-[360px] items-center gap-3 p-3.5 text-left hover:border-amber-400/45 sm:mt-1"
+              className="glass relative mx-auto mt-4 flex w-full max-w-[360px] items-center gap-3 p-3.5 text-left hover:border-amber-400/45 sm:mt-2 lg:ml-auto lg:mr-0"
             >
               <div key={deal.id} className="deal-fade flex min-w-0 flex-1 items-center gap-3">
                 <ProductImage src={deal.image_url} name={deal.name} size={44} />
@@ -190,24 +200,30 @@ function Hero({ settings, products }) {
 }
 
 /* ---------------- categories ---------------- */
-function Categories({ products }) {
+function Categories({ products, extraTop = false }) {
   const ref = useReveal();
   const cats = CATEGORIES.map((c) => ({ ...c, n: products.filter((p) => p.category === c.id).length })).filter((c) => c.n);
   return (
-    <section className="py-16 md:py-20">
+    <section className={extraTop ? 'pt-20 pb-20 sm:pt-28 md:pt-32 md:pb-28 lg:pt-44 lg:pb-32' : 'py-20 md:py-28 lg:py-32'}>
       <div className="shell">
         <SectionHead eyebrow="Categories" title="Shop by" accent="category" lead="Everything we stock, grouped by what you actually need it for." />
-        <div ref={ref} className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {cats.map((c, i) => (
-            <button key={c.id} data-reveal={i} onClick={() => go(`/products/${c.id}`)} className="reveal glass group relative min-h-[44px] p-6 text-left" onMouseMove={cardSpotlight}>
-              <div className="flex items-start justify-between">
-                <h3 className="font-display text-base font-extrabold text-white transition-colors group-hover:text-amber-300">{c.label}</h3>
-                <ArrowRight size={16} className="mt-1 shrink-0 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-amber-300" />
-              </div>
-              <p className="clamp-2 mt-2 text-sm leading-relaxed text-slate-400">{c.blurb}</p>
-              <p className="mt-4 text-xs font-semibold text-amber-400">{c.n} product{c.n === 1 ? '' : 's'}</p>
-            </button>
-          ))}
+        <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
+          {cats.map((c, i) => {
+            const CatIcon = CATEGORY_ICONS[c.id] || Layers;
+            return (
+              <button key={c.id} data-reveal={i} onClick={() => go(`/products/${c.id}`)} className="reveal glass group relative min-h-[44px] p-6 text-left" onMouseMove={cardSpotlight}>
+                <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-amber-400/20 to-teal-400/10 text-amber-300 ring-1 ring-white/10">
+                  <CatIcon size={19} />
+                </span>
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-display text-base font-extrabold text-white transition-colors group-hover:text-amber-300">{c.label}</h3>
+                  <ArrowRight size={16} className="mt-1 shrink-0 text-slate-500 transition-transform group-hover:translate-x-1 group-hover:text-amber-300" />
+                </div>
+                <p className="clamp-2 mt-2 text-sm leading-relaxed text-slate-400">{c.blurb}</p>
+                <p className="mt-4 text-xs font-semibold text-amber-400">{c.n} product{c.n === 1 ? '' : 's'}</p>
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -225,10 +241,10 @@ const WHY = [
 function WhyChoose({ settings }) {
   const ref = useReveal();
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Why us" title={`Why choose ${settings.store_name}`} tone="teal" />
-        <div ref={ref} className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
           {WHY.map((w, i) => (
             <div key={w.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-amber-400/20 to-teal-400/10 text-amber-300 ring-1 ring-white/10"><w.icon size={19} /></span>
@@ -249,11 +265,11 @@ const GENUINE = ['Updates normally, forever', 'Clean official installer', 'Whats
 function Comparison({ settings }) {
   const ref = useReveal();
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Comparison" title="Genuine vs" accent="cracked" lead="Cracked software looks free until it costs you a client, a deadline or a bank account." />
-        <div ref={ref} className="mt-9 grid gap-5 lg:grid-cols-2">
-          <div data-reveal={0} className="reveal rounded-2xl border border-rose-500/25 bg-rose-500/[.06] p-6 md:p-7">
+        <div ref={ref} className="mt-12 grid gap-5 md:mt-14 lg:grid-cols-2">
+          <div data-reveal={0} className="reveal rounded-2xl border border-rose-500/25 bg-rose-500/[.06] p-6 md:p-8">
             <h3 className="font-display text-lg font-extrabold text-rose-300">Cracked software</h3>
             <ul className="mt-4 space-y-3">
               {CRACKED.map((c) => (
@@ -263,7 +279,7 @@ function Comparison({ settings }) {
               ))}
             </ul>
           </div>
-          <div data-reveal={1} className="reveal rounded-2xl border border-teal-400/30 bg-teal-400/[.07] p-6 md:p-7">
+          <div data-reveal={1} className="reveal rounded-2xl border border-teal-400/30 bg-teal-400/[.07] p-6 md:p-8">
             <h3 className="font-display text-lg font-extrabold text-teal-300">{settings.store_name}</h3>
             <ul className="mt-4 space-y-3">
               {GENUINE.map((c) => (
@@ -292,10 +308,10 @@ const REVIEWS = [
 function Reviews() {
   const ref = useReveal();
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Reviews" title="What customers" accent="say" tone="sky" lead="Sample reviews shown for this demo." />
-        <div ref={ref} className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
           {REVIEWS.map((r, i) => (
             <figure key={r.handle} data-reveal={i} className="reveal glass relative flex flex-col p-6" onMouseMove={cardSpotlight}>
               <Quote size={22} className="text-amber-400/50" />
@@ -323,10 +339,10 @@ const STEPS = [
 function HowShort() {
   const ref = useReveal();
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="How it works" title="Three steps," accent="minutes not days" tone="teal" />
-        <div ref={ref} className="mt-9 grid gap-5 md:grid-cols-3">
+        <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <div key={s.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
               <div className="flex items-center gap-3">
@@ -338,7 +354,7 @@ function HowShort() {
             </div>
           ))}
         </div>
-        <button onClick={() => go('/how-it-works')} className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300 hover:underline">
+        <button onClick={() => go('/how-it-works')} className="mt-8 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300 hover:underline">
           See the full walkthrough <ArrowRight size={15} />
         </button>
       </div>
@@ -350,10 +366,10 @@ function HowShort() {
 function Payments({ settings }) {
   const ref = useReveal();
   return (
-    <section className="py-16 md:py-20">
+    <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Payment" title="How you can" accent="pay" lead="Local methods in rupees. No foreign card required." />
-        <div ref={ref} className="mt-9 grid gap-5 sm:grid-cols-2">
+        <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14">
           {settings.payments.map((m, i) => (
             <div key={m.id} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
               <span className="grid h-11 w-11 place-items-center rounded-xl bg-white/8 text-amber-300 ring-1 ring-white/10">
@@ -373,15 +389,15 @@ function Payments({ settings }) {
 /* ---------------- business ---------------- */
 function Business() {
   return (
-    <section className="py-12 md:py-16">
+    <section className="py-16 md:py-24">
       <div className="shell">
         <div className="glass relative overflow-hidden p-8 md:p-12" onMouseMove={cardSpotlight}>
-          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 hidden h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,.22),transparent_68%)] sm:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 hidden h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.24),transparent_68%)] sm:block" />
           <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
               <p className="text-[11px] font-bold uppercase tracking-[.2em] text-amber-400">For businesses</p>
-              <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl md:text-4xl">Licensing 5 seats or more?</h2>
-              <p className="mt-3 text-base leading-relaxed text-slate-400">Volume pricing across workstation, office and creative licences, delivered on a single invoice with one point of contact and setup support for your team.</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">Licensing 5 seats or more?</h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-400">Volume pricing across workstation, office and creative licences, delivered on a single invoice with one point of contact and setup support for your team.</p>
             </div>
             <button onClick={() => go('/checkout/business-quote')} className="gold-glow shimmer min-h-[48px] shrink-0 rounded-full bg-gradient-to-r from-amber-400 to-amber-600 px-7 py-4 font-bold text-[#070B14] transition hover:brightness-110 active:scale-[.97]">
               Request business quote
@@ -405,24 +421,24 @@ export default function Home({ products, settings }) {
       <Hero settings={settings} products={products} />
 
       {!!featured.length && (
-        <section className="py-16 md:py-20">
+        <section className="pt-20 pb-20 sm:pt-28 md:pt-32 md:pb-28 lg:pt-44 lg:pb-32">
           <div className="shell">
             <SectionHead eyebrow="Featured" title="Top picks at" accent="local prices" lead="Our most ordered licences, priced for this market." />
-            <div ref={refA} className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div ref={refA} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
               {featured.map((p, i) => <ProductCard key={p.id} product={p} settings={settings} index={i} />)}
             </div>
           </div>
         </section>
       )}
 
-      <Categories products={products} />
+      <Categories products={products} extraTop={!featured.length} />
       <MissingSoftware settings={settings} />
 
       {!!best.length && (
-        <section className="py-16 md:py-20">
+        <section className="py-20 md:py-28 lg:py-32">
           <div className="shell">
             <SectionHead eyebrow="Best sellers" title="What people buy" accent="most" tone="teal" />
-            <div ref={refB} className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div ref={refB} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3">
               {best.map((p, i) => <ProductCard key={p.id} product={p} settings={settings} index={i} />)}
             </div>
           </div>

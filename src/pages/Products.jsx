@@ -31,10 +31,10 @@ export default function Products({ products, settings, category }) {
         lead={cat ? cat.blurb : 'Every licence we stock, genuine and delivered with a warranty.'}
       />
 
-      <section className="pb-20">
+      <section className="pb-24 md:pb-32">
         <div className="shell">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+            <div className="no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
               {tabs.map((t) => (
                 <button
                   key={t.id}
@@ -59,9 +59,9 @@ export default function Products({ products, settings, category }) {
             </label>
           </div>
 
-          <p className="mt-5 text-sm text-slate-500">{shown.length} product{shown.length === 1 ? '' : 's'}</p>
+          <p className="mt-6 text-sm text-slate-500">{shown.length} product{shown.length === 1 ? '' : 's'}</p>
 
-          <div ref={ref} key={`${activeId}-${sort}`} className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div ref={ref} key={`${activeId}-${sort}`} className="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {shown.map((p, i) => <ProductCard key={p.id} product={p} settings={settings} index={i} />)}
           </div>
 

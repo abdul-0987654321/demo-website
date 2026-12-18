@@ -109,7 +109,7 @@ export default function Navbar({ settings, products, onSearch }) {
           <button onClick={() => go('/')} className="group flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl transition hover:opacity-90">
             {settings.logo_url
               ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
-              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">N</span>}
+              : <span className="logo-mark grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-[#F59E0B] to-[#D97706] font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">N</span>}
             <span className="text-left leading-tight">
               <span className="block font-display text-[15px] font-extrabold tracking-tight text-white md:text-[17px]">{settings.store_name}</span>
               <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-amber-400/80">{settings.store_suffix}</span>
