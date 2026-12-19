@@ -152,32 +152,6 @@ export function useLogoTilt(maxDeg = 18) {
   return ref;
 }
 
-/* ---------- cursor-follow parallax (hero visual) ---------- */
-export function useParallax(strength = 22) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
-    if (!mq.matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    let raf = 0;
-    const onMove = (e) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const nx = e.clientX / window.innerWidth - 0.5;
-        const ny = e.clientY / window.innerHeight - 0.5;
-        el.style.setProperty('--px', `${(-nx * strength).toFixed(2)}px`);
-        el.style.setProperty('--py', `${(-ny * strength).toFixed(2)}px`);
-        el.style.setProperty('--rx', `${(ny * 7).toFixed(2)}deg`);
-        el.style.setProperty('--ry', `${(-nx * 7).toFixed(2)}deg`);
-      });
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
-  }, [strength]);
-  return ref;
-}
-
 /* ---------- scroll progress ---------- */
 export function useScrollProgress() {
   const [p, setP] = useState(0);

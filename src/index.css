@@ -185,47 +185,19 @@ button:disabled, [aria-disabled="true"] {
 .marquee:hover { animation-play-state: paused; }
 @keyframes slide { to { transform: translate3d(-50%, 0, 0); } }
 
-/* ---------- hero orbit & centre logo ---------- */
-.orbit-arm {
-  position: absolute;
-  inset: 0;
-  transform: rotate(var(--orbit-start, 0deg));
-  animation: spin var(--orbit-dur, 30s) linear infinite;
-  will-change: transform;
-}
-.orbit-counter {
-  transform: rotate(calc(var(--orbit-start, 0deg) * -1));
-  animation: spinCounter var(--orbit-dur, 30s) linear infinite;
-  will-change: transform;
-}
-@keyframes spin {
-  from { transform: rotate(var(--orbit-start, 0deg)); }
-  to { transform: rotate(calc(var(--orbit-start, 0deg) + 360deg)); }
-}
-@keyframes spinCounter {
-  from { transform: rotate(calc(var(--orbit-start, 0deg) * -1)); }
-  to { transform: rotate(calc(var(--orbit-start, 0deg) * -1 - 360deg)); }
-}
-
-.pulse-ring::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit;
-  border: 1px solid color-mix(in srgb, var(--color-accent-soft) 48%, transparent); animation: ring 2.8s cubic-bezier(.22,1,.36,1) infinite;
-}
-@keyframes ring { 0%{transform:scale(1);opacity:.65} 100%{transform:scale(1.48);opacity:0} }
-
-/* Centre logo cursor tilt (pointer devices only) */
+/* ---------- hero licence card tilt & sweep ---------- */
 .logo-tilt {
   transform-style: preserve-3d;
   transition: transform .28s cubic-bezier(.22,1,.36,1);
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
   .logo-tilt {
     transform: perspective(700px) rotateX(var(--lx, 0deg)) rotateY(var(--ly, 0deg));
     will-change: transform;
   }
 }
 
-/* Pure CSS diagonal light sweep across centre logo */
+/* Pure CSS diagonal light sweep */
 .logo-sweep { position: relative; overflow: hidden; }
 .logo-sweep::before {
   content: "";
@@ -296,14 +268,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   .reveal { opacity: 1 !important; transform: none !important; }
   .rise { opacity: 1 !important; }
   .logo-tilt { transform: none !important; }
-}
-
-/* ---------- parallax layer ---------- */
-.parallax {
-  transform: translate3d(var(--px, 0), var(--py, 0), 0) rotateX(var(--rx, 0)) rotateY(var(--ry, 0));
-  transform-style: preserve-3d;
-  transition: transform .45s cubic-bezier(.22,1,.36,1);
-  will-change: transform;
 }
 
 /* ---------- search overlay ---------- */

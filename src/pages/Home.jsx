@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronRight, MessageCircle, Star, ShieldCheck, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck, Palette, FileSpreadsheet, Monitor, Sparkles, Shield, Images, Layers } from 'lucide-react';
-import ProductImage from '../components/ProductImage';
+import { ArrowRight, ChevronRight, MessageCircle, Star, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck, Palette, FileSpreadsheet, Monitor, Sparkles, Shield, Images, Layers } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { SectionHead, MissingSoftware, FinalCta } from '../components/Shared';
-import { go, useCounter, useReveal, useParallax, useLogoTilt, cardSpotlight, asset } from '../lib/hooks';
+import { go, useCounter, useReveal, useLogoTilt, cardSpotlight } from '../lib/hooks';
 import { CATEGORIES } from '../lib/seed';
 
 const CATEGORY_ICONS = {
@@ -16,14 +15,34 @@ const CATEGORY_ICONS = {
   bundle: Layers,
 };
 
-const ORBIT_ICONS = [
-  { src: 'brand/orbit/word-processor.svg', dur: '26s', angle: '0deg' },
-  { src: 'brand/orbit/spreadsheet.svg', dur: '33s', angle: '60deg' },
-  { src: 'brand/orbit/image-editor.svg', dur: '29s', angle: '120deg' },
-  { src: 'brand/orbit/vector-editor.svg', dur: '38s', angle: '180deg' },
-  { src: 'brand/orbit/video-editor.svg', dur: '31s', angle: '240deg' },
-  { src: 'brand/orbit/operating-system.svg', dur: '42s', angle: '300deg' },
+const HERO_SHORTCUTS = [
+  { id: 'creative', code: 'CR', label: 'Creative' },
+  { id: 'office', code: 'OF', label: 'Office' },
+  { id: 'security', code: 'SE', label: 'Security' },
+  { id: 'bundle', code: 'BN', label: 'Bundles' },
 ];
+
+function cardSerial(id = '') {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < id.length; i++) {
+    const c = id.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i * 17), 2246822519) >>> 0;
+  }
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const groups = [];
+  let seed = h1 ^ h2;
+  for (let g = 0; g < 4; g++) {
+    let block = '';
+    for (let k = 0; k < 4; k++) {
+      seed = (Math.imul(seed ^ (g * 31 + k), 1664525) + 1013904223) >>> 0;
+      block += alphabet[seed % alphabet.length];
+    }
+    groups.push(block);
+  }
+  return `NKEY–${groups.join('–')}`;
+}
 
 function Stat({ to, suffix, label }) {
   const [ref, v] = useCounter(to);
@@ -46,7 +65,6 @@ function Hero({ settings, products }) {
   const [dealPaused, setDealPaused] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
   const heroRef = useRef(null);
-  const px = useParallax(26);
   const logoTilt = useLogoTilt(18);
 
   useEffect(() => {
@@ -78,9 +96,9 @@ function Hero({ settings, products }) {
   };
 
   return (
-    <section ref={heroRef} className="relative border-b border-white/[0.06] pt-[128px] pb-16 sm:pt-[156px] sm:pb-20 lg:pt-[180px] lg:pb-24">
-      <div className="shell grid items-start gap-12 lg:grid-cols-[1.22fr_1fr] lg:gap-12 xl:gap-16">
-        <div className="min-w-0 lg:pt-4">
+    <section ref={heroRef} className="relative border-b border-white/[0.06] pt-[128px] pb-16 sm:pt-[156px] sm:pb-20 lg:pt-[176px] lg:pb-24">
+      <div className="shell grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-12 xl:gap-16">
+        <div className="min-w-0">
           <div className="rise inline-flex items-center gap-2 rounded-full border border-accent-soft/25 bg-accent/15 px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-accent-soft" style={{ animationDelay: '60ms' }}>
             <Zap size={12} /> Instant delivery · Demo store
           </div>
@@ -90,7 +108,17 @@ function Hero({ settings, products }) {
           <p className="rise mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg md:mt-8 lg:text-xl" style={{ animationDelay: '220ms' }}>
             Genuine licences and keys, made accessible. {settings.tagline}
           </p>
-          <div className="rise mt-9 flex flex-col gap-3.5 sm:flex-row md:mt-11" style={{ animationDelay: '300ms' }}>
+          <div className="rise mt-6 flex flex-wrap items-center gap-2.5 md:mt-7" style={{ animationDelay: '260ms' }}>
+            {['Instant delivery', '12-month warranty', 'Local payment'].map((chip) => (
+              <span
+                key={chip}
+                className="inline-flex items-center rounded-full border border-accent-soft/30 bg-accent/12 px-3.5 py-1.5 text-xs font-semibold text-violet-200"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+          <div className="rise mt-8 flex flex-col gap-3.5 sm:flex-row md:mt-10" style={{ animationDelay: '320ms' }}>
             <button onClick={() => go('/products')} className="accent-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-8 py-4 font-bold text-white transition hover:brightness-110 active:scale-[.97]">
               Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
@@ -98,102 +126,108 @@ function Hero({ settings, products }) {
               <MessageCircle size={18} /> Order on WhatsApp
             </a>
           </div>
-          <div className="rise mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm md:mt-10" style={{ animationDelay: '380ms' }}>
-            <span className="inline-flex items-center gap-1.5 text-slate-400">
-              <span className="flex text-accent-soft">{[0, 1, 2, 3, 4].map((i) => <Star key={i} size={13} fill="currentColor" />)}</span>
-              <strong className="text-white">5,000+</strong> happy customers
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-slate-400"><ShieldCheck size={15} className="text-success" /> Official licences. Never cracked.</span>
-          </div>
-          <div className="rise mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 md:mt-12 md:pt-10" style={{ animationDelay: '460ms' }}>
+          <div className="rise mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 md:mt-12 md:pt-10" style={{ animationDelay: '400ms' }}>
             <Stat to={5000} suffix="+" label="Customers" />
             <Stat to={100} suffix="%" label="Genuine" />
             <Stat to={12} suffix="m" label="Warranty" />
           </div>
         </div>
 
-        {/* cursor-following orbit + decorative app icons + centered deal card below */}
-        <div className={`relative z-10 min-w-0 w-full lg:mt-6 lg:-mb-16 lg:translate-x-4 xl:mt-8 xl:-mb-20 xl:translate-x-6 ${heroInView ? '' : 'paused-offscreen'}`}>
-          <div className="mx-auto flex w-full max-w-[360px] flex-col items-center sm:max-w-[390px] lg:ml-auto lg:mr-0 lg:max-w-[460px] xl:max-w-[500px]">
-            <div className="relative w-full max-w-[264px] sm:max-w-[390px] lg:max-w-none" style={{ perspective: '900px' }}>
-              <div ref={px} className="parallax relative aspect-square">
-                <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.40)_0%,rgba(255,107,87,.14)_44%,transparent_72%)]" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-[8.6%] hidden rounded-full border border-white/8 sm:block" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-[23.5%] rounded-full border border-white/8" />
-
-                <div aria-hidden="true" className="pointer-events-none absolute inset-[6%] select-none">
-                  {ORBIT_ICONS.map((icon) => (
+        {/* right column: tilted licence card + category shortcuts */}
+        <div className={`min-w-0 w-full ${heroInView ? '' : 'paused-offscreen'}`}>
+          <div className="mx-auto flex w-full max-w-[420px] flex-col items-center lg:ml-auto lg:mr-0">
+            {deal && (
+              <div className="w-full px-1.5 sm:px-0" style={{ perspective: '900px' }}>
+                <div className="-rotate-2">
+                  <div ref={logoTilt} className="logo-tilt">
                     <div
-                      key={icon.src}
-                      className="orbit-arm"
-                      style={{ '--orbit-dur': icon.dur, '--orbit-start': icon.angle }}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => go(`/product/${deal.id}`)}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(`/product/${deal.id}`); } }}
+                      onMouseEnter={() => setDealPaused(true)}
+                      onMouseLeave={() => setDealPaused(false)}
+                      className="logo-sweep relative w-full rounded-[22px] border border-accent-soft/35 bg-gradient-to-br from-[#141E35] via-[#0C1324] to-[#080C17] p-6 text-left shadow-[0_32px_80px_-20px_rgba(0,0,0,.92),0_20px_54px_-18px_rgba(124,58,237,.45)] transition hover:border-accent-soft/60 sm:p-7"
                     >
-                      <div className="absolute left-1/2 top-[3%] -translate-x-1/2 -translate-y-1/2">
-                        <div
-                          className="orbit-counter"
-                          style={{ '--orbit-dur': icon.dur, '--orbit-start': icon.angle }}
+                      <div className="flex items-center justify-between gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="grid h-8 w-11 shrink-0 place-items-center rounded-md bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] p-[3px] shadow-inner ring-1 ring-[#FDE68A]/50"
                         >
-                          <img
-                            src={asset(icon.src)}
-                            alt=""
-                            width={52}
-                            height={52}
-                            loading="eager"
-                            decoding="async"
-                            draggable="false"
-                            className="h-10 w-10 rounded-xl shadow-[0_14px_34px_-10px_rgba(0,0,0,.85)] ring-1 ring-white/15 sm:h-[52px] sm:w-[52px]"
-                          />
+                          <span className="h-full w-full rounded-[3px] border border-[#070B14]/35" />
+                        </span>
+                        <span key={deal.id} className="deal-fade font-mono text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400">
+                          Licence · {deal.unit}
+                        </span>
+                      </div>
+
+                      <div key={deal.id} className="deal-fade mt-6 sm:mt-7">
+                        <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
+                          {deal.name}
+                        </h2>
+                        <p className="mt-2.5 font-mono text-[11px] tracking-[.14em] text-accent-soft sm:text-[13px]">
+                          {cardSerial(deal.id)}
+                        </p>
+                      </div>
+
+                      {/* horizontal torn perforation */}
+                      <div className="relative -mx-6 my-6 sm:-mx-7 sm:my-7" aria-hidden="true">
+                        <div className="border-t-2 border-dashed border-white/15" />
+                        <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink ring-1 ring-accent-soft/35" />
+                        <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink ring-1 ring-accent-soft/35" />
+                      </div>
+
+                      <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Issued to</span>
+                          <span className="mt-1 block truncate text-xs font-semibold text-slate-200 sm:text-sm">Your email</span>
+                        </div>
+                        <div className="min-w-0">
+                          <span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Delivery</span>
+                          <span className="mt-1 block truncate text-xs font-semibold text-slate-200 sm:text-sm">Minutes</span>
+                        </div>
+                        <div key={deal.id} className="deal-fade text-right">
+                          <span className="block font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                            {settings.currency} {Number(deal.price).toLocaleString('en-US')}
+                          </span>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
 
-                <div className="pointer-events-none absolute inset-0 grid place-items-center">
-                  <div ref={logoTilt} className="logo-tilt">
-                    <div className="pulse-ring logo-sweep relative grid h-28 w-28 place-items-center rounded-[26%] bg-gradient-to-br from-accent-soft via-accent to-accent-deep shadow-[0_28px_72px_-16px_rgba(124,58,237,.88),0_0_46px_-10px_rgba(255,107,87,.25)] ring-1 ring-white/25 sm:h-44 sm:w-44 lg:h-[202px] lg:w-[202px]">
-                      {settings.logo_url
-                        ? <img src={asset(settings.logo_url)} alt="" width={112} height={112} loading="eager" decoding="async" className="relative z-[1] h-[56%] w-[56%] object-contain" />
-                        : <span className="relative z-[1] font-display text-5xl font-extrabold text-gold sm:text-7xl lg:text-[5.25rem]">{settings.store_name.charAt(0)}</span>}
+                      {deals.length > 1 && (
+                        <div className="mt-4 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={nextDeal}
+                            aria-label="Next featured product"
+                            className="grid h-11 w-11 place-items-center rounded-xl bg-white/8 text-slate-300 ring-1 ring-white/15 transition hover:bg-accent/25 hover:text-white hover:ring-accent-soft/50 active:scale-95"
+                          >
+                            <ChevronRight size={16} />
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-
-            {deal && (
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => go(`/product/${deal.id}`)}
-                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(`/product/${deal.id}`); } }}
-                onMouseEnter={() => setDealPaused(true)}
-                onMouseLeave={() => setDealPaused(false)}
-                className="glass relative mx-auto mt-5 flex w-full max-w-[360px] items-center gap-3 p-3.5 text-left hover:border-accent-soft/45 sm:mt-6"
-              >
-                <div key={deal.id} className="deal-fade flex min-w-0 flex-1 items-center gap-3">
-                  <ProductImage src={deal.image_url} name={deal.name} size={44} />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[9px] font-bold uppercase tracking-[.16em] text-accent-soft">Featured deal</span>
-                    <span className="block truncate text-sm font-bold text-white">{deal.name}</span>
-                  </span>
-                  <span className="shrink-0 text-right">
-                    <span className="block font-display text-base font-extrabold text-white">{settings.currency} {Number(deal.price).toLocaleString('en-US')}</span>
-                    <span className="block text-[10px] text-slate-500">{deal.unit}</span>
-                  </span>
-                </div>
-                {deals.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={nextDeal}
-                    aria-label="Next featured deal"
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-accent/20 hover:text-accent-soft hover:ring-accent-soft/40 active:scale-95"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                )}
-              </div>
             )}
+
+            <div className="mt-7 grid w-full grid-cols-4 gap-2 sm:mt-8 sm:gap-2.5">
+              {HERO_SHORTCUTS.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => go(`/products/${s.id}`)}
+                  className="group flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/[.03] px-2 py-2.5 text-center transition hover:border-accent-soft/45 hover:bg-accent/12"
+                >
+                  <span className="font-mono text-xs font-bold tracking-wider text-accent-soft transition-colors group-hover:text-white">
+                    {s.code}
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-300 transition-colors group-hover:text-white">
+                    {s.label}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -202,11 +236,11 @@ function Hero({ settings, products }) {
 }
 
 /* ---------------- categories ---------------- */
-function Categories({ products, extraTop = false }) {
+function Categories({ products }) {
   const ref = useReveal();
   const cats = CATEGORIES.map((c) => ({ ...c, n: products.filter((p) => p.category === c.id).length })).filter((c) => c.n);
   return (
-    <section className={extraTop ? 'pt-20 pb-20 sm:pt-28 md:pt-32 md:pb-28 lg:pt-44 lg:pb-32' : 'py-20 md:py-28 lg:py-32'}>
+    <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Categories" title="Shop by" accent="category" lead="Everything we stock, grouped by what you actually need it for." />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
@@ -423,7 +457,7 @@ export default function Home({ products, settings }) {
       <Hero settings={settings} products={products} />
 
       {!!featured.length && (
-        <section className="pt-20 pb-20 sm:pt-28 md:pt-32 md:pb-28 lg:pt-36 lg:pb-32">
+        <section className="py-20 md:py-28 lg:py-32">
           <div className="shell">
             <SectionHead eyebrow="Featured" title="Top picks at" accent="local prices" lead="Our most ordered licences, priced for this market." />
             <div ref={refA} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
@@ -433,7 +467,7 @@ export default function Home({ products, settings }) {
         </section>
       )}
 
-      <Categories products={products} extraTop={!featured.length} />
+      <Categories products={products} />
       <MissingSoftware settings={settings} />
 
       {!!best.length && (
