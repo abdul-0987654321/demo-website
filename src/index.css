@@ -78,7 +78,7 @@ button:disabled, [aria-disabled="true"] {
 }
 .blob-b {
   width: 48rem; height: 48rem; top: 10rem; right: -18rem;
-  background: radial-gradient(circle, rgba(255,107,87,.14) 0%, rgba(255,107,87,.04) 42%, transparent 70%);
+  background: radial-gradient(circle, rgba(139,92,246,.16) 0%, rgba(139,92,246,.05) 42%, transparent 70%);
 }
 .blob-c {
   width: 46rem; height: 46rem; bottom: -16rem; left: 20%;
@@ -105,7 +105,7 @@ button:disabled, [aria-disabled="true"] {
 }
 .glass::before {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(340px circle at var(--cx, 50%) var(--cy, 0%), color-mix(in srgb, var(--color-accent-soft) 18%, transparent), color-mix(in srgb, var(--color-warm) 6%, transparent) 45%, transparent 65%);
+  background: radial-gradient(340px circle at var(--cx, 50%) var(--cy, 0%), color-mix(in srgb, var(--color-accent-soft) 18%, transparent), color-mix(in srgb, var(--color-accent-deep) 8%, transparent) 45%, transparent 65%);
   opacity: 0; transition: opacity .3s ease;
 }
 @media (hover: hover) and (pointer: fine) {
@@ -148,20 +148,20 @@ button:disabled, [aria-disabled="true"] {
 .accent-glow {
   box-shadow:
     0 10px 28px -6px color-mix(in srgb, var(--color-accent) 52%, transparent),
-    -6px 4px 24px -6px color-mix(in srgb, var(--color-warm) 32%, transparent);
+    -6px 4px 24px -6px color-mix(in srgb, var(--color-accent-soft) 36%, transparent);
   transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, filter .25s ease;
 }
 @media (hover: hover) and (pointer: fine) {
   .accent-glow:hover {
     box-shadow:
       0 16px 38px -4px color-mix(in srgb, var(--color-accent) 70%, transparent),
-      -8px 6px 34px -4px color-mix(in srgb, var(--color-warm) 48%, transparent);
+      -8px 6px 34px -4px color-mix(in srgb, var(--color-accent-soft) 52%, transparent);
   }
 }
 .accent-glow:active {
   box-shadow:
     0 4px 14px -4px color-mix(in srgb, var(--color-accent) 50%, transparent),
-    -2px 2px 12px -4px color-mix(in srgb, var(--color-warm) 32%, transparent);
+    -2px 2px 12px -4px color-mix(in srgb, var(--color-accent-soft) 34%, transparent);
 }
 
 .shimmer { position: relative; overflow: hidden; isolation: isolate; }
@@ -253,7 +253,7 @@ button:disabled, [aria-disabled="true"] {
 @keyframes drawerDown { from{opacity:0; transform: translateY(-10px)} to{opacity:1; transform:none} }
 
 /* ---------- misc ---------- */
-.text-grad { background: linear-gradient(105deg, #EDE9FE, var(--color-accent-soft) 42%, var(--color-warm)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.text-grad { background: linear-gradient(105deg, #DDD6FE 0%, var(--color-accent) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 

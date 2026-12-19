@@ -147,64 +147,62 @@ function Hero({ settings, products }) {
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(`/product/${deal.id}`); } }}
                       onMouseEnter={() => setDealPaused(true)}
                       onMouseLeave={() => setDealPaused(false)}
-                      className="logo-sweep relative w-full rounded-[22px] border border-accent-soft/35 bg-gradient-to-br from-[#141E35] via-[#0C1324] to-[#080C17] p-6 text-left shadow-[0_32px_80px_-20px_rgba(0,0,0,.92),0_20px_54px_-18px_rgba(124,58,237,.45)] transition hover:border-accent-soft/60 sm:p-7"
+                      style={{ aspectRatio: '1.586 / 1' }}
+                      className="logo-sweep relative flex w-full flex-col justify-between rounded-[20px] border border-accent-soft/35 bg-gradient-to-br from-[#141E35] via-[#0C1324] to-[#080C17] p-4 text-left shadow-[0_32px_80px_-20px_rgba(0,0,0,.92),0_20px_54px_-18px_rgba(124,58,237,.45)] transition hover:border-accent-soft/60 sm:p-5"
                     >
-                      <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center justify-between gap-2">
                         <span
                           aria-hidden="true"
-                          className="grid h-8 w-11 shrink-0 place-items-center rounded-md bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] p-[3px] shadow-inner ring-1 ring-[#FDE68A]/50"
+                          className="grid h-6 w-9 shrink-0 place-items-center rounded-[5px] bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] p-[2.5px] shadow-inner ring-1 ring-[#FDE68A]/50 sm:h-7 sm:w-10"
                         >
-                          <span className="h-full w-full rounded-[3px] border border-[#070B14]/35" />
+                          <span className="h-full w-full rounded-[2.5px] border border-[#070B14]/35" />
                         </span>
-                        <span key={deal.id} className="deal-fade font-mono text-[11px] font-semibold uppercase tracking-[.14em] text-slate-400">
+                        <span key={deal.id} className="deal-fade truncate font-mono text-[10px] font-semibold uppercase tracking-[.12em] text-slate-400 sm:text-[11px]">
                           Licence · {deal.unit}
                         </span>
                       </div>
 
-                      <div key={deal.id} className="deal-fade mt-6 sm:mt-7">
-                        <h2 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
+                      <div key={deal.id} className="deal-fade min-w-0">
+                        <h2 className="truncate font-display text-lg font-extrabold leading-tight tracking-tight text-white sm:text-[1.35rem]">
                           {deal.name}
                         </h2>
-                        <p className="mt-2.5 font-mono text-[11px] tracking-[.14em] text-accent-soft sm:text-[13px]">
+                        <p className="mt-1 truncate font-mono text-[10px] tracking-[.12em] text-accent-soft sm:mt-1.5 sm:text-xs">
                           {cardSerial(deal.id)}
                         </p>
                       </div>
 
                       {/* horizontal torn perforation */}
-                      <div className="relative -mx-6 my-6 sm:-mx-7 sm:my-7" aria-hidden="true">
+                      <div className="relative -mx-4 sm:-mx-5" aria-hidden="true">
                         <div className="border-t-2 border-dashed border-white/15" />
-                        <span className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink ring-1 ring-accent-soft/35" />
-                        <span className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink ring-1 ring-accent-soft/35" />
+                        <span className="absolute -left-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-ink ring-1 ring-accent-soft/35 sm:-left-2.5 sm:h-5 sm:w-5" />
+                        <span className="absolute -right-2 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-ink ring-1 ring-accent-soft/35 sm:-right-2.5 sm:h-5 sm:w-5" />
                       </div>
 
-                      <div className="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
+                      <div className="flex items-end justify-between gap-2 sm:gap-3">
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Issued to</span>
-                          <span className="mt-1 block truncate text-xs font-semibold text-slate-200 sm:text-sm">Your email</span>
+                          <span className="block text-[9px] font-semibold uppercase tracking-[.12em] text-slate-500 sm:text-[10px]">Issued to</span>
+                          <span className="mt-0.5 block truncate text-xs font-semibold leading-tight text-slate-200 sm:text-[13px]">Your email</span>
                         </div>
                         <div className="min-w-0">
-                          <span className="block text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">Delivery</span>
-                          <span className="mt-1 block truncate text-xs font-semibold text-slate-200 sm:text-sm">Minutes</span>
+                          <span className="block text-[9px] font-semibold uppercase tracking-[.12em] text-slate-500 sm:text-[10px]">Delivery</span>
+                          <span className="mt-0.5 block truncate text-xs font-semibold leading-tight text-slate-200 sm:text-[13px]">Minutes</span>
                         </div>
-                        <div key={deal.id} className="deal-fade text-right">
-                          <span className="block font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                        <div key={deal.id} className="deal-fade shrink-0 text-right">
+                          <span className="block font-display text-base font-extrabold leading-none tracking-tight text-white sm:text-xl">
                             {settings.currency} {Number(deal.price).toLocaleString('en-US')}
                           </span>
                         </div>
-                      </div>
-
-                      {deals.length > 1 && (
-                        <div className="mt-4 flex justify-end">
+                        {deals.length > 1 && (
                           <button
                             type="button"
                             onClick={nextDeal}
                             aria-label="Next featured product"
-                            className="grid h-11 w-11 place-items-center rounded-xl bg-white/8 text-slate-300 ring-1 ring-white/15 transition hover:bg-accent/25 hover:text-white hover:ring-accent-soft/50 active:scale-95"
+                            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-white/8 text-slate-300 ring-1 ring-white/15 transition hover:bg-accent/25 hover:text-white hover:ring-accent-soft/50 active:scale-95 sm:h-9 sm:w-9"
                           >
-                            <ChevronRight size={16} />
+                            <ChevronRight size={15} />
                           </button>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -248,7 +246,7 @@ function Categories({ products }) {
             const CatIcon = CATEGORY_ICONS[c.id] || Layers;
             return (
               <button key={c.id} data-reveal={i} onClick={() => go(`/products/${c.id}`)} className="reveal glass group relative min-h-[44px] p-6 text-left" onMouseMove={cardSpotlight}>
-                <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-warm/15 text-accent-soft ring-1 ring-white/10">
+                <span className="mb-4 grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10">
                   <CatIcon size={19} />
                 </span>
                 <div className="flex items-start justify-between gap-2">
@@ -279,11 +277,11 @@ function WhyChoose({ settings }) {
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Why us" title={`Why choose ${settings.store_name}`} tone="warm" />
+        <SectionHead eyebrow="Why us" title={`Why choose ${settings.store_name}`} tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
           {WHY.map((w, i) => (
             <div key={w.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-warm/15 text-accent-soft ring-1 ring-white/10"><w.icon size={19} /></span>
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><w.icon size={19} /></span>
               <h3 className="mt-4 font-display text-base font-bold text-white">{w.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-400">{w.body}</p>
             </div>
@@ -346,13 +344,13 @@ function Reviews() {
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Reviews" title="What customers" accent="say" tone="warm-soft" lead="Sample reviews shown for this demo." />
+        <SectionHead eyebrow="Reviews" title="What customers" accent="say" tone="accent" lead="Sample reviews shown for this demo." />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
           {REVIEWS.map((r, i) => (
             <figure key={r.handle} data-reveal={i} className="reveal glass relative flex flex-col p-6" onMouseMove={cardSpotlight}>
-              <Quote size={22} className="text-warm/60" />
+              <Quote size={22} className="text-accent-soft/60" />
               <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-slate-300">{r.text}</blockquote>
-              <div className="mt-4 flex text-warm-soft">{Array.from({ length: r.stars }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}</div>
+              <div className="mt-4 flex text-accent-soft">{Array.from({ length: r.stars }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}</div>
               <figcaption className="mt-4 border-t border-white/10 pt-4">
                 <p className="text-sm font-bold text-white">{r.name}</p>
                 <p className="text-xs text-slate-500">{r.handle} · bought {r.product}</p>
@@ -377,12 +375,12 @@ function HowShort() {
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="How it works" title="Three steps," accent="minutes not days" tone="warm" />
+        <SectionHead eyebrow="How it works" title="Three steps," accent="minutes not days" tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <div key={s.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
               <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent/20 to-warm/15 text-accent-soft ring-1 ring-white/10"><s.icon size={19} /></span>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><s.icon size={19} /></span>
                 <span className="font-mono text-xs font-semibold text-slate-600">0{i + 1}</span>
               </div>
               <h3 className="mt-4 font-display text-base font-bold text-white">{s.title}</h3>
@@ -473,7 +471,7 @@ export default function Home({ products, settings }) {
       {!!best.length && (
         <section className="py-20 md:py-28 lg:py-32">
           <div className="shell">
-            <SectionHead eyebrow="Best sellers" title="What people buy" accent="most" tone="warm" />
+            <SectionHead eyebrow="Best sellers" title="What people buy" accent="most" tone="accent" />
             <div ref={refB} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3">
               {best.map((p, i) => <ProductCard key={p.id} product={p} settings={settings} index={i} />)}
             </div>

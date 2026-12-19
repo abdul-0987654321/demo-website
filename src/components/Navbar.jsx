@@ -198,7 +198,7 @@ export default function Navbar({ settings, products, onSearch }) {
         </div>
 
         <div className="h-[2px] w-full bg-white/5">
-          <div className="h-full bg-gradient-to-r from-accent-soft via-accent to-warm transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full bg-gradient-to-r from-[#DDD6FE] via-accent-soft to-accent transition-[width] duration-150" style={{ width: `${progress * 100}%` }} />
         </div>
       </header>
 

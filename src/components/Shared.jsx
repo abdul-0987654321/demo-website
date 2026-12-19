@@ -20,11 +20,10 @@ export function PageHead({ eyebrow, title, accent, lead, children }) {
 }
 
 export function SectionHead({ eyebrow, title, accent, lead, tone = 'accent' }) {
-  const tones = { accent: 'text-accent-soft', warm: 'text-warm', 'warm-soft': 'text-warm-soft' };
+  const tones = { accent: 'text-accent-soft', soft: 'text-violet-300' };
   const bars = {
     accent: 'bg-gradient-to-b from-accent-soft to-accent-deep',
-    warm: 'bg-gradient-to-b from-warm to-accent',
-    'warm-soft': 'bg-gradient-to-b from-warm-soft to-accent',
+    soft: 'bg-gradient-to-b from-[#DDD6FE] to-accent',
   };
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
@@ -47,7 +46,7 @@ export function MissingSoftware({ settings }) {
     <section className="py-16 md:py-24">
       <div className="shell">
         <div className="glass relative flex flex-col items-start gap-6 overflow-hidden p-7 md:flex-row md:items-center md:justify-between md:p-10">
-          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(255,107,87,.18),transparent_68%)] sm:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.20),transparent_68%)] sm:block" />
           <div className="relative max-w-xl">
             <h3 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">Can’t find the software you need?</h3>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">Send us the name on WhatsApp. We source most titles within a day and quote you a local price before you commit to anything.</p>
@@ -67,7 +66,7 @@ export function FinalCta({ settings }) {
       <div className="shell">
         <div className="glass relative overflow-hidden p-9 text-center md:p-16">
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.26),transparent_68%)] sm:block" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(255,107,87,.18),transparent_68%)] sm:block" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.20),transparent_68%)] sm:block" />
           <div className="relative">
             <h2 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">Go genuine <span className="text-grad">today</span></h2>
             <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">Official licences, local prices and a real person on WhatsApp when you need help.</p>
@@ -124,7 +123,7 @@ export function Footer({ settings, products }) {
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">Contact</h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
             <li><a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-2 transition hover:text-white"><MessageCircle size={14} className="text-emerald-400" /> {settings.whatsapp_display}</a></li>
-            <li className="inline-flex items-center gap-2 break-all"><Mail size={14} className="text-warm-soft" /> {settings.email}</li>
+            <li className="inline-flex items-center gap-2 break-all"><Mail size={14} className="text-accent-soft" /> {settings.email}</li>
             <li className="inline-flex items-center gap-2"><Instagram size={14} className="text-pink-400" /> {settings.instagram}</li>
             <li className="inline-flex items-center gap-2"><Facebook size={14} className="text-blue-400" /> {settings.facebook}</li>
           </ul>

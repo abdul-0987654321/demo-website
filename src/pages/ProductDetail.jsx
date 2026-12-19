@@ -113,7 +113,7 @@ export default function ProductDetail({ id, products, settings }) {
       {!!related.length && (
         <section className="py-16 md:py-24">
           <div className="shell">
-            <SectionHead eyebrow="Related" title="More in" accent={cat?.label} tone="warm" />
+            <SectionHead eyebrow="Related" title="More in" accent={cat?.label} tone="accent" />
             <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((r, i) => <ProductCard key={r.id} product={r} settings={settings} index={i} />)}
             </div>

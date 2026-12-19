@@ -745,7 +745,7 @@ export default function Admin({ products, settings, orders }) {
             <div className="mt-6 space-y-6">
               {/* Dashboard Overview Stat Cards */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-                <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="warm-soft" />
+                <StatCard icon={ShoppingBag} label="Total orders" value={stats.totalOrders} tone="violet" />
                 <StatCard icon={Clock} label="Awaiting payment" value={stats.awaiting} tone="warm" />
                 <StatCard icon={CheckCircle2} label="Delivered" value={stats.delivered} tone="success" />
                 <StatCard icon={Package} label="Total products" value={stats.totalProducts} tone="accent" />
@@ -780,7 +780,7 @@ export default function Admin({ products, settings, orders }) {
                         <p className="font-display text-sm font-bold text-white">
                           {p.name}
                           {p.featured && <span className="ml-2 rounded bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-accent-soft">Featured</span>}
-                          {p.best_seller && <span className="ml-1.5 rounded bg-warm/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-warm-soft">Best seller</span>}
+                          {p.best_seller && <span className="ml-1.5 rounded bg-violet-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-violet-300">Best seller</span>}
                         </p>
                         <p className="text-xs text-slate-500">{CATEGORIES.find((c) => c.id === p.category)?.label} · {p.delivery}</p>
                       </div>
