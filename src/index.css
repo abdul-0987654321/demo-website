@@ -60,6 +60,11 @@ button:disabled, [aria-disabled="true"] {
   overflow: hidden;
   contain: strict;
   transform: translateZ(0);
+  background:
+    radial-gradient(80rem 44rem at 15% 10%, rgba(139, 92, 246, .20), transparent 62%),
+    radial-gradient(66rem 42rem at 88% 45%, rgba(167, 139, 250, .14), transparent 64%),
+    radial-gradient(76rem 44rem at 28% 88%, rgba(139, 92, 246, .18), transparent 64%),
+    linear-gradient(180deg, #070B14 0%, #0E0B24 52%, #09081A 100%);
 }
 .aurora::after {
   content: "";
@@ -71,18 +76,18 @@ button:disabled, [aria-disabled="true"] {
 }
 .blob { position: absolute; border-radius: 9999px; pointer-events: none; }
 .blob-a {
-  width: 56rem; height: 56rem; top: -22rem; left: -18rem;
-  background: radial-gradient(circle, rgba(124,58,237,.24) 0%, rgba(124,58,237,.08) 38%, transparent 70%);
+  width: 56rem; height: 56rem; top: -20rem; left: -16rem;
+  background: radial-gradient(circle, rgba(139,92,246,.24) 0%, rgba(124,58,237,.09) 40%, transparent 72%);
   animation: drift1 30s ease-in-out infinite;
   will-change: transform;
 }
 .blob-b {
-  width: 48rem; height: 48rem; top: 10rem; right: -18rem;
-  background: radial-gradient(circle, rgba(139,92,246,.16) 0%, rgba(139,92,246,.05) 42%, transparent 70%);
+  width: 48rem; height: 48rem; top: 24%; right: -16rem;
+  background: radial-gradient(circle, rgba(167,139,250,.17) 0%, rgba(139,92,246,.06) 44%, transparent 72%);
 }
 .blob-c {
-  width: 46rem; height: 46rem; bottom: -16rem; left: 20%;
-  background: radial-gradient(circle, rgba(91,33,182,.16) 0%, rgba(91,33,182,.05) 42%, transparent 70%);
+  width: 52rem; height: 52rem; bottom: -14rem; left: 16%;
+  background: radial-gradient(circle, rgba(139,92,246,.21) 0%, rgba(124,58,237,.07) 44%, transparent 72%);
 }
 @keyframes drift1 {
   0%,100% { transform: translate3d(0,0,0) scale(1); }
@@ -90,13 +95,21 @@ button:disabled, [aria-disabled="true"] {
 }
 @media (max-width: 639px) {
   .blob-a { animation: none; }
-  .blob-b, .blob-c { display: none; }
+}
+
+/* subtle ambient light-purple wash across scrolling page sections */
+.page-shade {
+  background:
+    radial-gradient(62rem 36rem at 82% 28%, rgba(139, 92, 246, .11), transparent 68%),
+    radial-gradient(68rem 38rem at 14% 52%, rgba(124, 58, 237, .12), transparent 68%),
+    radial-gradient(64rem 36rem at 80% 74%, rgba(167, 139, 250, .10), transparent 68%),
+    radial-gradient(68rem 36rem at 22% 94%, rgba(139, 92, 246, .12), transparent 68%);
 }
 
 /* ---------- glass card ---------- */
 .glass {
-  background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015));
-  border: 1px solid rgba(148,163,184,.14);
+  background: linear-gradient(160deg, rgba(139,92,246,.10), rgba(15,23,42,.46));
+  border: 1px solid rgba(167,139,250,.18);
   border-radius: 20px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -115,8 +128,8 @@ button:disabled, [aria-disabled="true"] {
 
 /* ---------- catalog product card (flatter, squarer, top accent bar) ---------- */
 .product-card {
-  background: linear-gradient(180deg, rgba(16, 23, 42, 0.94), rgba(10, 15, 29, 0.98));
-  border: 1px solid rgba(148, 163, 184, 0.14);
+  background: linear-gradient(180deg, rgba(28, 22, 60, 0.90), rgba(11, 14, 30, 0.97));
+  border: 1px solid rgba(167, 139, 250, 0.16);
   border-radius: 10px;
   overflow: hidden;
   transition: border-color .28s ease, transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, background .28s ease;

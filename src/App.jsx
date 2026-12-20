@@ -132,7 +132,7 @@ export default function App() {
         <span className="blob blob-a" /><span className="blob blob-b" /><span className="blob blob-c" />
       </div>
 
-      <div className="relative z-10">
+      <div className="relative z-10 page-shade">
         {!isAdmin && <Navbar settings={settings} products={products} onSearch={() => setSearchOpen(true)} />}
         <main>
           <Suspense fallback={<RouteFallback />}>{page}</Suspense>

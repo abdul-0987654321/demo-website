@@ -238,7 +238,7 @@ function Categories({ products }) {
   const ref = useReveal();
   const cats = CATEGORIES.map((c) => ({ ...c, n: products.filter((p) => p.category === c.id).length })).filter((c) => c.n);
   return (
-    <section className="py-20 md:py-28 lg:py-32">
+    <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_82%_50%,rgba(139,92,246,.13),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Categories" title="Shop by" accent="category" lead="Everything we stock, grouped by what you actually need it for." />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
@@ -275,7 +275,7 @@ const WHY = [
 function WhyChoose({ settings }) {
   const ref = useReveal();
   return (
-    <section className="py-20 md:py-28 lg:py-32">
+    <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_18%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Why us" title={`Why choose ${settings.store_name}`} tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
@@ -342,7 +342,7 @@ const REVIEWS = [
 function Reviews() {
   const ref = useReveal();
   return (
-    <section className="py-20 md:py-28 lg:py-32">
+    <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_82%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Reviews" title="What customers" accent="say" tone="accent" lead="Sample reviews shown for this demo." />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
@@ -400,7 +400,7 @@ function HowShort() {
 function Payments({ settings }) {
   const ref = useReveal();
   return (
-    <section className="py-20 md:py-28 lg:py-32">
+    <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_18%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow="Payment" title="How you can" accent="pay" lead="Local methods in rupees. No foreign card required." />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14">
