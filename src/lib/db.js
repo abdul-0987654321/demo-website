@@ -287,6 +287,7 @@ export async function sendOrderEmail(order, settings) {
         payment_method: order.method || '',
         customer_name: order.customer_name || '',
         customer_whatsapp: order.customer_whatsapp || '',
+        customer_whatsapp_digits: String(order.customer_whatsapp || '').replace(/\D/g, ''),
         customer_email: order.customer_email || '—',
         customer_city: order.customer_city || '—',
         customer_organization: order.customer_organization || '—',
