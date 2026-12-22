@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X, MessageCircle, Search as SearchIcon, ChevronDown, Check } from 'lucide-react';
 import { go, useScrollProgress, useBodyLock, useRoute, asset } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
-
-const TICKER = ['100% Genuine', 'Instant Delivery', 'Warranty on Every Order', '5,000+ Customers'];
+import { getCategories, getContent } from '../lib/seed';
 
 const GUIDES = [
   { label: 'Activation guides', to: '/guides/activation' },
@@ -88,7 +86,10 @@ export default function Navbar({ settings, products, onSearch }) {
   }, [menu]);
 
   const count = (id) => products.filter((p) => p.category === id).length;
-  const cats = CATEGORIES.filter((c) => count(c.id) > 0);
+  const allCats = getCategories(settings);
+  const cats = allCats.filter((c) => count(c.id) > 0);
+  const content = getContent(settings);
+  const ticker = Array.isArray(content.ticker) && content.ticker.length ? content.ticker : ['100% Genuine'];
   const active = (to) => path === to || (to !== '/' && path.startsWith(to));
 
   return (
@@ -96,7 +97,7 @@ export default function Navbar({ settings, products, onSearch }) {
       {/* ticker strip */}
       <div className="fixed inset-x-0 top-0 z-50 overflow-hidden border-b border-white/10 bg-[#0B1220] py-1.5">
         <div className="marquee" aria-hidden="true">
-          {[...TICKER, ...TICKER, ...TICKER, ...TICKER].map((t, i) => (
+          {[...ticker, ...ticker, ...ticker, ...ticker].map((t, i) => (
             <span key={i} className="flex shrink-0 items-center gap-1.5 px-5 text-[11px] font-medium text-slate-400">
               <Check size={11} className="text-success" />{t}
             </span>

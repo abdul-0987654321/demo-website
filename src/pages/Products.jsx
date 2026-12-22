@@ -3,12 +3,13 @@ import { SlidersHorizontal } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { PageHead, MissingSoftware, FinalCta } from '../components/Shared';
 import { go, useReveal } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories } from '../lib/seed';
 
 export default function Products({ products, settings, category }) {
   const [sort, setSort] = useState('popular');
-  const cat = CATEGORIES.find((c) => c.id === category);
-  const tabs = [{ id: 'all', label: 'All' }, ...CATEGORIES.filter((c) => products.some((p) => p.category === c.id))];
+  const allCats = getCategories(settings);
+  const cat = allCats.find((c) => c.id === category);
+  const tabs = [{ id: 'all', label: 'All' }, ...allCats.filter((c) => products.some((p) => p.category === c.id))];
   const activeId = cat ? cat.id : 'all';
 
   const shown = useMemo(() => {

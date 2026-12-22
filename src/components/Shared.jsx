@@ -1,6 +1,6 @@
 import { MessageCircle, Mail, Instagram, Facebook, ShieldCheck, ArrowRight } from 'lucide-react';
 import { go, asset } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories, getContent } from '../lib/seed';
 
 export function PageHead({ eyebrow, title, accent, lead, children }) {
   return (
@@ -42,17 +42,18 @@ export function SectionHead({ eyebrow, title, accent, lead, tone = 'accent' }) {
 }
 
 export function MissingSoftware({ settings }) {
+  const c = getContent(settings);
   return (
     <section className="py-16 md:py-24">
       <div className="shell">
         <div className="glass relative flex flex-col items-start gap-6 overflow-hidden p-7 md:flex-row md:items-center md:justify-between md:p-10">
           <div aria-hidden="true" className="pointer-events-none absolute -left-16 -top-20 hidden h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.20),transparent_68%)] sm:block" />
           <div className="relative max-w-xl">
-            <h3 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">Can’t find the software you need?</h3>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">Send us the name on WhatsApp. We source most titles within a day and quote you a local price before you commit to anything.</p>
+            <h3 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">{c.missing_title}</h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">{c.missing_body}</p>
           </div>
           <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="relative inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 font-bold text-[#052e22] shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-            <MessageCircle size={18} /> Request on WhatsApp
+            <MessageCircle size={18} /> {c.missing_cta}
           </a>
         </div>
       </div>
@@ -61,6 +62,7 @@ export function MissingSoftware({ settings }) {
 }
 
 export function FinalCta({ settings }) {
+  const c = getContent(settings);
   return (
     <section className="py-20 md:py-32">
       <div className="shell">
@@ -68,14 +70,14 @@ export function FinalCta({ settings }) {
           <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.26),transparent_68%)] sm:block" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-28 -left-24 hidden h-80 w-80 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,.20),transparent_68%)] sm:block" />
           <div className="relative">
-            <h2 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">Go genuine <span className="text-grad">today</span></h2>
-            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">Official licences, local prices and a real person on WhatsApp when you need help.</p>
+            <h2 className="font-display text-4xl font-extrabold leading-[1.03] tracking-[-0.035em] text-white sm:text-5xl lg:text-6xl">{c.final_title} <span className="text-grad">{c.final_accent}</span></h2>
+            <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg">{c.final_body}</p>
             <div className="mt-9 flex flex-col justify-center gap-3.5 sm:flex-row">
               <button onClick={() => go('/products')} className="accent-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-8 py-4 font-bold text-white transition hover:brightness-110 active:scale-[.97]">
-                Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                {c.hero_primary_cta} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </button>
               <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-8 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-                <MessageCircle size={18} /> Order on WhatsApp
+                <MessageCircle size={18} /> {c.hero_whatsapp_cta}
               </a>
             </div>
           </div>
@@ -86,7 +88,8 @@ export function FinalCta({ settings }) {
 }
 
 export function Footer({ settings, products }) {
-  const cats = CATEGORIES.filter((c) => products.some((p) => p.category === c.id));
+  const cats = getCategories(settings).filter((c) => products.some((p) => p.category === c.id));
+  const content = getContent(settings);
   const Col = ({ title, items }) => (
     <div>
       <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">{title}</h3>
@@ -109,10 +112,10 @@ export function Footer({ settings, products }) {
             <span className="font-display text-lg font-extrabold text-white">{settings.store_name} <span className="text-accent-soft/85">{settings.store_suffix}</span></span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
-            Genuine software licences, keys and ready accounts at local prices — with instant delivery and a warranty on every order.
+            {content.footer_blurb}
           </p>
           <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-accent/15 px-3 py-2 text-xs text-accent-soft ring-1 ring-accent-soft/25">
-            <ShieldCheck size={13} className="text-success" /> Demo site — sample data only.
+            <ShieldCheck size={13} className="text-success" /> {content.footer_badge}
           </p>
         </div>
 

@@ -48,6 +48,33 @@ export function onChange(cb) {
 function emit() { window.dispatchEvent(new Event(EVENT)); }
 
 /* ---------- supabase REST ---------- */
+function isTokenExpiringSoon(token, skewSeconds = 60) {
+  if (!token) return false;
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return false;
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(b64));
+    if (typeof payload.exp !== 'number') return false;
+    return payload.exp * 1000 <= Date.now() + skewSeconds * 1000;
+  } catch {
+    return false;
+  }
+}
+
+async function isAuthFailureResponse(res) {
+  if (res.status === 401 || res.status === 403) return true;
+  if (res.status === 400) {
+    try {
+      const txt = await res.clone().text();
+      return /"statusCode"\s*:\s*"?40[13]"?|Unauthorized|AccessDenied|exp["']?\s*claim|jwt.*expired|invalid.*jwt/i.test(txt);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 async function refreshSession() {
   if (!refreshToken) return false;
   if (refreshInFlight) return refreshInFlight;
@@ -83,10 +110,19 @@ async function refreshSession() {
 }
 
 async function fetchWithAuthRetry(doFetch) {
+  if (accessToken && isTokenExpiringSoon(accessToken, 60)) {
+    const refreshed = await refreshSession();
+    if (!refreshed) {
+      adminSignOut();
+      emitAuthExpired();
+      throw new Error(SESSION_EXPIRED_MSG);
+    }
+  }
+
   const usedAccessToken = Boolean(accessToken);
   let res = await doFetch();
 
-  if ((res.status === 401 || res.status === 403) && usedAccessToken) {
+  if (usedAccessToken && await isAuthFailureResponse(res)) {
     const refreshed = await refreshSession();
     if (!refreshed) {
       adminSignOut();
@@ -94,7 +130,7 @@ async function fetchWithAuthRetry(doFetch) {
       throw new Error(SESSION_EXPIRED_MSG);
     }
     res = await doFetch();
-    if (res.status === 401 || res.status === 403) {
+    if (await isAuthFailureResponse(res)) {
       adminSignOut();
       emitAuthExpired();
       throw new Error(SESSION_EXPIRED_MSG);
@@ -121,19 +157,31 @@ async function sb(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+function mergeSettings(rawSettings) {
+  const raw = rawSettings || {};
+  return {
+    ...SEED_SETTINGS,
+    ...raw,
+    payments: Array.isArray(raw.payments) && raw.payments.length ? raw.payments : SEED_SETTINGS.payments,
+    categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : SEED_SETTINGS.categories,
+    about_team: Array.isArray(raw.about_team) ? raw.about_team : SEED_SETTINGS.about_team,
+    site_content: { ...SEED_SETTINGS.site_content, ...(raw.site_content || {}) },
+  };
+}
+
 /* ---------- local fallback ---------- */
 function localRead() {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    if (!raw) return { products: SEED_PRODUCTS, settings: SEED_SETTINGS, orders: [] };
+    if (!raw) return { products: SEED_PRODUCTS, settings: mergeSettings(null), orders: [] };
     const p = JSON.parse(raw);
     return {
       products: Array.isArray(p.products) && p.products.length ? p.products : SEED_PRODUCTS,
-      settings: { ...SEED_SETTINGS, ...(p.settings || {}) },
+      settings: mergeSettings(p.settings),
       orders: Array.isArray(p.orders) ? p.orders : [],
     };
   } catch {
-    return { products: SEED_PRODUCTS, settings: SEED_SETTINGS, orders: [] };
+    return { products: SEED_PRODUCTS, settings: mergeSettings(null), orders: [] };
   }
 }
 function localWrite(next) {
@@ -151,7 +199,7 @@ export async function loadAll() {
   ]);
   return {
     products: products?.length ? products : SEED_PRODUCTS,
-    settings: { ...SEED_SETTINGS, ...(settingsRows?.[0] || {}) },
+    settings: mergeSettings(settingsRows?.[0]),
     orders: orders || [],
   };
 }
@@ -277,7 +325,7 @@ export function restoreSession() {
 /* ---------- image upload ----------
    Supabase Storage when configured, otherwise an inline data URL
    so the admin still works on a static host.                      */
-export async function uploadImage(file) {
+export async function uploadImage(file, folder = 'products') {
   if (!file) throw new Error('No file selected.');
   if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
   if (file.size > 2 * 1024 * 1024) throw new Error('Image must be under 2 MB.');
@@ -292,7 +340,8 @@ export async function uploadImage(file) {
   }
 
   const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-  const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const cleanFolder = String(folder || 'products').replace(/[^a-z0-9_-]/gi, '') || 'products';
+  const path = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const res = await fetchWithAuthRetry(() =>
     fetch(`${SUPABASE_URL}/storage/v1/object/product-images/${path}`, {
       method: 'POST',

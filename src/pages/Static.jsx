@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Plus, Minus, MessageCircle, Mail, Instagram, Facebook, MousePointerClick, CreditCard, Send, PackageCheck, ShieldCheck, Clock, Users, Target, Download, KeyRound, Check } from 'lucide-react';
+import { Plus, Minus, MessageCircle, Mail, Instagram, Facebook, MousePointerClick, CreditCard, Send, PackageCheck, ShieldCheck, Clock, Users, Target, Download, KeyRound, Check, UserRound } from 'lucide-react';
 import { PageHead, SectionHead, FinalCta } from '../components/Shared';
-import { useReveal, cardSpotlight, go } from '../lib/hooks';
+import { useReveal, cardSpotlight, go, asset } from '../lib/hooks';
+import { getContent, getTeam } from '../lib/seed';
 
 /* ---------------- How it works ---------------- */
 const FULL_STEPS = [
@@ -61,9 +62,12 @@ const VALUES = [
 
 export function About({ settings }) {
   const ref = useReveal();
+  const teamRef = useReveal();
+  const c = getContent(settings);
+  const team = getTeam(settings);
   return (
     <>
-      <PageHead eyebrow="About" title={`About ${settings.store_name}`} lead={`${settings.tagline} We make genuine software affordable for freelancers, students and small businesses who were otherwise being pushed toward cracked downloads.`} />
+      <PageHead eyebrow={c.about_eyebrow} title={`${c.about_eyebrow} ${settings.store_name}`} lead={`${settings.tagline} ${c.about_lead_extra}`} />
       <section className="pb-20 md:pb-28">
         <div className="shell">
           <div ref={ref} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -85,6 +89,41 @@ export function About({ settings }) {
           </div>
         </div>
       </section>
+
+      {!!team.length && (
+        <section className="pb-20 md:pb-28">
+          <div className="shell">
+            <SectionHead eyebrow={c.team_eyebrow} title={c.team_title} accent={c.team_accent} lead={c.team_lead} />
+            <div ref={teamRef} className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {team.map((m, i) => (
+                <article key={m.id || i} data-reveal={i} className="reveal glass relative flex flex-col p-6" onMouseMove={cardSpotlight}>
+                  <div className="tile-img relative aspect-[4/3] w-full overflow-hidden rounded-xl ring-1 ring-white/12">
+                    {m.image_url ? (
+                      <img
+                        src={asset(m.image_url)}
+                        alt={m.name || 'Team member'}
+                        width={400}
+                        height={300}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="grid h-full w-full place-items-center bg-gradient-to-br from-accent/20 to-accent-deep/15 text-accent-soft">
+                        <UserRound size={48} strokeWidth={1.5} />
+                      </div>
+                    )}
+                  </div>
+                  <h3 className="mt-5 font-display text-xl font-extrabold tracking-tight text-white">{m.name}</h3>
+                  {m.role && <p className="mt-1 text-xs font-semibold uppercase tracking-[.14em] text-accent-soft">{m.role}</p>}
+                  {m.bio && <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-400">{m.bio}</p>}
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <FinalCta settings={settings} />
     </>
   );

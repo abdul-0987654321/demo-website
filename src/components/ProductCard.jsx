@@ -1,11 +1,11 @@
 import { ArrowRight, Check } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { cardSpotlight, go } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories } from '../lib/seed';
 
 export default function ProductCard({ product: p, settings, index = 0 }) {
   const off = p.compare_at > p.price ? Math.round((1 - p.price / p.compare_at) * 100) : 0;
-  const cat = CATEGORIES.find((c) => c.id === p.category)?.label ?? 'Other';
+  const cat = getCategories(settings).find((c) => c.id === p.category)?.label ?? (p.category || 'Other');
   const tracked = Boolean(p.track_stock);
   const stockQty = Math.max(0, Number(p.stock_quantity) || 0);
   const outOfStock = tracked && stockQty === 0;

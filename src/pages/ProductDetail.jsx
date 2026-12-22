@@ -3,7 +3,7 @@ import ProductImage from '../components/ProductImage';
 import ProductCard from '../components/ProductCard';
 import { SectionHead, FinalCta } from '../components/Shared';
 import { go, useReveal, cardSpotlight } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories } from '../lib/seed';
 
 export default function ProductDetail({ id, products, settings }) {
   const p = products.find((x) => x.id === id);
@@ -19,7 +19,7 @@ export default function ProductDetail({ id, products, settings }) {
     );
   }
 
-  const cat = CATEGORIES.find((c) => c.id === p.category);
+  const cat = getCategories(settings).find((c) => c.id === p.category);
   const off = p.compare_at > p.price ? Math.round((1 - p.price / p.compare_at) * 100) : 0;
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 3);
   const tracked = Boolean(p.track_stock);
@@ -47,7 +47,7 @@ export default function ProductDetail({ id, products, settings }) {
               <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">{cat?.label}</p>
               <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">{p.name}</h1>
               <p className="mt-3 text-base leading-relaxed text-slate-400">{p.tagline}</p>
-              {p.description && <p className="mt-5 border-t border-white/10 pt-5 text-[15px] leading-relaxed text-slate-300">{p.description}</p>}
+              {p.description && <p className="mt-5 whitespace-pre-line border-t border-white/10 pt-5 text-[15px] leading-relaxed text-slate-300">{p.description}</p>}
 
               <h2 className="mt-7 font-display text-sm font-bold uppercase tracking-wider text-white">What’s included</h2>
               <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">

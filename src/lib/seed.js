@@ -26,6 +26,103 @@ export const SEED_PRODUCTS = [
   { id: 'office-security-bundle', name: 'Office + Security Bundle', category: 'bundle', tagline: 'CloudOffice 365 and ShieldGuard Total in one package.', price: 3900, compare_at: 8200, unit: '/year', delivery: 'Mixed delivery', badge: 'Save 52%', featured: false, best_seller: false, image_url: 'brand/products/office-security.svg', features: ['2 products in one', 'Single invoice', 'Covers 5 devices', 'Priority support'], description: 'Everyday office work plus full device protection, bundled on one invoice and covering up to five devices.', stock: 'In stock', sort: 15 },
 ];
 
+export const DEFAULT_TEAM = [
+  {
+    id: 'founder-ceo',
+    name: 'Founder & CEO',
+    role: 'Founder & Chief Executive Officer',
+    bio: 'Leads company direction, official software licensing partnerships, and customer trust across every product we offer.',
+    image_url: '',
+  },
+  {
+    id: 'operations-manager',
+    name: 'Operations Manager',
+    role: 'Operations & Support Manager',
+    bio: 'Oversees fast payment verification, WhatsApp activation support, and warranty replacements for customers and teams.',
+    image_url: '',
+  },
+];
+
+export const DEFAULT_CONTENT = {
+  ticker: ['100% Genuine', 'Instant Delivery', 'Warranty on Every Order', '5,000+ Customers'],
+  hero_badge: 'Instant delivery · Demo store',
+  hero_title_1: 'Authentic Software.',
+  hero_title_2: 'Unbeatable Prices.',
+  hero_subtitle: 'Genuine licences and keys, made accessible.',
+  hero_chips: ['Instant delivery', '12-month warranty', 'Local payment'],
+  hero_primary_cta: 'Browse products',
+  hero_whatsapp_cta: 'Order on WhatsApp',
+  stat_1_value: 5000,
+  stat_1_suffix: '+',
+  stat_1_label: 'Customers',
+  stat_2_value: 100,
+  stat_2_suffix: '%',
+  stat_2_label: 'Genuine',
+  stat_3_value: 12,
+  stat_3_suffix: 'm',
+  stat_3_label: 'Warranty',
+  featured_eyebrow: 'Featured',
+  featured_title: 'Top picks at',
+  featured_accent: 'local prices',
+  featured_lead: 'Our most ordered licences, priced for this market.',
+  categories_eyebrow: 'Categories',
+  categories_title: 'Shop by',
+  categories_accent: 'category',
+  categories_lead: 'Everything we stock, grouped by what you actually need it for.',
+  best_eyebrow: 'Best sellers',
+  best_title: 'What people buy',
+  best_accent: 'most',
+  why_eyebrow: 'Why us',
+  why_title: 'Why choose',
+  comparison_eyebrow: 'Comparison',
+  comparison_title: 'Genuine vs',
+  comparison_accent: 'cracked',
+  comparison_lead: 'Cracked software looks free until it costs you a client, a deadline or a bank account.',
+  reviews_eyebrow: 'Reviews',
+  reviews_title: 'What customers',
+  reviews_accent: 'say',
+  reviews_lead: 'Sample reviews shown for this demo.',
+  how_eyebrow: 'How it works',
+  how_title: 'Three steps,',
+  how_accent: 'minutes not days',
+  payments_eyebrow: 'Payment',
+  payments_title: 'How you can',
+  payments_accent: 'pay',
+  payments_lead: 'Local methods in rupees. No foreign card required.',
+  business_eyebrow: 'For businesses',
+  business_title: 'Licensing 5 seats or more?',
+  business_body: 'Volume pricing across workstation, office and creative licences, delivered on a single invoice with one point of contact and setup support for your team.',
+  business_cta: 'Request business quote',
+  missing_title: 'Can’t find the software you need?',
+  missing_body: 'Send us the name on WhatsApp. We source most titles within a day and quote you a local price before you commit to anything.',
+  missing_cta: 'Request on WhatsApp',
+  final_title: 'Go genuine',
+  final_accent: 'today',
+  final_body: 'Official licences, local prices and a real person on WhatsApp when you need help.',
+  about_eyebrow: 'About',
+  about_lead_extra: 'We make genuine software affordable for freelancers, students and small businesses who were otherwise being pushed toward cracked downloads.',
+  team_eyebrow: 'Leadership',
+  team_title: 'Meet the',
+  team_accent: 'team',
+  team_lead: 'The people behind the store, activation support and licensing partnerships.',
+  footer_blurb: 'Genuine software licences, keys and ready accounts at local prices — with instant delivery and a warranty on every order.',
+  footer_badge: 'Demo site — sample data only.',
+};
+
+export function getCategories(settings) {
+  return Array.isArray(settings?.categories) && settings.categories.length
+    ? settings.categories
+    : CATEGORIES;
+}
+
+export function getContent(settings) {
+  return { ...DEFAULT_CONTENT, ...(settings?.site_content || {}) };
+}
+
+export function getTeam(settings) {
+  return Array.isArray(settings?.about_team) ? settings.about_team : DEFAULT_TEAM;
+}
+
 export const SEED_SETTINGS = {
   id: 1,
   store_name: 'NovaKey Digital',
@@ -42,4 +139,7 @@ export const SEED_SETTINGS = {
     { id: 'wallet', label: 'Mobile Wallet', note: 'Instant — wallet to wallet', bank: 'Demo Wallet', title: 'NovaKey Digital', number: '0300-0000000', extra: 'Account title must match exactly' },
     { id: 'bank', label: 'Bank Transfer', note: 'IBFT / online transfer', bank: 'Demo Bank Limited', title: 'NovaKey Digital', number: 'PK00DEMO0000000000000000', extra: 'Branch code 0000' },
   ],
+  categories: CATEGORIES,
+  about_team: DEFAULT_TEAM,
+  site_content: DEFAULT_CONTENT,
 };

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Search as SearchIcon, X, CornerDownLeft } from 'lucide-react';
 import ProductImage from './ProductImage';
 import { go, useBodyLock } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories } from '../lib/seed';
 
 export default function SearchOverlay({ open, onClose, products, settings }) {
   const [q, setQ] = useState('');
@@ -20,12 +20,13 @@ export default function SearchOverlay({ open, onClose, products, settings }) {
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!term) return products.slice(0, 6);
+    const cats = getCategories(settings);
     return products
       .filter((p) =>
-        [p.name, p.tagline, p.description, CATEGORIES.find((c) => c.id === p.category)?.label]
+        [p.name, p.tagline, p.description, cats.find((c) => c.id === p.category)?.label]
           .filter(Boolean).join(' ').toLowerCase().includes(term))
       .slice(0, 8);
-  }, [q, products]);
+  }, [q, products, settings]);
 
   if (!open) return null;
 

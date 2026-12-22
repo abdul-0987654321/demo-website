@@ -41,11 +41,17 @@ create table if not exists public.settings (
   facebook text,
   currency text,
   logo_url text,
-  payments jsonb
+  payments jsonb,
+  categories jsonb,
+  site_content jsonb,
+  about_team jsonb
 );
 
 -- Ensure legacy admin_password column is removed if upgrading an existing table
 alter table public.settings drop column if exists admin_password;
+alter table public.settings add column if not exists categories jsonb;
+alter table public.settings add column if not exists site_content jsonb;
+alter table public.settings add column if not exists about_team jsonb;
 
 create table if not exists public.orders (
   ref text primary key,

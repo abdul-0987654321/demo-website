@@ -3,7 +3,7 @@ import { ArrowRight, ChevronRight, MessageCircle, Star, Zap, Check, X, Clock, Ba
 import ProductCard from '../components/ProductCard';
 import { SectionHead, MissingSoftware, FinalCta } from '../components/Shared';
 import { go, useCounter, useReveal, useLogoTilt, cardSpotlight } from '../lib/hooks';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories, getContent } from '../lib/seed';
 
 const CATEGORY_ICONS = {
   creative: Palette,
@@ -95,21 +95,24 @@ function Hero({ settings, products }) {
     if (deals.length > 1) setDealIndex((i) => (i + 1) % deals.length);
   };
 
+  const c = getContent(settings);
+  const chips = Array.isArray(c.hero_chips) && c.hero_chips.length ? c.hero_chips : ['Instant delivery', '12-month warranty', 'Local payment'];
+
   return (
     <section ref={heroRef} className="relative border-b border-white/[0.06] pt-[128px] pb-16 sm:pt-[156px] sm:pb-20 lg:pt-[176px] lg:pb-24">
       <div className="shell grid items-center gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-12 xl:gap-16">
         <div className="min-w-0">
           <div className="rise inline-flex items-center gap-2 rounded-full border border-accent-soft/25 bg-accent/15 px-4 py-2 text-[11px] font-semibold uppercase tracking-[.14em] text-accent-soft" style={{ animationDelay: '60ms' }}>
-            <Zap size={12} /> Instant delivery · Demo store
+            <Zap size={12} /> {c.hero_badge}
           </div>
           <h1 className="rise mt-6 font-display text-[2.65rem] font-extrabold leading-[0.98] tracking-[-0.04em] text-white sm:text-6xl md:mt-7 lg:text-[4.85rem] xl:text-[5.5rem]" style={{ animationDelay: '140ms' }}>
-            Authentic Software.<br /><span className="text-grad">Unbeatable Prices.</span>
+            {c.hero_title_1}<br /><span className="text-grad">{c.hero_title_2}</span>
           </h1>
           <p className="rise mt-6 max-w-xl text-base leading-relaxed text-slate-400 sm:text-lg md:mt-8 lg:text-xl" style={{ animationDelay: '220ms' }}>
-            Genuine licences and keys, made accessible. {settings.tagline}
+            {c.hero_subtitle} {settings.tagline}
           </p>
           <div className="rise mt-6 flex flex-wrap items-center gap-2.5 md:mt-7" style={{ animationDelay: '260ms' }}>
-            {['Instant delivery', '12-month warranty', 'Local payment'].map((chip) => (
+            {chips.map((chip) => (
               <span
                 key={chip}
                 className="inline-flex items-center rounded-full border border-accent-soft/30 bg-accent/12 px-3.5 py-1.5 text-xs font-semibold text-violet-200"
@@ -120,16 +123,16 @@ function Hero({ settings, products }) {
           </div>
           <div className="rise mt-8 flex flex-col gap-3.5 sm:flex-row md:mt-10" style={{ animationDelay: '320ms' }}>
             <button onClick={() => go('/products')} className="accent-glow shimmer group inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-8 py-4 font-bold text-white transition hover:brightness-110 active:scale-[.97]">
-              Browse products <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              {c.hero_primary_cta} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
             <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-8 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-              <MessageCircle size={18} /> Order on WhatsApp
+              <MessageCircle size={18} /> {c.hero_whatsapp_cta}
             </a>
           </div>
           <div className="rise mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 md:mt-12 md:pt-10" style={{ animationDelay: '400ms' }}>
-            <Stat to={5000} suffix="+" label="Customers" />
-            <Stat to={100} suffix="%" label="Genuine" />
-            <Stat to={12} suffix="m" label="Warranty" />
+            <Stat to={Number(c.stat_1_value) || 5000} suffix={c.stat_1_suffix} label={c.stat_1_label} />
+            <Stat to={Number(c.stat_2_value) || 100} suffix={c.stat_2_suffix} label={c.stat_2_label} />
+            <Stat to={Number(c.stat_3_value) || 12} suffix={c.stat_3_suffix} label={c.stat_3_label} />
           </div>
         </div>
 
@@ -234,13 +237,14 @@ function Hero({ settings, products }) {
 }
 
 /* ---------------- categories ---------------- */
-function Categories({ products }) {
+function Categories({ products, settings }) {
   const ref = useReveal();
-  const cats = CATEGORIES.map((c) => ({ ...c, n: products.filter((p) => p.category === c.id).length })).filter((c) => c.n);
+  const content = getContent(settings);
+  const cats = getCategories(settings).map((c) => ({ ...c, n: products.filter((p) => p.category === c.id).length })).filter((c) => c.n);
   return (
     <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_82%_50%,rgba(139,92,246,.13),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Categories" title="Shop by" accent="category" lead="Everything we stock, grouped by what you actually need it for." />
+        <SectionHead eyebrow={content.categories_eyebrow} title={content.categories_title} accent={content.categories_accent} lead={content.categories_lead} />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
           {cats.map((c, i) => {
             const CatIcon = CATEGORY_ICONS[c.id] || Layers;
@@ -274,10 +278,11 @@ const WHY = [
 
 function WhyChoose({ settings }) {
   const ref = useReveal();
+  const content = getContent(settings);
   return (
     <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_18%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Why us" title={`Why choose ${settings.store_name}`} tone="accent" />
+        <SectionHead eyebrow={content.why_eyebrow} title={`${content.why_title} ${settings.store_name}`} tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
           {WHY.map((w, i) => (
             <div key={w.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
@@ -298,10 +303,11 @@ const GENUINE = ['Updates normally, forever', 'Clean official installer', 'Whats
 
 function Comparison({ settings }) {
   const ref = useReveal();
+  const content = getContent(settings);
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Comparison" title="Genuine vs" accent="cracked" lead="Cracked software looks free until it costs you a client, a deadline or a bank account." />
+        <SectionHead eyebrow={content.comparison_eyebrow} title={content.comparison_title} accent={content.comparison_accent} lead={content.comparison_lead} />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 lg:grid-cols-2">
           <div data-reveal={0} className="reveal rounded-2xl border border-rose-500/25 bg-rose-500/[.06] p-6 md:p-8">
             <h3 className="font-display text-lg font-extrabold text-rose-300">Cracked software</h3>
@@ -339,12 +345,13 @@ const REVIEWS = [
   { name: 'Fatima Z.', handle: '@fatima.writes', text: 'Delivery was genuinely within minutes. I have paid five times more elsewhere and waited two days.', product: 'WriterAI Plus', stars: 5 },
 ];
 
-function Reviews() {
+function Reviews({ settings }) {
   const ref = useReveal();
+  const content = getContent(settings);
   return (
     <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_82%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Reviews" title="What customers" accent="say" tone="accent" lead="Sample reviews shown for this demo." />
+        <SectionHead eyebrow={content.reviews_eyebrow} title={content.reviews_title} accent={content.reviews_accent} tone="accent" lead={content.reviews_lead} />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
           {REVIEWS.map((r, i) => (
             <figure key={r.handle} data-reveal={i} className="reveal glass relative flex flex-col p-6" onMouseMove={cardSpotlight}>
@@ -370,12 +377,13 @@ const STEPS = [
   { icon: PackageCheck, title: 'Get activated', body: 'We verify and deliver your key or account, usually within minutes, with setup help included.' },
 ];
 
-function HowShort() {
+function HowShort({ settings }) {
   const ref = useReveal();
+  const content = getContent(settings);
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="How it works" title="Three steps," accent="minutes not days" tone="accent" />
+        <SectionHead eyebrow={content.how_eyebrow} title={content.how_title} accent={content.how_accent} tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-3">
           {STEPS.map((s, i) => (
             <div key={s.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
@@ -399,10 +407,11 @@ function HowShort() {
 /* ---------------- payment methods ---------------- */
 function Payments({ settings }) {
   const ref = useReveal();
+  const content = getContent(settings);
   return (
     <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_18%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
-        <SectionHead eyebrow="Payment" title="How you can" accent="pay" lead="Local methods in rupees. No foreign card required." />
+        <SectionHead eyebrow={content.payments_eyebrow} title={content.payments_title} accent={content.payments_accent} lead={content.payments_lead} />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14">
           {settings.payments.map((m, i) => (
             <div key={m.id} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
@@ -421,7 +430,8 @@ function Payments({ settings }) {
 }
 
 /* ---------------- business ---------------- */
-function Business() {
+function Business({ settings }) {
+  const content = getContent(settings);
   return (
     <section className="py-16 md:py-24">
       <div className="shell">
@@ -429,12 +439,12 @@ function Business() {
           <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 hidden h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(124,58,237,.24),transparent_68%)] sm:block" />
           <div className="relative flex flex-col gap-7 md:flex-row md:items-center md:justify-between">
             <div className="max-w-xl">
-              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-accent-soft">For businesses</p>
-              <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">Licensing 5 seats or more?</h2>
-              <p className="mt-4 text-base leading-relaxed text-slate-400">Volume pricing across workstation, office and creative licences, delivered on a single invoice with one point of contact and setup support for your team.</p>
+              <p className="text-[11px] font-bold uppercase tracking-[.2em] text-accent-soft">{content.business_eyebrow}</p>
+              <h2 className="mt-3 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">{content.business_title}</h2>
+              <p className="mt-4 text-base leading-relaxed text-slate-400">{content.business_body}</p>
             </div>
             <button onClick={() => go('/checkout/business-quote')} className="accent-glow shimmer min-h-[48px] shrink-0 rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-7 py-4 font-bold text-white transition hover:brightness-110 active:scale-[.97]">
-              Request business quote
+              {content.business_cta}
             </button>
           </div>
         </div>
@@ -447,6 +457,7 @@ function Business() {
 export default function Home({ products, settings }) {
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const best = products.filter((p) => p.best_seller).slice(0, 3);
+  const content = getContent(settings);
   const refA = useReveal();
   const refB = useReveal();
 
@@ -457,7 +468,7 @@ export default function Home({ products, settings }) {
       {!!featured.length && (
         <section className="py-20 md:py-28 lg:py-32">
           <div className="shell">
-            <SectionHead eyebrow="Featured" title="Top picks at" accent="local prices" lead="Our most ordered licences, priced for this market." />
+            <SectionHead eyebrow={content.featured_eyebrow} title={content.featured_title} accent={content.featured_accent} lead={content.featured_lead} />
             <div ref={refA} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3 xl:grid-cols-4">
               {featured.map((p, i) => <ProductCard key={p.id} product={p} settings={settings} index={i} />)}
             </div>
@@ -465,13 +476,13 @@ export default function Home({ products, settings }) {
         </section>
       )}
 
-      <Categories products={products} />
+      <Categories products={products} settings={settings} />
       <MissingSoftware settings={settings} />
 
       {!!best.length && (
         <section className="py-20 md:py-28 lg:py-32">
           <div className="shell">
-            <SectionHead eyebrow="Best sellers" title="What people buy" accent="most" tone="accent" />
+            <SectionHead eyebrow={content.best_eyebrow} title={content.best_title} accent={content.best_accent} tone="accent" />
             <div ref={refB} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-3">
               {best.map((p, i) => <ProductCard key={p.id} product={p} settings={settings} index={i} />)}
             </div>
@@ -481,10 +492,10 @@ export default function Home({ products, settings }) {
 
       <WhyChoose settings={settings} />
       <Comparison settings={settings} />
-      <Reviews />
-      <HowShort />
+      <Reviews settings={settings} />
+      <HowShort settings={settings} />
       <Payments settings={settings} />
-      <Business />
+      <Business settings={settings} />
       <FinalCta settings={settings} />
     </>
   );

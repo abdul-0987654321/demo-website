@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Upload, Loader2, X, ImageIcon } from 'lucide-react';
 import { uploadImage } from '../lib/db';
 
-export default function ImageUpload({ value, onChange, label = 'Image' }) {
+export default function ImageUpload({ value, onChange, label = 'Image', folder = 'products' }) {
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -12,7 +12,7 @@ export default function ImageUpload({ value, onChange, label = 'Image' }) {
     setError('');
     setBusy(true);
     try {
-      onChange(await uploadImage(file));
+      onChange(await uploadImage(file, folder));
     } catch (e) {
       setError(e.message || 'Upload failed.');
     } finally {

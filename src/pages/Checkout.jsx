@@ -3,7 +3,7 @@ import { ArrowLeft, ShieldCheck, Lock, Check, Loader2 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import { go } from '../lib/hooks';
 import { createOrder, newOrderRef } from '../lib/db';
-import { CATEGORIES } from '../lib/seed';
+import { getCategories } from '../lib/seed';
 
 const BUSINESS = {
   id: 'business-quote', name: 'Volume Licensing (5+ seats)', category: 'bundle',
@@ -85,7 +85,7 @@ export default function Checkout({ productId, products, settings }) {
   };
 
   const field = 'w-full rounded-xl border border-white/12 bg-white/[.04] px-4 py-3 text-[15px] text-white placeholder:text-slate-600 transition focus:border-accent-soft/50';
-  const cat = CATEGORIES.find((c) => c.id === product.category)?.label;
+  const cat = getCategories(settings).find((c) => c.id === product.category)?.label;
 
   return (
     <section className="pt-[120px] pb-20 md:pt-[150px]">
