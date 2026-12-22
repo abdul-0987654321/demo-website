@@ -269,28 +269,27 @@ function Categories({ products, settings }) {
 }
 
 /* ---------------- why choose ---------------- */
-const WHY = [
-  { icon: BadgeCheck, title: '100% genuine', body: 'Official licences only. Nothing cracked, nothing patched, nothing that breaks at the next update.' },
-  { icon: Clock, title: 'Instant delivery', body: 'Most orders are delivered within minutes of the payment receipt being confirmed.' },
-  { icon: Wallet, title: 'Local payment', body: 'Pay by mobile wallet or bank transfer in rupees. No foreign card needed.' },
-  { icon: Headphones, title: 'Real support', body: 'A person answers on WhatsApp. Setup and activation help is included.' },
-];
+const WHY_ICONS = [BadgeCheck, Clock, Wallet, Headphones];
 
 function WhyChoose({ settings }) {
   const ref = useReveal();
   const content = getContent(settings);
+  const cards = Array.isArray(content.why_cards) && content.why_cards.length ? content.why_cards : [];
   return (
     <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_18%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow={content.why_eyebrow} title={`${content.why_title} ${settings.store_name}`} tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 sm:grid-cols-2 md:mt-14 lg:grid-cols-4">
-          {WHY.map((w, i) => (
-            <div key={w.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><w.icon size={19} /></span>
-              <h3 className="mt-4 font-display text-base font-bold text-white">{w.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{w.body}</p>
-            </div>
-          ))}
+          {cards.map((w, i) => {
+            const Icon = WHY_ICONS[i % WHY_ICONS.length];
+            return (
+              <div key={`${w.title}-${i}`} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
+                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><Icon size={19} /></span>
+                <h3 className="mt-4 font-display text-base font-bold text-white">{w.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{w.body}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -298,22 +297,21 @@ function WhyChoose({ settings }) {
 }
 
 /* ---------------- genuine vs cracked ---------------- */
-const CRACKED = ['Breaks after the next update', 'Bundled malware and keyloggers', 'No support if anything goes wrong', 'Cannot be used for client work', 'Bank and account details at risk'];
-const GENUINE = ['Updates normally, forever', 'Clean official installer', 'WhatsApp support included', 'Safe for commercial work', 'Warranty and replacement'];
-
 function Comparison({ settings }) {
   const ref = useReveal();
   const content = getContent(settings);
+  const cracked = Array.isArray(content.cracked_points) ? content.cracked_points : [];
+  const genuine = Array.isArray(content.genuine_points) ? content.genuine_points : [];
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow={content.comparison_eyebrow} title={content.comparison_title} accent={content.comparison_accent} lead={content.comparison_lead} />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 lg:grid-cols-2">
           <div data-reveal={0} className="reveal rounded-2xl border border-rose-500/25 bg-rose-500/[.06] p-6 md:p-8">
-            <h3 className="font-display text-lg font-extrabold text-rose-300">Cracked software</h3>
+            <h3 className="font-display text-lg font-extrabold text-rose-300">{content.cracked_title}</h3>
             <ul className="mt-4 space-y-3">
-              {CRACKED.map((c) => (
-                <li key={c} className="flex items-start gap-2.5 text-sm text-slate-300">
+              {cracked.map((c, idx) => (
+                <li key={`${c}-${idx}`} className="flex items-start gap-2.5 text-sm text-slate-300">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-rose-500/20 text-rose-300"><X size={12} /></span>{c}
                 </li>
               ))}
@@ -322,8 +320,8 @@ function Comparison({ settings }) {
           <div data-reveal={1} className="reveal rounded-2xl border border-success/30 bg-success/[.07] p-6 md:p-8">
             <h3 className="font-display text-lg font-extrabold text-success">{settings.store_name}</h3>
             <ul className="mt-4 space-y-3">
-              {GENUINE.map((c) => (
-                <li key={c} className="flex items-start gap-2.5 text-sm text-slate-300">
+              {genuine.map((c, idx) => (
+                <li key={`${c}-${idx}`} className="flex items-start gap-2.5 text-sm text-slate-300">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-success/20 text-success"><Check size={12} /></span>{c}
                 </li>
               ))}
@@ -336,28 +334,20 @@ function Comparison({ settings }) {
 }
 
 /* ---------------- reviews ---------------- */
-const REVIEWS = [
-  { name: 'Hamza A.', handle: '@hamza.designs', text: 'Ordered the creative suite at 11pm and had my activation before midnight. Everything updates normally, which is more than I can say for what I was using before.', product: 'DesignSuite Pro', stars: 5 },
-  { name: 'Sana K.', handle: '@sana.studio', text: 'I was nervous about paying by transfer first, but the order reference and the WhatsApp reply made it feel proper. Second order now.', product: 'CloudOffice 365', stars: 5 },
-  { name: 'Bilal R.', handle: '@bilalrehman', text: 'Key worked on the first try and they walked me through the clean install on WhatsApp. Did not expect that for the price.', product: 'OS Pro Workstation', stars: 5 },
-  { name: 'Ayesha M.', handle: '@ayesha.makes', text: 'The bundle saved me about half of what three separate subscriptions were costing. Single invoice too, which my accountant liked.', product: 'Studio Mega Bundle', stars: 5 },
-  { name: 'Usman T.', handle: '@usman.tech', text: 'Had one key stop working after a motherboard change. Messaged them, replaced the same day, no argument.', product: 'OS Home Edition', stars: 5 },
-  { name: 'Fatima Z.', handle: '@fatima.writes', text: 'Delivery was genuinely within minutes. I have paid five times more elsewhere and waited two days.', product: 'WriterAI Plus', stars: 5 },
-];
-
 function Reviews({ settings }) {
   const ref = useReveal();
   const content = getContent(settings);
+  const reviews = Array.isArray(content.reviews) ? content.reviews : [];
   return (
     <section className="relative bg-[radial-gradient(ellipse_55%_65%_at_82%_50%,rgba(139,92,246,.12),transparent_72%)] py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow={content.reviews_eyebrow} title={content.reviews_title} accent={content.reviews_accent} tone="accent" lead={content.reviews_lead} />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-2 lg:grid-cols-3">
-          {REVIEWS.map((r, i) => (
-            <figure key={r.handle} data-reveal={i} className="reveal glass relative flex flex-col p-6" onMouseMove={cardSpotlight}>
+          {reviews.map((r, i) => (
+            <figure key={`${r.handle}-${i}`} data-reveal={i} className="reveal glass relative flex flex-col p-6" onMouseMove={cardSpotlight}>
               <Quote size={22} className="text-accent-soft/60" />
               <blockquote className="mt-3 flex-1 text-sm leading-relaxed text-slate-300">{r.text}</blockquote>
-              <div className="mt-4 flex text-accent-soft">{Array.from({ length: r.stars }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}</div>
+              <div className="mt-4 flex text-accent-soft">{Array.from({ length: Math.min(5, Math.max(1, Number(r.stars) || 5)) }).map((_, k) => <Star key={k} size={13} fill="currentColor" />)}</div>
               <figcaption className="mt-4 border-t border-white/10 pt-4">
                 <p className="text-sm font-bold text-white">{r.name}</p>
                 <p className="text-xs text-slate-500">{r.handle} · bought {r.product}</p>
@@ -371,33 +361,33 @@ function Reviews({ settings }) {
 }
 
 /* ---------------- how it works (short) ---------------- */
-const STEPS = [
-  { icon: MousePointerClick, title: 'Pick your product', body: 'Browse the catalog and choose the licence that fits. Every price is shown up front.' },
-  { icon: CreditCard, title: 'Pay & send receipt', body: 'Our account details appear at checkout with your order reference. Pay, then send the screenshot on WhatsApp.' },
-  { icon: PackageCheck, title: 'Get activated', body: 'We verify and deliver your key or account, usually within minutes, with setup help included.' },
-];
+const STEP_ICONS = [MousePointerClick, CreditCard, PackageCheck];
 
 function HowShort({ settings }) {
   const ref = useReveal();
   const content = getContent(settings);
+  const steps = Array.isArray(content.steps) ? content.steps : [];
   return (
     <section className="py-20 md:py-28 lg:py-32">
       <div className="shell">
         <SectionHead eyebrow={content.how_eyebrow} title={content.how_title} accent={content.how_accent} tone="accent" />
         <div ref={ref} className="mt-12 grid gap-5 md:mt-14 md:grid-cols-3">
-          {STEPS.map((s, i) => (
-            <div key={s.title} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
-              <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><s.icon size={19} /></span>
-                <span className="font-mono text-xs font-semibold text-slate-600">0{i + 1}</span>
+          {steps.map((s, i) => {
+            const Icon = STEP_ICONS[i % STEP_ICONS.length];
+            return (
+              <div key={`${s.title}-${i}`} data-reveal={i} className="reveal glass relative p-6" onMouseMove={cardSpotlight}>
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><Icon size={19} /></span>
+                  <span className="font-mono text-xs font-semibold text-slate-600">0{i + 1}</span>
+                </div>
+                <h3 className="mt-4 font-display text-base font-bold text-white">{s.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
               </div>
-              <h3 className="mt-4 font-display text-base font-bold text-white">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-400">{s.body}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <button onClick={() => go('/how-it-works')} className="mt-8 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 py-2 text-sm font-semibold text-accent-soft transition hover:text-white hover:underline">
-          See the full walkthrough <ArrowRight size={15} />
+          {content.steps_link} <ArrowRight size={15} />
         </button>
       </div>
     </section>

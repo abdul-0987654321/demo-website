@@ -53,37 +53,37 @@ export function HowItWorks({ settings }) {
 }
 
 /* ---------------- About ---------------- */
-const VALUES = [
-  { icon: ShieldCheck, title: 'Only genuine licences', body: 'We do not sell cracked or patched software. Every key and account we hand over is an official licence that updates normally.' },
-  { icon: Clock, title: 'Delivery in minutes', body: 'Orders are processed by a person, not a queue. Most customers are activated within minutes of sending their receipt.' },
-  { icon: Users, title: 'Support that answers', body: 'Installation and activation help is included with every order, on the same WhatsApp chat you ordered from.' },
-  { icon: Target, title: 'Priced for this market', body: 'International list prices do not work here. We price in rupees, for buyers here, with local payment methods.' },
-];
+const VALUE_ICONS = [ShieldCheck, Clock, Users, Target];
 
 export function About({ settings }) {
   const ref = useReveal();
   const teamRef = useReveal();
   const c = getContent(settings);
   const team = getTeam(settings);
+  const values = Array.isArray(c.about_values) ? c.about_values : [];
+  const aboutStats = Array.isArray(c.about_stats) ? c.about_stats : [];
   return (
     <>
       <PageHead eyebrow={c.about_eyebrow} title={`${c.about_eyebrow} ${settings.store_name}`} lead={`${settings.tagline} ${c.about_lead_extra}`} />
       <section className="pb-20 md:pb-28">
         <div className="shell">
           <div ref={ref} className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            {VALUES.map((v, i) => (
-              <div key={v.title} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
-                <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><v.icon size={19} /></span>
-                <h2 className="mt-4 font-display text-lg font-extrabold text-white">{v.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{v.body}</p>
-              </div>
-            ))}
+            {values.map((v, i) => {
+              const Icon = VALUE_ICONS[i % VALUE_ICONS.length];
+              return (
+                <div key={`${v.title}-${i}`} data-reveal={i} className="reveal glass relative p-7" onMouseMove={cardSpotlight}>
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br from-accent-soft/20 to-accent/10 text-accent-soft ring-1 ring-white/10"><Icon size={19} /></span>
+                  <h2 className="mt-4 font-display text-lg font-extrabold text-white">{v.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-400">{v.body}</p>
+                </div>
+              );
+            })}
           </div>
           <div className="glass relative mt-6 grid gap-6 p-8 text-center sm:grid-cols-3">
-            {[['5,000+', 'Orders delivered'], ['Minutes', 'Typical delivery time'], ['12 months', 'Warranty on every order']].map(([a, b]) => (
-              <div key={b}>
-                <p className="font-display text-2xl font-extrabold text-white sm:text-3xl">{a}</p>
-                <p className="mt-1 text-xs uppercase tracking-[.14em] text-slate-500">{b}</p>
+            {aboutStats.map((st, idx) => (
+              <div key={`${st.label}-${idx}`}>
+                <p className="font-display text-2xl font-extrabold text-white sm:text-3xl">{st.value}</p>
+                <p className="mt-1 text-xs uppercase tracking-[.14em] text-slate-500">{st.label}</p>
               </div>
             ))}
           </div>
@@ -130,28 +130,17 @@ export function About({ settings }) {
 }
 
 /* ---------------- FAQ ---------------- */
-const FAQS = [
-  { q: 'Is the software genuine?', a: 'Yes. Everything we sell is an official licence, key or account. We never sell cracked or patched software, and every order carries a warranty for its full term.' },
-  { q: 'What is the difference between "Own Email" and "Ready Account"?', a: 'With Own Email, the activation or team invite is attached to your own email address, so the licence stays under your control. With Ready Account, you receive fresh dedicated credentials that are ready to log in with straight away.' },
-  { q: 'How do I place an order?', a: 'Pick a product, click Order now, and fill in your name and WhatsApp number. You will get an order reference and our payment account details on the next screen, then send us the receipt on WhatsApp.' },
-  { q: 'How fast is delivery?', a: 'Most orders are delivered within minutes of the payment receipt being confirmed. Bundles and business orders can take a little longer because more accounts have to be prepared.' },
-  { q: 'Which payment methods do you accept?', a: 'Mobile wallet and bank transfer, both in rupees. You do not need a foreign card. The exact account details are shown on screen after you place an order.' },
-  { q: 'What if my key stops working?', a: 'Message us with your order reference inside the warranty period and we will replace the key or re-issue the account at no cost. This covers things like hardware changes and account resets.' },
-  { q: 'Do you offer refunds?', a: 'If we cannot deliver a working licence, you get a full refund. Once a key or account has been delivered and activated it cannot be refunded, which is standard for digital licences — but the warranty replacement covers you if it stops working.' },
-  { q: 'Do you help with installation?', a: 'Yes. Setup and activation help over WhatsApp is included with every order at no extra cost.' },
-  { q: 'Can I buy several licences for my team?', a: 'Yes. Request a business quote and we will price the seats together, send a single invoice and prepare all the accounts at once.' },
-];
-
 export function Faq({ settings }) {
   const [open, setOpen] = useState(0);
   const ref = useReveal();
+  const faqs = Array.isArray(getContent(settings).faqs) ? getContent(settings).faqs : [];
   return (
     <>
       <PageHead eyebrow="FAQ" title="Questions," accent="answered" lead="Everything customers usually ask before ordering. If yours is not here, message us on WhatsApp." />
       <section className="pb-20 md:pb-28">
         <div className="shell">
           <div ref={ref} className="max-w-3xl space-y-3">
-            {FAQS.map((f, i) => {
+            {faqs.map((f, i) => {
               const isOpen = open === i;
               return (
                 <div key={f.q} data-reveal={i} className="reveal rounded-2xl border border-white/12 bg-white/[.035] transition hover:border-accent-soft/35 hover:bg-white/[.055]">

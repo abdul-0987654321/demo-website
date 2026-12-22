@@ -255,6 +255,52 @@ export async function createOrder(order) {
   return row;
 }
 
+export async function sendOrderEmail(order, settings) {
+  const sc = settings?.site_content || {};
+  const serviceId = (sc.emailjs_service_id || import.meta.env.VITE_EMAILJS_SERVICE_ID || '').trim();
+  const templateId = (sc.emailjs_template_id || import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '').trim();
+  const publicKey = (sc.emailjs_public_key || import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '').trim();
+  const toEmail = (sc.alert_email || settings?.email || '').trim();
+  if (!serviceId || !templateId || !publicKey || !toEmail) return { skipped: true };
+
+  const isQuote = Boolean(order.is_quote);
+  const currency = settings?.currency || 'Rs.';
+  const totalDisplay = isQuote
+    ? 'Quote request'
+    : `${currency} ${Number(order.total || 0).toLocaleString('en-US')}`;
+
+  const res = await fetch('https://api.emailjs.com/api/v1/email/send', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      service_id: serviceId,
+      template_id: templateId,
+      user_id: publicKey,
+      template_params: {
+        to_email: toEmail,
+        store_name: settings?.store_name || 'NovaKey Digital',
+        order_ref: order.ref || '',
+        order_type: isQuote ? 'Quote Request' : 'New Order',
+        product_name: order.product_name || '',
+        quantity: isQuote ? `${order.quantity}+ seats` : String(order.quantity || 1),
+        total: totalDisplay,
+        payment_method: order.method || '',
+        customer_name: order.customer_name || '',
+        customer_whatsapp: order.customer_whatsapp || '',
+        customer_email: order.customer_email || '—',
+        customer_city: order.customer_city || '—',
+        customer_organization: order.customer_organization || '—',
+        notes: order.notes || '—',
+      },
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    throw new Error(`EmailJS error (${res.status}): ${body || 'Check Service ID, Template ID, Public Key, and {{to_email}}.'}`);
+  }
+  return { ok: true };
+}
+
 export async function updateOrderStatus(ref, status) {
   if (MODE === 'local') {
     const s = localRead();

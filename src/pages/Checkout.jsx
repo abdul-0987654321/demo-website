@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowLeft, ShieldCheck, Lock, Check, Loader2 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import { go } from '../lib/hooks';
-import { createOrder, newOrderRef } from '../lib/db';
+import { createOrder, newOrderRef, sendOrderEmail } from '../lib/db';
 import { getCategories } from '../lib/seed';
 
 const BUSINESS = {
@@ -57,7 +57,7 @@ export default function Checkout({ productId, products, settings }) {
     setBusy(true);
     const ref = newOrderRef();
     try {
-      await createOrder({
+      const order = {
         ref,
         created_at: new Date().toISOString(),
         status: 'Awaiting payment',
@@ -76,7 +76,9 @@ export default function Checkout({ productId, products, settings }) {
         customer_city: form.city.trim(),
         customer_organization: form.organization.trim(),
         notes: form.notes.trim(),
-      });
+      };
+      await createOrder(order);
+      sendOrderEmail(order, settings).catch(() => {});
       go(`/order/${ref}`);
     } catch (err) {
       setError(err.message || 'Could not place the order. Please try again.');

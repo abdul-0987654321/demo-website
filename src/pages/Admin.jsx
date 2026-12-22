@@ -23,11 +23,14 @@ import {
   FileText,
   Users,
   FolderPlus,
+  ChevronDown,
+  Mail,
+  Send,
 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
 import { go, useBodyLock, useCounter, cardSpotlight } from '../lib/hooks';
-import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, adminSignIn, adminSignOut, restoreSession, onAuthExpired, MODE } from '../lib/db';
+import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, sendOrderEmail, adminSignIn, adminSignOut, restoreSession, onAuthExpired, MODE } from '../lib/db';
 import { getCategories, getContent, getTeam, DEFAULT_CONTENT } from '../lib/seed';
 
 const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-accent-soft/50';
@@ -669,6 +672,43 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
   );
 }
 
+/* ---------------- accordion ---------------- */
+function Accordion({ title, subtitle, count, open, onToggle, children }) {
+  return (
+    <div className={`glass relative overflow-hidden transition ${open ? 'ring-1 ring-accent-soft/30' : ''}`}>
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex min-h-[56px] w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-white/[.03]"
+      >
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="font-display text-base font-extrabold text-white">{title}</h2>
+            {count !== undefined && (
+              <span className="rounded-full bg-white/8 px-2 py-0.5 text-[11px] font-semibold text-slate-300 ring-1 ring-white/10">
+                {count}
+              </span>
+            )}
+          </div>
+          {subtitle && <p className="mt-0.5 text-xs text-slate-400">{subtitle}</p>}
+        </div>
+        <ChevronDown
+          size={18}
+          className={`shrink-0 text-slate-400 transition-transform duration-300 ${open ? 'rotate-180 text-accent-soft' : ''}`}
+        />
+      </button>
+      <div className={`grid transition-[grid-template-rows] duration-300 ease-out ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+        <div className="overflow-hidden">
+          <div className="border-t border-white/10 px-5 py-5 md:px-7 md:py-6">
+            {children}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ---------------- admin ---------------- */
 export default function Admin({ products, settings, orders }) {
   const [authed, setAuthed] = useState(() => sessionStorage.getItem(SESSION) === 'ok');
@@ -681,6 +721,8 @@ export default function Admin({ products, settings, orders }) {
   const [draft, setDraft] = useState(settings);
   const [flash, setFlash] = useState('');
   const [busy, setBusy] = useState(false);
+  const [openAcc, setOpenAcc] = useState(null);
+  const [testMailState, setTestMailState] = useState({ sending: false, ok: false, msg: '' });
 
   useEffect(() => {
     const token = restoreSession();
@@ -789,6 +831,36 @@ export default function Admin({ products, settings, orders }) {
     await saveSettings({ ...settings, categories: nextCategories });
     note('Category added.');
     return nextCat;
+  };
+
+  const toggleAcc = (id) => setOpenAcc((cur) => (cur === id ? null : id));
+
+  const sendTestAlert = async () => {
+    setTestMailState({ sending: true, ok: false, msg: '' });
+    try {
+      const res = await sendOrderEmail({
+        ref: 'NVK-TEST01',
+        created_at: new Date().toISOString(),
+        is_quote: false,
+        product_name: 'Test Notification Order',
+        quantity: 1,
+        total: 3000,
+        method: 'Bank Transfer',
+        customer_name: 'Test Customer',
+        customer_whatsapp: draft.whatsapp_display || '+92 300 0000000',
+        customer_email: draftContent.alert_email || draft.email || 'test@example.com',
+        customer_city: 'Lahore',
+        customer_organization: 'Test Studio',
+        notes: 'This is a test order alert sent from your Admin Dashboard.',
+      }, draft);
+      if (res?.skipped) {
+        setTestMailState({ sending: false, ok: false, msg: 'Please fill in EmailJS Service ID, Template ID, Public Key, and an Email address first.' });
+      } else {
+        setTestMailState({ sending: false, ok: true, msg: `Test email sent to ${draftContent.alert_email || draft.email}! Check your inbox (and spam folder).` });
+      }
+    } catch (err) {
+      setTestMailState({ sending: false, ok: false, msg: `Failed to send: ${err.message || 'Check your EmailJS IDs.'}` });
+    }
   };
 
   return (
@@ -931,121 +1003,70 @@ export default function Admin({ products, settings, orders }) {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const cleanList = (arr) => (arr || []).map((s) => String(s).trim()).filter(Boolean);
                 const cleaned = {
                   ...draft,
                   site_content: {
                     ...draftContent,
-                    ticker: (draftContent.ticker || []).map((s) => s.trim()).filter(Boolean),
+                    hero_chips: cleanList(draftContent.hero_chips),
+                    ticker: cleanList(draftContent.ticker),
+                    cracked_points: cleanList(draftContent.cracked_points),
+                    genuine_points: cleanList(draftContent.genuine_points),
                   },
                 };
                 run(() => saveSettings(cleaned), 'Site content saved.');
               }}
-              className="mt-6 space-y-6"
+              className="mt-6 space-y-3"
             >
-              {/* About Us Team */}
-              <div className="glass relative p-5 md:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/15 text-accent-soft ring-1 ring-accent-soft/25">
-                      <Users size={16} />
-                    </span>
-                    <div>
-                      <h2 className="font-display text-base font-extrabold text-white">About Us — Team & Leadership</h2>
-                      <p className="text-xs text-slate-400">Founder, CEO, and Manager profiles shown on the About Us page.</p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDraft((d) => ({
-                      ...d,
-                      about_team: [...getTeam(d), { id: `member-${Date.now()}`, name: '', role: '', bio: '', image_url: '' }],
-                    }))}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/8 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
-                  >
-                    <Plus size={14} /> Add member
-                  </button>
+              <p className="text-xs text-slate-400">
+                Click any section tag below to expand and edit its content, then click <span className="font-semibold text-white">Save site content</span> at the bottom.
+              </p>
+
+              {/* 1. Hero & Trust Stats */}
+              <Accordion
+                title="Hero & Trust Stats"
+                subtitle="Main headline, badge, pills, CTA buttons, and top 3 stats"
+                open={openAcc === 'hero'}
+                onToggle={() => toggleAcc('hero')}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label><span className={LABEL}>Hero top badge</span><input className={FIELD} value={draftContent.hero_badge} onChange={(e) => setContent('hero_badge', e.target.value)} /></label>
+                  <label><span className={LABEL}>Hero chips (comma-separated)</span><input className={FIELD} value={(draftContent.hero_chips || []).join(',')} onChange={(e) => setContent('hero_chips', e.target.value.split(','))} /></label>
+                  <label><span className={LABEL}>Hero headline line 1</span><input className={FIELD} value={draftContent.hero_title_1} onChange={(e) => setContent('hero_title_1', e.target.value)} /></label>
+                  <label><span className={LABEL}>Hero headline line 2 (gradient)</span><input className={FIELD} value={draftContent.hero_title_2} onChange={(e) => setContent('hero_title_2', e.target.value)} /></label>
+                  <label className="sm:col-span-2"><span className={LABEL}>Hero subtitle (shown before tagline)</span><input className={FIELD} value={draftContent.hero_subtitle} onChange={(e) => setContent('hero_subtitle', e.target.value)} /></label>
+                  <label><span className={LABEL}>Primary CTA button</span><input className={FIELD} value={draftContent.hero_primary_cta} onChange={(e) => setContent('hero_primary_cta', e.target.value)} /></label>
+                  <label><span className={LABEL}>WhatsApp CTA button</span><input className={FIELD} value={draftContent.hero_whatsapp_cta} onChange={(e) => setContent('hero_whatsapp_cta', e.target.value)} /></label>
                 </div>
 
-                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <label><span className={LABEL}>Section eyebrow</span><input className={FIELD} value={draftContent.team_eyebrow} onChange={(e) => setContent('team_eyebrow', e.target.value)} /></label>
-                  <label><span className={LABEL}>Section title</span><input className={FIELD} value={draftContent.team_title} onChange={(e) => setContent('team_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.team_accent} onChange={(e) => setContent('team_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Section subtitle</span><input className={FIELD} value={draftContent.team_lead} onChange={(e) => setContent('team_lead', e.target.value)} /></label>
-                </div>
-
-                <div className="mt-5 grid gap-4 lg:grid-cols-2">
-                  {draftTeam.map((m, idx) => (
-                    <div key={m.id || idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Member #{idx + 1}</span>
-                        <button
-                          type="button"
-                          onClick={() => setDraft((d) => ({ ...d, about_team: getTeam(d).filter((_, j) => j !== idx) }))}
-                          aria-label="Remove team member"
-                          className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                  {[
+                    ['stat_1', 'Stat 1'],
+                    ['stat_2', 'Stat 2'],
+                    ['stat_3', 'Stat 3'],
+                  ].map(([prefix, title]) => (
+                    <div key={prefix} className="rounded-xl border border-white/10 bg-white/[.03] p-3.5 space-y-2">
+                      <p className="text-xs font-bold text-slate-300">{title}</p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <input className={FIELD} type="number" value={draftContent[`${prefix}_value`]} onChange={(e) => setContent(`${prefix}_value`, Number(e.target.value) || 0)} placeholder="5000" />
+                        <input className={FIELD} value={draftContent[`${prefix}_suffix`]} onChange={(e) => setContent(`${prefix}_suffix`, e.target.value)} placeholder="+" />
                       </div>
-                      <ImageUpload
-                        value={m.image_url}
-                        folder="team"
-                        label="Photo"
-                        onChange={(url) => setDraft((d) => ({
-                          ...d,
-                          about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, image_url: url } : x)),
-                        }))}
-                      />
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <label>
-                          <span className={LABEL}>Name</span>
-                          <input
-                            className={FIELD}
-                            value={m.name || ''}
-                            placeholder="Full name"
-                            onChange={(e) => setDraft((d) => ({
-                              ...d,
-                              about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, name: e.target.value } : x)),
-                            }))}
-                          />
-                        </label>
-                        <label>
-                          <span className={LABEL}>Role / Title</span>
-                          <input
-                            className={FIELD}
-                            value={m.role || ''}
-                            placeholder="Founder & CEO"
-                            onChange={(e) => setDraft((d) => ({
-                              ...d,
-                              about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, role: e.target.value } : x)),
-                            }))}
-                          />
-                        </label>
-                      </div>
-                      <label className="block">
-                        <span className={LABEL}>Bio / Info</span>
-                        <textarea
-                          className={`${FIELD} min-h-20 resize-y`}
-                          value={m.bio || ''}
-                          placeholder="About their role and work..."
-                          onChange={(e) => setDraft((d) => ({
-                            ...d,
-                            about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, bio: e.target.value } : x)),
-                          }))}
-                        />
-                      </label>
+                      <input className={FIELD} value={draftContent[`${prefix}_label`]} onChange={(e) => setContent(`${prefix}_label`, e.target.value)} placeholder="Label" />
                     </div>
                   ))}
                 </div>
-              </div>
+              </Accordion>
 
-              {/* Custom Categories Manager */}
-              <div className="glass relative p-5 md:p-7">
+              {/* 2. Product Categories */}
+              <Accordion
+                title="Product Categories"
+                subtitle="Add, rename, or describe categories shown across the catalog"
+                count={`${draftCats.length}`}
+                open={openAcc === 'categories'}
+                onToggle={() => toggleAcc('categories')}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="font-display text-base font-extrabold text-white">Categories</h2>
-                    <p className="text-xs text-slate-400">Add, rename, or describe product categories shown across the site.</p>
-                  </div>
+                  <p className="text-xs text-slate-400">Categories that already contain products cannot be removed until moved.</p>
                   <button
                     type="button"
                     onClick={() => {
@@ -1058,7 +1079,7 @@ export default function Admin({ products, settings, orders }) {
                   </button>
                 </div>
 
-                <div className="mt-5 grid gap-3 md:grid-cols-2">
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
                   {draftCats.map((cat, idx) => {
                     const usedCount = products.filter((p) => p.category === cat.id).length;
                     return (
@@ -1101,41 +1122,207 @@ export default function Admin({ products, settings, orders }) {
                     );
                   })}
                 </div>
-              </div>
+              </Accordion>
 
-              {/* Hero & Banners Text */}
-              <div className="glass relative p-5 md:p-7">
-                <h2 className="font-display text-base font-extrabold text-white">Hero & Banners Text</h2>
-                <p className="mt-0.5 text-xs text-slate-400">Main front-page headings, stats, and call-to-action copy.</p>
+              {/* 3. Section Headings */}
+              <Accordion
+                title="Section Headings & Copy"
+                subtitle="Eyebrows, titles, gradient accent words, and subtitles for Home sections"
+                open={openAcc === 'headings'}
+                onToggle={() => toggleAcc('headings')}
+              >
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <label><span className={LABEL}>Featured eyebrow</span><input className={FIELD} value={draftContent.featured_eyebrow} onChange={(e) => setContent('featured_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Featured title</span><input className={FIELD} value={draftContent.featured_title} onChange={(e) => setContent('featured_title', e.target.value)} /></label>
+                  <label><span className={LABEL}>Featured gradient word</span><input className={FIELD} value={draftContent.featured_accent} onChange={(e) => setContent('featured_accent', e.target.value)} /></label>
+                  <label className="sm:col-span-2 lg:col-span-3"><span className={LABEL}>Featured subtitle</span><input className={FIELD} value={draftContent.featured_lead} onChange={(e) => setContent('featured_lead', e.target.value)} /></label>
 
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <label><span className={LABEL}>Hero top badge</span><input className={FIELD} value={draftContent.hero_badge} onChange={(e) => setContent('hero_badge', e.target.value)} /></label>
-                  <label><span className={LABEL}>Hero chips (comma-separated)</span><input className={FIELD} value={(draftContent.hero_chips || []).join(', ')} onChange={(e) => setContent('hero_chips', e.target.value.split(',').map((s) => s.trim()).filter(Boolean))} /></label>
-                  <label><span className={LABEL}>Hero headline line 1</span><input className={FIELD} value={draftContent.hero_title_1} onChange={(e) => setContent('hero_title_1', e.target.value)} /></label>
-                  <label><span className={LABEL}>Hero headline line 2 (gradient)</span><input className={FIELD} value={draftContent.hero_title_2} onChange={(e) => setContent('hero_title_2', e.target.value)} /></label>
-                  <label className="sm:col-span-2"><span className={LABEL}>Hero subtitle (shown before tagline)</span><input className={FIELD} value={draftContent.hero_subtitle} onChange={(e) => setContent('hero_subtitle', e.target.value)} /></label>
-                  <label><span className={LABEL}>Primary CTA button</span><input className={FIELD} value={draftContent.hero_primary_cta} onChange={(e) => setContent('hero_primary_cta', e.target.value)} /></label>
-                  <label><span className={LABEL}>WhatsApp CTA button</span><input className={FIELD} value={draftContent.hero_whatsapp_cta} onChange={(e) => setContent('hero_whatsapp_cta', e.target.value)} /></label>
+                  <label><span className={LABEL}>Categories eyebrow</span><input className={FIELD} value={draftContent.categories_eyebrow} onChange={(e) => setContent('categories_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Categories title</span><input className={FIELD} value={draftContent.categories_title} onChange={(e) => setContent('categories_title', e.target.value)} /></label>
+                  <label><span className={LABEL}>Categories gradient word</span><input className={FIELD} value={draftContent.categories_accent} onChange={(e) => setContent('categories_accent', e.target.value)} /></label>
+                  <label className="sm:col-span-2 lg:col-span-3"><span className={LABEL}>Categories subtitle</span><input className={FIELD} value={draftContent.categories_lead} onChange={(e) => setContent('categories_lead', e.target.value)} /></label>
+
+                  <label><span className={LABEL}>Best sellers eyebrow</span><input className={FIELD} value={draftContent.best_eyebrow} onChange={(e) => setContent('best_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Best sellers title</span><input className={FIELD} value={draftContent.best_title} onChange={(e) => setContent('best_title', e.target.value)} /></label>
+                  <label><span className={LABEL}>Best sellers gradient word</span><input className={FIELD} value={draftContent.best_accent} onChange={(e) => setContent('best_accent', e.target.value)} /></label>
+
+                  <label><span className={LABEL}>Comparison title</span><input className={FIELD} value={draftContent.comparison_title} onChange={(e) => setContent('comparison_title', e.target.value)} /></label>
+                  <label><span className={LABEL}>Comparison gradient word</span><input className={FIELD} value={draftContent.comparison_accent} onChange={(e) => setContent('comparison_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Comparison subtitle</span><input className={FIELD} value={draftContent.comparison_lead} onChange={(e) => setContent('comparison_lead', e.target.value)} /></label>
+
+                  <label><span className={LABEL}>Payments title</span><input className={FIELD} value={draftContent.payments_title} onChange={(e) => setContent('payments_title', e.target.value)} /></label>
+                  <label><span className={LABEL}>Payments gradient word</span><input className={FIELD} value={draftContent.payments_accent} onChange={(e) => setContent('payments_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Payments subtitle</span><input className={FIELD} value={draftContent.payments_lead} onChange={(e) => setContent('payments_lead', e.target.value)} /></label>
+                </div>
+              </Accordion>
+
+              {/* 4. Why Choose Us & Genuine vs Cracked */}
+              <Accordion
+                title="Why Choose Us & Genuine vs Cracked"
+                subtitle="4 trust highlight cards and the Genuine vs Cracked comparison points"
+                open={openAcc === 'why_comp'}
+                onToggle={() => toggleAcc('why_comp')}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label><span className={LABEL}>Why section eyebrow</span><input className={FIELD} value={draftContent.why_eyebrow} onChange={(e) => setContent('why_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Why section title prefix</span><input className={FIELD} value={draftContent.why_title} onChange={(e) => setContent('why_title', e.target.value)} /></label>
                 </div>
 
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  {[
-                    ['stat_1', 'Stat 1'],
-                    ['stat_2', 'Stat 2'],
-                    ['stat_3', 'Stat 3'],
-                  ].map(([prefix, title]) => (
-                    <div key={prefix} className="rounded-xl border border-white/10 bg-white/[.03] p-3.5 space-y-2">
-                      <p className="text-xs font-bold text-slate-300">{title}</p>
-                      <div className="grid grid-cols-2 gap-2">
-                        <input className={FIELD} type="number" value={draftContent[`${prefix}_value`]} onChange={(e) => setContent(`${prefix}_value`, Number(e.target.value) || 0)} placeholder="5000" />
-                        <input className={FIELD} value={draftContent[`${prefix}_suffix`]} onChange={(e) => setContent(`${prefix}_suffix`, e.target.value)} placeholder="+" />
-                      </div>
-                      <input className={FIELD} value={draftContent[`${prefix}_label`]} onChange={(e) => setContent(`${prefix}_label`, e.target.value)} placeholder="Label" />
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {(draftContent.why_cards || []).map((card, idx) => (
+                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-2.5">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Card #{idx + 1}</span>
+                      <label className="block">
+                        <span className={LABEL}>Title</span>
+                        <input
+                          className={FIELD}
+                          value={card.title || ''}
+                          onChange={(e) => setContent('why_cards', (draftContent.why_cards || []).map((x, j) => (j === idx ? { ...x, title: e.target.value } : x)))}
+                        />
+                      </label>
+                      <label className="block">
+                        <span className={LABEL}>Description</span>
+                        <textarea
+                          className={`${FIELD} min-h-16 resize-y`}
+                          value={card.body || ''}
+                          onChange={(e) => setContent('why_cards', (draftContent.why_cards || []).map((x, j) => (j === idx ? { ...x, body: e.target.value } : x)))}
+                        />
+                      </label>
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-6 grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
+                <div className="mt-5 grid gap-4 border-t border-white/10 pt-5 sm:grid-cols-2">
+                  <div className="space-y-3">
+                    <label className="block"><span className={LABEL}>Left card title (Cracked)</span><input className={FIELD} value={draftContent.cracked_title} onChange={(e) => setContent('cracked_title', e.target.value)} /></label>
+                    <label className="block">
+                      <span className={LABEL}>Cracked risk points (one per line)</span>
+                      <textarea className={`${FIELD} min-h-32 resize-y`} value={(draftContent.cracked_points || []).join('\n')} onChange={(e) => setContent('cracked_points', e.target.value.split('\n'))} />
+                    </label>
+                  </div>
+                  <label className="block">
+                    <span className={LABEL}>Genuine guarantee points (one per line)</span>
+                    <textarea className={`${FIELD} min-h-44 resize-y`} value={(draftContent.genuine_points || []).join('\n')} onChange={(e) => setContent('genuine_points', e.target.value.split('\n'))} />
+                  </label>
+                </div>
+              </Accordion>
+
+              {/* 5. Customer Reviews */}
+              <Accordion
+                title="Customer Reviews & Testimonials"
+                subtitle="Customer quote cards shown on the home page"
+                count={`${(draftContent.reviews || []).length}`}
+                open={openAcc === 'reviews'}
+                onToggle={() => toggleAcc('reviews')}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="grid flex-1 gap-3 sm:grid-cols-3">
+                    <label><span className={LABEL}>Section title</span><input className={FIELD} value={draftContent.reviews_title} onChange={(e) => setContent('reviews_title', e.target.value)} /></label>
+                    <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.reviews_accent} onChange={(e) => setContent('reviews_accent', e.target.value)} /></label>
+                    <label><span className={LABEL}>Subtitle</span><input className={FIELD} value={draftContent.reviews_lead} onChange={(e) => setContent('reviews_lead', e.target.value)} /></label>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setContent('reviews', [...(draftContent.reviews || []), { name: '', handle: '', product: '', stars: 5, text: '' }])}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/8 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
+                  >
+                    <Plus size={14} /> Add review
+                  </button>
+                </div>
+
+                <div className="mt-4 grid gap-3 lg:grid-cols-2">
+                  {(draftContent.reviews || []).map((rev, idx) => (
+                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Review #{idx + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => setContent('reviews', (draftContent.reviews || []).filter((_, j) => j !== idx))}
+                          className="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                      <div className="grid gap-2.5 sm:grid-cols-2">
+                        <label><span className={LABEL}>Customer name</span><input className={FIELD} value={rev.name || ''} onChange={(e) => setContent('reviews', (draftContent.reviews || []).map((x, j) => (j === idx ? { ...x, name: e.target.value } : x)))} /></label>
+                        <label><span className={LABEL}>Handle (@username)</span><input className={FIELD} value={rev.handle || ''} onChange={(e) => setContent('reviews', (draftContent.reviews || []).map((x, j) => (j === idx ? { ...x, handle: e.target.value } : x)))} /></label>
+                        <label><span className={LABEL}>Product bought</span><input className={FIELD} value={rev.product || ''} onChange={(e) => setContent('reviews', (draftContent.reviews || []).map((x, j) => (j === idx ? { ...x, product: e.target.value } : x)))} /></label>
+                        <label><span className={LABEL}>Stars (1-5)</span><input type="number" min="1" max="5" className={FIELD} value={rev.stars ?? 5} onChange={(e) => setContent('reviews', (draftContent.reviews || []).map((x, j) => (j === idx ? { ...x, stars: Math.min(5, Math.max(1, Number(e.target.value) || 5)) } : x)))} /></label>
+                      </div>
+                      <label className="block">
+                        <span className={LABEL}>Quote</span>
+                        <textarea className={`${FIELD} min-h-16 resize-y`} value={rev.text || ''} onChange={(e) => setContent('reviews', (draftContent.reviews || []).map((x, j) => (j === idx ? { ...x, text: e.target.value } : x)))} />
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </Accordion>
+
+              {/* 6. How It Works & FAQs */}
+              <Accordion
+                title="How It Works & FAQs"
+                subtitle="3 ordering steps on the home page plus all questions & answers on the FAQ page"
+                count={`${(draftContent.faqs || []).length} FAQs`}
+                open={openAcc === 'how_faq'}
+                onToggle={() => toggleAcc('how_faq')}
+              >
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <label><span className={LABEL}>How section title</span><input className={FIELD} value={draftContent.how_title} onChange={(e) => setContent('how_title', e.target.value)} /></label>
+                  <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.how_accent} onChange={(e) => setContent('how_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Walkthrough link label</span><input className={FIELD} value={draftContent.steps_link} onChange={(e) => setContent('steps_link', e.target.value)} /></label>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {(draftContent.steps || []).map((st, idx) => (
+                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Step 0{idx + 1}</span>
+                      <input className={FIELD} value={st.title || ''} placeholder="Step title" onChange={(e) => setContent('steps', (draftContent.steps || []).map((x, j) => (j === idx ? { ...x, title: e.target.value } : x)))} />
+                      <textarea className={`${FIELD} min-h-20 resize-y`} value={st.body || ''} placeholder="Step description" onChange={(e) => setContent('steps', (draftContent.steps || []).map((x, j) => (j === idx ? { ...x, body: e.target.value } : x)))} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="font-display text-sm font-extrabold text-white">Frequently Asked Questions</h3>
+                    <button
+                      type="button"
+                      onClick={() => setContent('faqs', [...(draftContent.faqs || []), { q: '', a: '' }])}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/8 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
+                    >
+                      <Plus size={14} /> Add FAQ
+                    </button>
+                  </div>
+                  <div className="mt-4 grid gap-3">
+                    {(draftContent.faqs || []).map((f, idx) => (
+                      <div key={idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Question #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => setContent('faqs', (draftContent.faqs || []).filter((_, j) => j !== idx))}
+                            className="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                        <input className={FIELD} value={f.q || ''} placeholder="Question" onChange={(e) => setContent('faqs', (draftContent.faqs || []).map((x, j) => (j === idx ? { ...x, q: e.target.value } : x)))} />
+                        <textarea className={`${FIELD} min-h-20 resize-y`} value={f.a || ''} placeholder="Answer" onChange={(e) => setContent('faqs', (draftContent.faqs || []).map((x, j) => (j === idx ? { ...x, a: e.target.value } : x)))} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Accordion>
+
+              {/* 7. Banners & CTAs */}
+              <Accordion
+                title="Banners (Business, Missing Software & Bottom CTA)"
+                subtitle="Promotional call-to-action banners on the home page"
+                open={openAcc === 'banners'}
+                onToggle={() => toggleAcc('banners')}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label><span className={LABEL}>Business banner eyebrow</span><input className={FIELD} value={draftContent.business_eyebrow} onChange={(e) => setContent('business_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>Business banner heading</span><input className={FIELD} value={draftContent.business_title} onChange={(e) => setContent('business_title', e.target.value)} /></label>
                   <label><span className={LABEL}>Business button</span><input className={FIELD} value={draftContent.business_cta} onChange={(e) => setContent('business_cta', e.target.value)} /></label>
                   <label className="sm:col-span-2"><span className={LABEL}>Business banner text</span><textarea className={`${FIELD} min-h-20 resize-y`} value={draftContent.business_body} onChange={(e) => setContent('business_body', e.target.value)} /></label>
@@ -1146,49 +1333,153 @@ export default function Admin({ products, settings, orders }) {
                   <label><span className={LABEL}>Bottom CTA gradient word</span><input className={FIELD} value={draftContent.final_accent} onChange={(e) => setContent('final_accent', e.target.value)} /></label>
                   <label className="sm:col-span-2"><span className={LABEL}>Bottom CTA subtitle</span><input className={FIELD} value={draftContent.final_body} onChange={(e) => setContent('final_body', e.target.value)} /></label>
                 </div>
-              </div>
+              </Accordion>
 
-              {/* Section Headings, Ticker & Footer */}
-              <div className="glass relative p-5 md:p-7">
-                <h2 className="font-display text-base font-extrabold text-white">Section Headings, Ticker & Footer</h2>
-                <p className="mt-0.5 text-xs text-slate-400">Section headings across Home, About intro, ticker bar, and footer copy.</p>
-
-                <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <label><span className={LABEL}>Featured title</span><input className={FIELD} value={draftContent.featured_title} onChange={(e) => setContent('featured_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Featured gradient word</span><input className={FIELD} value={draftContent.featured_accent} onChange={(e) => setContent('featured_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Featured subtitle</span><input className={FIELD} value={draftContent.featured_lead} onChange={(e) => setContent('featured_lead', e.target.value)} /></label>
-
-                  <label><span className={LABEL}>Categories title</span><input className={FIELD} value={draftContent.categories_title} onChange={(e) => setContent('categories_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Categories gradient word</span><input className={FIELD} value={draftContent.categories_accent} onChange={(e) => setContent('categories_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Categories subtitle</span><input className={FIELD} value={draftContent.categories_lead} onChange={(e) => setContent('categories_lead', e.target.value)} /></label>
-
-                  <label><span className={LABEL}>Best sellers title</span><input className={FIELD} value={draftContent.best_title} onChange={(e) => setContent('best_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Best sellers gradient word</span><input className={FIELD} value={draftContent.best_accent} onChange={(e) => setContent('best_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Why choose prefix</span><input className={FIELD} value={draftContent.why_title} onChange={(e) => setContent('why_title', e.target.value)} /></label>
-
-                  <label><span className={LABEL}>Comparison title</span><input className={FIELD} value={draftContent.comparison_title} onChange={(e) => setContent('comparison_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Comparison gradient word</span><input className={FIELD} value={draftContent.comparison_accent} onChange={(e) => setContent('comparison_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Comparison subtitle</span><input className={FIELD} value={draftContent.comparison_lead} onChange={(e) => setContent('comparison_lead', e.target.value)} /></label>
-
-                  <label><span className={LABEL}>Reviews title</span><input className={FIELD} value={draftContent.reviews_title} onChange={(e) => setContent('reviews_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Reviews gradient word</span><input className={FIELD} value={draftContent.reviews_accent} onChange={(e) => setContent('reviews_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Reviews subtitle</span><input className={FIELD} value={draftContent.reviews_lead} onChange={(e) => setContent('reviews_lead', e.target.value)} /></label>
-
-                  <label><span className={LABEL}>How it works title</span><input className={FIELD} value={draftContent.how_title} onChange={(e) => setContent('how_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>How it works gradient</span><input className={FIELD} value={draftContent.how_accent} onChange={(e) => setContent('how_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Payments subtitle</span><input className={FIELD} value={draftContent.payments_lead} onChange={(e) => setContent('payments_lead', e.target.value)} /></label>
-
-                  <label><span className={LABEL}>Payments title</span><input className={FIELD} value={draftContent.payments_title} onChange={(e) => setContent('payments_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Payments gradient word</span><input className={FIELD} value={draftContent.payments_accent} onChange={(e) => setContent('payments_accent', e.target.value)} /></label>
-                  <label><span className={LABEL}>Footer demo badge</span><input className={FIELD} value={draftContent.footer_badge} onChange={(e) => setContent('footer_badge', e.target.value)} /></label>
-
-                  <label className="sm:col-span-2 lg:col-span-3"><span className={LABEL}>About page intro (after tagline)</span><textarea className={`${FIELD} min-h-16 resize-y`} value={draftContent.about_lead_extra} onChange={(e) => setContent('about_lead_extra', e.target.value)} /></label>
-                  <label className="sm:col-span-2"><span className={LABEL}>Footer description</span><textarea className={`${FIELD} min-h-16 resize-y`} value={draftContent.footer_blurb} onChange={(e) => setContent('footer_blurb', e.target.value)} /></label>
-                  <label><span className={LABEL}>Top ticker items (one per line)</span><textarea className={`${FIELD} min-h-16 resize-y`} value={(draftContent.ticker || []).join('\n')} onChange={(e) => setContent('ticker', e.target.value.split('\n'))} /></label>
+              {/* 8. About Us, Stats, Values & Leadership Team */}
+              <Accordion
+                title="About Us, Stats, Values & Leadership Team"
+                subtitle="Company story, 4 value cards, 3 stats, and Founder / CEO / Manager photos & bios"
+                count={`${draftTeam.length} members`}
+                open={openAcc === 'about_team'}
+                onToggle={() => toggleAcc('about_team')}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label><span className={LABEL}>About eyebrow</span><input className={FIELD} value={draftContent.about_eyebrow} onChange={(e) => setContent('about_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>About intro (after tagline)</span><textarea className={`${FIELD} min-h-16 resize-y`} value={draftContent.about_lead_extra} onChange={(e) => setContent('about_lead_extra', e.target.value)} /></label>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-3">
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  {(draftContent.about_stats || []).map((st, idx) => (
+                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[.03] p-3.5 space-y-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">About Stat #{idx + 1}</span>
+                      <input className={FIELD} value={st.value || ''} placeholder="5,000+" onChange={(e) => setContent('about_stats', (draftContent.about_stats || []).map((x, j) => (j === idx ? { ...x, value: e.target.value } : x)))} />
+                      <input className={FIELD} value={st.label || ''} placeholder="Orders delivered" onChange={(e) => setContent('about_stats', (draftContent.about_stats || []).map((x, j) => (j === idx ? { ...x, label: e.target.value } : x)))} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {(draftContent.about_values || []).map((val, idx) => (
+                    <div key={idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Value #{idx + 1}</span>
+                      <input className={FIELD} value={val.title || ''} placeholder="Value title" onChange={(e) => setContent('about_values', (draftContent.about_values || []).map((x, j) => (j === idx ? { ...x, title: e.target.value } : x)))} />
+                      <textarea className={`${FIELD} min-h-16 resize-y`} value={val.body || ''} placeholder="Value description" onChange={(e) => setContent('about_values', (draftContent.about_values || []).map((x, j) => (j === idx ? { ...x, body: e.target.value } : x)))} />
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 border-t border-white/10 pt-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/15 text-accent-soft ring-1 ring-accent-soft/25">
+                        <Users size={16} />
+                      </span>
+                      <div>
+                        <h3 className="font-display text-sm font-extrabold text-white">Team & Leadership</h3>
+                        <p className="text-xs text-slate-400">Founder, CEO, and Manager profiles on the About page.</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDraft((d) => ({
+                        ...d,
+                        about_team: [...getTeam(d), { id: `member-${Date.now()}`, name: '', role: '', bio: '', image_url: '' }],
+                      }))}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/8 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
+                    >
+                      <Plus size={14} /> Add member
+                    </button>
+                  </div>
+
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <label><span className={LABEL}>Section eyebrow</span><input className={FIELD} value={draftContent.team_eyebrow} onChange={(e) => setContent('team_eyebrow', e.target.value)} /></label>
+                    <label><span className={LABEL}>Section title</span><input className={FIELD} value={draftContent.team_title} onChange={(e) => setContent('team_title', e.target.value)} /></label>
+                    <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.team_accent} onChange={(e) => setContent('team_accent', e.target.value)} /></label>
+                    <label><span className={LABEL}>Section subtitle</span><input className={FIELD} value={draftContent.team_lead} onChange={(e) => setContent('team_lead', e.target.value)} /></label>
+                  </div>
+
+                  <div className="mt-4 grid gap-4 lg:grid-cols-2">
+                    {draftTeam.map((m, idx) => (
+                      <div key={m.id || idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Member #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => setDraft((d) => ({ ...d, about_team: getTeam(d).filter((_, j) => j !== idx) }))}
+                            aria-label="Remove team member"
+                            className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                        <ImageUpload
+                          value={m.image_url}
+                          folder="team"
+                          label="Photo"
+                          onChange={(url) => setDraft((d) => ({
+                            ...d,
+                            about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, image_url: url } : x)),
+                          }))}
+                        />
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label>
+                            <span className={LABEL}>Name</span>
+                            <input
+                              className={FIELD}
+                              value={m.name || ''}
+                              placeholder="Full name"
+                              onChange={(e) => setDraft((d) => ({
+                                ...d,
+                                about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, name: e.target.value } : x)),
+                              }))}
+                            />
+                          </label>
+                          <label>
+                            <span className={LABEL}>Role / Title</span>
+                            <input
+                              className={FIELD}
+                              value={m.role || ''}
+                              placeholder="Founder & CEO"
+                              onChange={(e) => setDraft((d) => ({
+                                ...d,
+                                about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, role: e.target.value } : x)),
+                              }))}
+                            />
+                          </label>
+                        </div>
+                        <label className="block">
+                          <span className={LABEL}>Bio / Info</span>
+                          <textarea
+                            className={`${FIELD} min-h-20 resize-y`}
+                            value={m.bio || ''}
+                            placeholder="About their role and work..."
+                            onChange={(e) => setDraft((d) => ({
+                              ...d,
+                              about_team: getTeam(d).map((x, j) => (j === idx ? { ...x, bio: e.target.value } : x)),
+                            }))}
+                          />
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Accordion>
+
+              {/* 9. Top Ticker & Footer */}
+              <Accordion
+                title="Top Ticker & Footer"
+                subtitle="Announcement bar items at the very top and footer description text"
+                open={openAcc === 'ticker_footer'}
+                onToggle={() => toggleAcc('ticker_footer')}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label><span className={LABEL}>Footer notice / badge</span><input className={FIELD} value={draftContent.footer_badge} onChange={(e) => setContent('footer_badge', e.target.value)} /></label>
+                  <label><span className={LABEL}>Top ticker items (one per line)</span><textarea className={`${FIELD} min-h-24 resize-y`} value={(draftContent.ticker || []).join('\n')} onChange={(e) => setContent('ticker', e.target.value.split('\n'))} /></label>
+                  <label className="sm:col-span-2"><span className={LABEL}>Footer description</span><textarea className={`${FIELD} min-h-20 resize-y`} value={draftContent.footer_blurb} onChange={(e) => setContent('footer_blurb', e.target.value)} /></label>
+                </div>
+              </Accordion>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button disabled={busy} className="accent-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-6 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-70">
                   {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save site content
                 </button>
@@ -1213,10 +1504,65 @@ export default function Admin({ products, settings, orders }) {
                 <div className="sm:col-span-2"><ImageUpload value={draft.logo_url} onChange={(url) => setDraft({ ...draft, logo_url: url })} label="Store logo" /></div>
                 <label><span className={LABEL}>WhatsApp (digits with country code)</span><input className={FIELD} value={draft.whatsapp} onChange={(e) => setDraft({ ...draft, whatsapp: e.target.value.replace(/\D/g, '') })} /></label>
                 <label><span className={LABEL}>WhatsApp (display)</span><input className={FIELD} value={draft.whatsapp_display} onChange={(e) => setDraft({ ...draft, whatsapp_display: e.target.value })} /></label>
-                <label><span className={LABEL}>Email</span><input className={FIELD} value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
+                <label><span className={LABEL}>Store Email</span><input className={FIELD} value={draft.email} onChange={(e) => setDraft({ ...draft, email: e.target.value })} /></label>
                 <label><span className={LABEL}>Instagram</span><input className={FIELD} value={draft.instagram} onChange={(e) => setDraft({ ...draft, instagram: e.target.value })} /></label>
                 <label><span className={LABEL}>Facebook</span><input className={FIELD} value={draft.facebook || ''} onChange={(e) => setDraft({ ...draft, facebook: e.target.value })} /></label>
                 <label><span className={LABEL}>Currency prefix</span><input className={FIELD} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} /></label>
+              </div>
+
+              {/* Order Email Alerts via EmailJS */}
+              <div className="mt-8 rounded-2xl border border-accent-soft/25 bg-accent/5 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/20 text-accent-soft ring-1 ring-accent-soft/30">
+                      <Mail size={16} />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-white">Order Email Alerts (EmailJS)</h3>
+                      <p className="text-xs text-slate-400">Receive an email whenever a new order or quote is submitted. Change the recipient email here anytime.</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={testMailState.sending}
+                    onClick={sendTestAlert}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/10 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/16 disabled:opacity-60"
+                  >
+                    {testMailState.sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                    Send test alert
+                  </button>
+                </div>
+
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <label className="sm:col-span-2">
+                    <span className={LABEL}>Order Alert Email (change anytime — defaults to Store Email above if left blank)</span>
+                    <input
+                      type="email"
+                      className={FIELD}
+                      value={draftContent.alert_email || ''}
+                      placeholder={draft.email || 'alerts@yourdomain.com'}
+                      onChange={(e) => setContent('alert_email', e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    <span className={LABEL}>EmailJS Service ID</span>
+                    <input className={FIELD} value={draftContent.emailjs_service_id || ''} placeholder="service_xxxxxxx" onChange={(e) => setContent('emailjs_service_id', e.target.value.trim())} />
+                  </label>
+                  <label>
+                    <span className={LABEL}>EmailJS Template ID</span>
+                    <input className={FIELD} value={draftContent.emailjs_template_id || ''} placeholder="template_xxxxxxx" onChange={(e) => setContent('emailjs_template_id', e.target.value.trim())} />
+                  </label>
+                  <label className="sm:col-span-2">
+                    <span className={LABEL}>EmailJS Public Key</span>
+                    <input className={FIELD} value={draftContent.emailjs_public_key || ''} placeholder="Your EmailJS Public Key (Account → General)" onChange={(e) => setContent('emailjs_public_key', e.target.value.trim())} />
+                  </label>
+                </div>
+
+                {testMailState.msg && (
+                  <p className={`mt-3 rounded-xl px-3.5 py-2 text-xs ring-1 ${testMailState.ok ? 'bg-success/10 text-success ring-success/25' : 'bg-rose-500/10 text-rose-300 ring-rose-400/25'}`}>
+                    {testMailState.msg}
+                  </p>
+                )}
               </div>
 
               <h3 className="mt-7 font-display text-sm font-extrabold uppercase tracking-wider text-white">Payment accounts</h3>
