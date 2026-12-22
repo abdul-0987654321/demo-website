@@ -4,7 +4,7 @@
    browser storage otherwise. Nothing else in the app touches either.
 -------------------------------------------------------------------*/
 import { SUPABASE_URL, SUPABASE_ANON_KEY, IS_CONFIGURED } from './supabase-config';
-import { SEED_PRODUCTS, SEED_SETTINGS } from './seed';
+import { SEED_PRODUCTS, SEED_SETTINGS, DEFAULT_CONTENT } from './seed';
 
 const LOCAL_KEY = 'novakey.store.v2';
 const TOKEN_KEY = 'novakey.admin.token';
@@ -257,9 +257,9 @@ export async function createOrder(order) {
 
 export async function sendOrderEmail(order, settings) {
   const sc = settings?.site_content || {};
-  const serviceId = (sc.emailjs_service_id || import.meta.env.VITE_EMAILJS_SERVICE_ID || '').trim();
-  const templateId = (sc.emailjs_template_id || import.meta.env.VITE_EMAILJS_TEMPLATE_ID || '').trim();
-  const publicKey = (sc.emailjs_public_key || import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '').trim();
+  const serviceId = (sc.emailjs_service_id || import.meta.env.VITE_EMAILJS_SERVICE_ID || DEFAULT_CONTENT.emailjs_service_id || '').trim();
+  const templateId = (sc.emailjs_template_id || import.meta.env.VITE_EMAILJS_TEMPLATE_ID || DEFAULT_CONTENT.emailjs_template_id || '').trim();
+  const publicKey = (sc.emailjs_public_key || import.meta.env.VITE_EMAILJS_PUBLIC_KEY || DEFAULT_CONTENT.emailjs_public_key || '').trim();
   const toEmail = (sc.alert_email || settings?.email || '').trim();
   if (!serviceId || !templateId || !publicKey || !toEmail) return { skipped: true };
 
@@ -278,6 +278,8 @@ export async function sendOrderEmail(order, settings) {
       user_id: publicKey,
       template_params: {
         to_email: toEmail,
+        name: settings?.store_name || 'NovaKey Digital',
+        email: (order.customer_email && order.customer_email.includes('@')) ? order.customer_email.trim() : toEmail,
         store_name: settings?.store_name || 'NovaKey Digital',
         order_ref: order.ref || '',
         order_type: isQuote ? 'Quote Request' : 'New Order',

@@ -164,9 +164,9 @@ export const DEFAULT_CONTENT = {
     { q: 'Do you help with installation?', a: 'Yes. Setup and activation help over WhatsApp is included with every order at no extra cost.' },
     { q: 'Can I buy several licences for my team?', a: 'Yes. Request a business quote and we will price the seats together, send a single invoice and prepare all the accounts at once.' },
   ],
-  emailjs_service_id: '',
-  emailjs_template_id: '',
-  emailjs_public_key: '',
+  emailjs_service_id: 'service_h46ru3q',
+  emailjs_template_id: 'template_d4fgot7',
+  emailjs_public_key: 'EZduK_TmnIqZoF8iw',
   alert_email: '',
 };
 
