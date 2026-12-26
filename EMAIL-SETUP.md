@@ -1,30 +1,20 @@
-# Hostinger Main Domain + Resend Order Email Setup
+# Order Email Alerts Setup (Resend via Supabase Edge Function — 2 Minutes)
 
-EmailJS has been completely removed. Order alerts now run securely on your Hostinger server through **`api/order-alert.php`** using **Resend** (with the dark obsidian & deep violet HTML email built right in).
+Your site is live on GitHub Pages with custom domain `https://octalsolution.com/` and **Supabase** backend. Since GitHub Pages is static hosting (no PHP), Resend runs securely inside a **Supabase Edge Function** named **`order-alert`**.
 
-## 1. Build the Site
-Run:
-```bash
-npm run build
-```
-This creates the production `dist/` folder (including `dist/api/order-alert.php`).
+## Step 1 — Add Your Resend Secret in Supabase
+1. Open your **Supabase Dashboard → Edge Functions → Secrets** (or Project Settings → Edge Functions).
+2. Add a new secret:
+   - **Name:** `RESEND_API_KEY`
+   - **Value:** *(your `re_...` Resend API key)*
 
-## 2. Add Your Resend API Key on Hostinger (Safe & Untracked)
-In your Hostinger **File Manager → `public_html/api/`**, create **`order-config.php`** (copied from `api/order-config.example.php`):
-```php
-<?php
-return [
-    'resend_api_key' => 're_YOUR_RESEND_API_KEY',
-    'from_email' => 'Orders <onboarding@resend.dev>',
-    'default_to_email' => '',
-];
-```
-*(Important: Never commit `order-config.php` or any `re_...` API key to GitHub — it stays only inside `dist/api/order-config.php` / Hostinger.)*
+## Step 2 — Deploy the `order-alert` Function
+1. In Supabase Dashboard → **Edge Functions → Deploy a new function → Via Editor**.
+2. Name it **`order-alert`**.
+3. Copy the entire contents of `supabase/functions/order-alert/index.ts` and paste it in.
+4. Make sure **Verify JWT** is turned **OFF** (or leave default with `anon` Bearer header — this function works either way and accepts browser requests from `https://octalsolution.com`).
+5. Click **Deploy**.
 
-## 3. Upload `dist/` to Hostinger `public_html/`
-Upload all contents inside `dist/` (including `.htaccess` so routes like `/admin` and `/products` work directly without `#`) into `public_html/` on your main domain.
-
-## 4. Set the Recipient Email in Admin
-1. Open `https://yourdomain.com/admin` → **Settings → Order Email Alerts (Resend)**.
-2. Enter your **Order Alert Email** (the email address registered on your Resend account if using `onboarding@resend.dev`).
-3. Click **Save settings** and click **Send test alert**.
+## Step 3 — Test from Admin
+1. Open `https://octalsolution.com/admin` → **Settings → Order Email Alerts (Resend)**.
+2. Enter your **Order Alert Email** (the Gmail registered on the Resend account), click **Save settings**, and click **Send test alert**!

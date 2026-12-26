@@ -1520,7 +1520,7 @@ export default function Admin({ products, settings, orders }) {
                     </span>
                     <div>
                       <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-white">Order Email Alerts (Resend)</h3>
-                      <p className="text-xs text-slate-400">Sent via Hostinger server (<code className="text-slate-300">api/order-alert.php</code>). Without custom domain DNS verification, Resend delivers only to the Resend account owner&apos;s email.</p>
+                      <p className="text-xs text-slate-400">Sent via Supabase Edge Function (<code className="text-slate-300">order-alert</code>) using Resend. Without custom domain DNS verification, Resend delivers only to the Resend account owner&apos;s email.</p>
                     </div>
                   </div>
                   <button

@@ -256,6 +256,9 @@ export async function createOrder(order) {
 }
 
 export async function sendOrderEmail(order, settings) {
+  if (!IS_CONFIGURED) {
+    throw new Error('Connect Supabase first to send Resend email alerts.');
+  }
   const sc = settings?.site_content || {};
   const toEmail = (sc.alert_email || settings?.email || '').trim();
   const isQuote = Boolean(order.is_quote);
@@ -264,13 +267,18 @@ export async function sendOrderEmail(order, settings) {
     ? 'Quote request'
     : `${currency} ${Number(order.total || 0).toLocaleString('en-US')}`;
 
-  const endpoint = `${import.meta.env.BASE_URL}api/order-alert.php`;
+  const endpoint = `${SUPABASE_URL}/functions/v1/order-alert`;
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify({
       to_email: toEmail,
       store_name: settings?.store_name || 'NovaKey Digital',
+      dashboard_url: `${window.location.origin}${import.meta.env.BASE_URL}admin`,
       order_ref: order.ref || '',
       order_type: isQuote ? 'Quote Request' : 'New Order',
       product_name: order.product_name || '',
@@ -288,11 +296,11 @@ export async function sendOrderEmail(order, settings) {
 
   const text = await res.text().catch(() => '');
   let data = null;
-  try { data = JSON.parse(text); } catch { /* non-JSON e.g. static host without PHP */ }
+  try { data = JSON.parse(text); } catch { /* non-JSON */ }
 
   if (!res.ok) {
-    if (res.status === 404 || res.status === 405 || !data) {
-      throw new Error('PHP email endpoint (api/order-alert.php) is only active once uploaded to Hostinger.');
+    if (res.status === 404 || !data) {
+      throw new Error('Deploy the "order-alert" Edge Function in Supabase Dashboard first (see EMAIL-SETUP.md).');
     }
     throw new Error(data.error || `Resend error (${res.status})`);
   }
