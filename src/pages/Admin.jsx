@@ -838,7 +838,12 @@ export default function Admin({ products, settings, orders }) {
   const sendTestAlert = async () => {
     setTestMailState({ sending: true, ok: false, msg: '' });
     try {
-      const res = await sendOrderEmail({
+      const toAddr = (draftContent.alert_email || draft.email || '').trim();
+      if (!toAddr) {
+        setTestMailState({ sending: false, ok: false, msg: 'Please enter an Order Alert Email or Store Email first.' });
+        return;
+      }
+      await sendOrderEmail({
         ref: 'NVK-TEST01',
         created_at: new Date().toISOString(),
         is_quote: false,
@@ -848,18 +853,14 @@ export default function Admin({ products, settings, orders }) {
         method: 'Bank Transfer',
         customer_name: 'Test Customer',
         customer_whatsapp: draft.whatsapp_display || '+92 300 0000000',
-        customer_email: draftContent.alert_email || draft.email || 'test@example.com',
+        customer_email: toAddr,
         customer_city: 'Lahore',
         customer_organization: 'Test Studio',
         notes: 'This is a test order alert sent from your Admin Dashboard.',
       }, draft);
-      if (res?.skipped) {
-        setTestMailState({ sending: false, ok: false, msg: 'Please fill in EmailJS Service ID, Template ID, Public Key, and an Email address first.' });
-      } else {
-        setTestMailState({ sending: false, ok: true, msg: `Test email sent to ${draftContent.alert_email || draft.email}! Check your inbox (and spam folder).` });
-      }
+      setTestMailState({ sending: false, ok: true, msg: `Test email sent to ${toAddr}! Check your inbox (and spam folder).` });
     } catch (err) {
-      setTestMailState({ sending: false, ok: false, msg: `Failed to send: ${err.message || 'Check your EmailJS IDs.'}` });
+      setTestMailState({ sending: false, ok: false, msg: err.message || 'Could not send test email.' });
     }
   };
 
@@ -1510,7 +1511,7 @@ export default function Admin({ products, settings, orders }) {
                 <label><span className={LABEL}>Currency prefix</span><input className={FIELD} value={draft.currency} onChange={(e) => setDraft({ ...draft, currency: e.target.value })} /></label>
               </div>
 
-              {/* Order Email Alerts via EmailJS */}
+              {/* Order Email Alerts via Resend (Hostinger PHP) */}
               <div className="mt-8 rounded-2xl border border-accent-soft/25 bg-accent/5 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
@@ -1518,8 +1519,8 @@ export default function Admin({ products, settings, orders }) {
                       <Mail size={16} />
                     </span>
                     <div>
-                      <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-white">Order Email Alerts (EmailJS)</h3>
-                      <p className="text-xs text-slate-400">Receive an email whenever a new order or quote is submitted. Change the recipient email here anytime.</p>
+                      <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-white">Order Email Alerts (Resend)</h3>
+                      <p className="text-xs text-slate-400">Sent via Hostinger server (<code className="text-slate-300">api/order-alert.php</code>). Without custom domain DNS verification, Resend delivers only to the Resend account owner&apos;s email.</p>
                     </div>
                   </div>
                   <button
@@ -1533,9 +1534,9 @@ export default function Admin({ products, settings, orders }) {
                   </button>
                 </div>
 
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <label className="sm:col-span-2">
-                    <span className={LABEL}>Order Alert Email (change anytime — defaults to Store Email above if left blank)</span>
+                <div className="mt-4">
+                  <label className="block">
+                    <span className={LABEL}>Order Alert Email (defaults to Store Email above if left blank)</span>
                     <input
                       type="email"
                       className={FIELD}
@@ -1543,18 +1544,6 @@ export default function Admin({ products, settings, orders }) {
                       placeholder={draft.email || 'alerts@yourdomain.com'}
                       onChange={(e) => setContent('alert_email', e.target.value)}
                     />
-                  </label>
-                  <label>
-                    <span className={LABEL}>EmailJS Service ID</span>
-                    <input className={FIELD} value={draftContent.emailjs_service_id || ''} placeholder="service_xxxxxxx" onChange={(e) => setContent('emailjs_service_id', e.target.value.trim())} />
-                  </label>
-                  <label>
-                    <span className={LABEL}>EmailJS Template ID</span>
-                    <input className={FIELD} value={draftContent.emailjs_template_id || ''} placeholder="template_xxxxxxx" onChange={(e) => setContent('emailjs_template_id', e.target.value.trim())} />
-                  </label>
-                  <label className="sm:col-span-2">
-                    <span className={LABEL}>EmailJS Public Key</span>
-                    <input className={FIELD} value={draftContent.emailjs_public_key || ''} placeholder="Your EmailJS Public Key (Account → General)" onChange={(e) => setContent('emailjs_public_key', e.target.value.trim())} />
                   </label>
                 </div>
 
