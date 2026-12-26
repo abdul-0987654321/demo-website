@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   }
 
   const resendKey = (Deno.env.get('RESEND_API_KEY') ?? '').trim();
-  const fromEmail = (Deno.env.get('RESEND_FROM_EMAIL') ?? 'Orders <onboarding@resend.dev>').trim();
+  const envFromEmail = (Deno.env.get('RESEND_FROM_EMAIL') ?? '').trim();
   const fallbackTo = (Deno.env.get('ORDER_ALERT_EMAIL') ?? '').trim();
 
   if (!resendKey) {
@@ -176,6 +176,9 @@ Deno.serve(async (req) => {
     </tr>
   </table>
 </div>`;
+
+  const fromName = String(body.store_name || 'Octal Solution').replace(/[<>"]/g, '').trim() || 'Octal Solution';
+  const fromEmail = envFromEmail || `${fromName} <orders@octalsolution.com>`;
 
   const payload: Record<string, unknown> = {
     from: fromEmail,
