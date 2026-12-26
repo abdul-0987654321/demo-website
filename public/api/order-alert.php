@@ -71,7 +71,7 @@ $notes = nl2br($esc($data['notes'] ?? '—'));
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'] ?? '';
-$dashboardUrl = $host !== '' ? "$scheme://$host/#/admin" : '#/admin';
+$dashboardUrl = $host !== '' ? "$scheme://$host/admin" : '/admin';
 
 $waHref = $waDigits !== '' ? "https://wa.me/{$waDigits}" : '#';
 

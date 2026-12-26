@@ -1,23 +1,58 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { loadAll, onChange } from './db';
 
-/* ---------- hash router ---------- */
+/* ---------- browser path router ---------- */
+const ROUTE_BASE = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
+const NAV_EVENT = 'novakey:navigate';
+
+function readRoute() {
+  const hash = window.location.hash || '';
+  if (hash.startsWith('#/')) {
+    const legacy = hash.slice(1);
+    const [clean, anchor] = legacy.split('#');
+    return {
+      path: clean || '/',
+      parts: (clean || '/').split('/').filter(Boolean),
+      anchor: anchor || '',
+    };
+  }
+  let p = window.location.pathname || '/';
+  if (ROUTE_BASE && p.startsWith(ROUTE_BASE)) {
+    p = p.slice(ROUTE_BASE.length) || '/';
+  }
+  const clean = p.startsWith('/') ? p : `/${p}`;
+  const anchor = hash.startsWith('#') ? hash.slice(1) : '';
+  return {
+    path: clean,
+    parts: clean.split('/').filter(Boolean),
+    anchor,
+  };
+}
+
 export function useRoute() {
-  const [hash, setHash] = useState(() => window.location.hash || '#/');
+  const [route, setRoute] = useState(readRoute);
   useEffect(() => {
-    const on = () => setHash(window.location.hash || '#/');
+    const on = () => setRoute(readRoute());
+    window.addEventListener('popstate', on);
     window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    window.addEventListener(NAV_EVENT, on);
+    return () => {
+      window.removeEventListener('popstate', on);
+      window.removeEventListener('hashchange', on);
+      window.removeEventListener(NAV_EVENT, on);
+    };
   }, []);
-  const path = hash.replace(/^#/, '') || '/';
-  const [clean, anchor] = path.split('#');
-  const parts = clean.split('/').filter(Boolean);
-  return { path: clean, parts, anchor };
+  return route;
 }
 
 export function go(to) {
   const [p, a] = to.split('#');
-  window.location.hash = a ? `${p}#${a}` : p;
+  const norm = p.startsWith('/') ? p : `/${p}`;
+  const targetUrl = `${ROUTE_BASE}${norm}${a ? `#${a}` : ''}` || '/';
+  if (window.location.pathname + window.location.hash !== targetUrl) {
+    window.history.pushState(null, '', targetUrl);
+  }
+  window.dispatchEvent(new Event(NAV_EVENT));
   if (!a) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 

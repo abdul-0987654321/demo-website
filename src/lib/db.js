@@ -264,7 +264,8 @@ export async function sendOrderEmail(order, settings) {
     ? 'Quote request'
     : `${currency} ${Number(order.total || 0).toLocaleString('en-US')}`;
 
-  const res = await fetch('./api/order-alert.php', {
+  const endpoint = `${import.meta.env.BASE_URL}api/order-alert.php`;
+  const res = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

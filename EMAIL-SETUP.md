@@ -22,9 +22,9 @@ return [
 *(Important: Never commit `order-config.php` or any `re_...` API key to GitHub — it stays only inside `dist/api/order-config.php` / Hostinger.)*
 
 ## 3. Upload `dist/` to Hostinger `public_html/`
-Upload all contents inside `dist/` directly into `public_html/` on your main domain.
+Upload all contents inside `dist/` (including `.htaccess` so routes like `/admin` and `/products` work directly without `#`) into `public_html/` on your main domain.
 
 ## 4. Set the Recipient Email in Admin
-1. Open `https://yourdomain.com/#/admin` → **Settings → Order Email Alerts (Resend)**.
+1. Open `https://yourdomain.com/admin` → **Settings → Order Email Alerts (Resend)**.
 2. Enter your **Order Alert Email** (the email address registered on your Resend account if using `onboarding@resend.dev`).
 3. Click **Save settings** and click **Send test alert**.
