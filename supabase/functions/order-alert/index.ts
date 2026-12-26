@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
   }
 
   const ref = String(body.order_ref ?? '').trim();
-  if (!/^NK-[A-Za-z0-9_-]{3,24}$/.test(ref)) {
+  if (!/^(NK|NVK)-[A-Za-z0-9_-]{3,24}$/.test(ref)) {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid order reference' }), {
       status: 400,
       headers: CORS_HEADERS,

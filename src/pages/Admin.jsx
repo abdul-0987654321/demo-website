@@ -844,7 +844,7 @@ export default function Admin({ products, settings, orders }) {
         return;
       }
       await sendOrderEmail({
-        ref: 'NVK-TEST01',
+        ref: 'NK-TEST01',
         created_at: new Date().toISOString(),
         is_quote: false,
         product_name: 'Test Notification Order',
