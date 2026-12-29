@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronRight, MessageCircle, Star, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck, Palette, FileSpreadsheet, Monitor, Sparkles, Shield, Images, Layers } from 'lucide-react';
+import { ArrowRight, ChevronRight, Star, Zap, Check, X, Clock, BadgeCheck, Headphones, Wallet, Building2, Quote, MousePointerClick, CreditCard, PackageCheck, Palette, FileSpreadsheet, Monitor, Sparkles, Shield, Images, Layers } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { SectionHead, MissingSoftware, FinalCta } from '../components/Shared';
+import { SectionHead, MissingSoftware, FinalCta, WhatsAppIcon } from '../components/Shared';
 import { go, useCounter, useReveal, useLogoTilt, cardSpotlight } from '../lib/hooks';
 import { getCategories, getContent } from '../lib/seed';
 
@@ -126,7 +126,7 @@ function Hero({ settings, products }) {
               {c.hero_primary_cta} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
             </button>
             <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-8 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-              <MessageCircle size={18} /> {c.hero_whatsapp_cta}
+              <WhatsAppIcon size={18} /> {c.hero_whatsapp_cta}
             </a>
           </div>
           <div className="rise mt-10 grid grid-cols-3 gap-4 border-t border-white/10 pt-8 md:mt-12 md:pt-10" style={{ animationDelay: '400ms' }}>

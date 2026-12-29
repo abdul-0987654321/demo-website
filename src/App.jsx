@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Loader2, AlertTriangle, MessageCircle, ArrowUp } from 'lucide-react';
+import { Loader2, AlertTriangle, ArrowUp } from 'lucide-react';
 import Navbar from './components/Navbar';
 import SearchOverlay from './components/Search';
-import { Footer } from './components/Shared';
+import { Footer, WhatsAppIcon } from './components/Shared';
 import { useData, useRoute } from './lib/hooks';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -45,7 +45,7 @@ function FloatingWhatsApp({ settings }) {
       aria-label="Order on WhatsApp"
       className={`fixed bottom-5 right-4 z-40 inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-emerald-500 py-3 pl-4 pr-5 font-bold text-[#052e22] shadow-2xl shadow-emerald-500/30 transition-all duration-300 hover:bg-emerald-400 active:scale-95 sm:bottom-7 sm:right-7 ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
-      <MessageCircle size={20} />
+      <WhatsAppIcon size={20} />
       <span className="hidden text-sm sm:inline">Order on WhatsApp</span>
       <span className="text-sm sm:hidden">WhatsApp</span>
     </a>
@@ -80,8 +80,14 @@ function RouteFallback() {
 
 export default function App() {
   const { products, settings, orders, loading, error } = useData();
-  const { parts, anchor } = useRoute();
+  const { parts, search, anchor } = useRoute();
   const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (settings?.store_name) {
+      document.title = `${settings.store_name}${settings.store_suffix ? ` ${settings.store_suffix}` : ''} — Authentic Software. Unbeatable Prices.`;
+    }
+  }, [settings?.store_name, settings?.store_suffix]);
 
   /* in-page anchors */
   useEffect(() => {
@@ -113,7 +119,7 @@ export default function App() {
   const [a, b] = parts;
   let page;
   if (a === 'admin') page = <Admin products={products} settings={settings} orders={orders} />;
-  else if (a === 'checkout') page = <Checkout productId={b} products={products} settings={settings} />;
+  else if (a === 'checkout') page = <Checkout productId={b} search={search} products={products} settings={settings} />;
   else if (a === 'order') page = <OrderPlaced orderRef={b} orders={orders} settings={settings} />;
   else if (a === 'product') page = <ProductDetail id={b} products={products} settings={settings} />;
   else if (a === 'products') page = <Products products={products} settings={settings} category={b} />;

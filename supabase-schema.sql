@@ -23,11 +23,13 @@ create table if not exists public.products (
   stock text,
   sort int,
   track_stock boolean not null default false,
-  stock_quantity integer not null default 0
+  stock_quantity integer not null default 0,
+  plans jsonb not null default '[]'::jsonb
 );
 
 alter table public.products add column if not exists track_stock boolean not null default false;
 alter table public.products add column if not exists stock_quantity integer not null default 0;
+alter table public.products add column if not exists plans jsonb not null default '[]'::jsonb;
 
 create table if not exists public.settings (
   id int primary key,

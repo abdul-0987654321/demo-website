@@ -28,16 +28,23 @@ export const SEED_PRODUCTS = [
 
 export const DEFAULT_TEAM = [
   {
-    id: 'founder-ceo',
-    name: 'Founder & CEO',
-    role: 'Founder & Chief Executive Officer',
-    bio: 'Leads company direction, official software licensing partnerships, and customer trust across every product we offer.',
+    id: 'founder',
+    name: 'Founder',
+    role: 'Founder',
+    bio: 'Started the platform with a clear vision to make authentic software licences accessible at honest local prices.',
+    image_url: '',
+  },
+  {
+    id: 'ceo',
+    name: 'Chief Executive Officer',
+    role: 'Chief Executive Officer (CEO)',
+    bio: 'Leads company growth, official software licensing partnerships, and long-term strategy across every product line.',
     image_url: '',
   },
   {
     id: 'operations-manager',
     name: 'Operations Manager',
-    role: 'Operations & Support Manager',
+    role: 'Operations Manager',
     bio: 'Oversees fast payment verification, WhatsApp activation support, and warranty replacements for customers and teams.',
     image_url: '',
   },
@@ -106,7 +113,7 @@ export const DEFAULT_CONTENT = {
   team_accent: 'team',
   team_lead: 'The people behind the store, activation support and licensing partnerships.',
   footer_blurb: 'Genuine software licences, keys and ready accounts at local prices — with instant delivery and a warranty on every order.',
-  footer_badge: 'Demo site — sample data only.',
+  footer_badge: '100% Genuine software licences & local support.',
   why_cards: [
     { title: '100% genuine', body: 'Official licences only. Nothing cracked, nothing patched, nothing that breaks at the next update.' },
     { title: 'Instant delivery', body: 'Most orders are delivered within minutes of the payment receipt being confirmed.' },
@@ -181,21 +188,63 @@ export function getTeam(settings) {
   return Array.isArray(settings?.about_team) ? settings.about_team : DEFAULT_TEAM;
 }
 
+export function isOutOfStock(product) {
+  if (!product) return false;
+  const s = String(product.stock || '').trim().toLowerCase();
+  if (s === 'out of stock' || s === 'sold out') return true;
+  return Boolean(product.track_stock) && Math.max(0, Number(product.stock_quantity) || 0) === 0;
+}
+
+export function getProductPlans(product) {
+  if (!Array.isArray(product?.plans)) return [];
+  return product.plans
+    .filter((pl) => pl && String(pl.name || '').trim())
+    .map((pl, idx) => ({
+      id: String(pl.id || `plan-${idx + 1}`),
+      name: String(pl.name).trim(),
+      badge: pl.badge ? String(pl.badge).trim() : '',
+      price: Number(pl.price) || 0,
+      compare_at: Number(pl.compare_at) || 0,
+      unit: String(pl.unit ?? product?.unit ?? '').trim(),
+      licence_term: String(pl.licence_term || '').trim(),
+      delivery: String(pl.delivery || '').trim(),
+      features: Array.isArray(pl.features) ? pl.features.map((f) => String(f).trim()).filter(Boolean) : [],
+    }));
+}
+
+export function formatLicenceTerm(unit = '', customTerm = '') {
+  const custom = String(customTerm || '').trim();
+  if (custom) return custom;
+  const raw = String(unit || '').trim().toLowerCase();
+  if (!raw) return 'Standard';
+  if (raw.includes('life')) return 'Lifetime';
+  if (raw.includes('week')) return 'Weekly';
+  if (raw.includes('day')) return 'Daily';
+  const monthMatch = raw.match(/(\d+)\s*mo/);
+  if (monthMatch) return `${monthMatch[1]} Months`;
+  if (raw.includes('month') || raw === '/mo' || raw === 'mo') return 'Monthly';
+  const yearMatch = raw.match(/(\d+)\s*y/);
+  if (yearMatch) return `${yearMatch[1]} Years`;
+  if (raw.includes('year') || raw.includes('yr')) return 'Yearly';
+  const stripped = String(unit || '').replace(/^\//, '').trim();
+  return stripped ? stripped.charAt(0).toUpperCase() + stripped.slice(1) : 'Standard';
+}
+
 export const SEED_SETTINGS = {
   id: 1,
-  store_name: 'NovaKey Digital',
-  store_suffix: '(Demo)',
+  store_name: 'Octal Solution',
+  store_suffix: '',
   tagline: "Pakistan's Trusted Digital Solutions Partner.",
   whatsapp: '923000000000',
   whatsapp_display: '+92 300 0000000',
-  email: 'support@novakey-demo.example',
-  instagram: '@novakey.demo',
-  facebook: '@novakey.demo',
+  email: 'orders@octalsolution.com',
+  instagram: '@octalsolution',
+  facebook: '@octalsolution',
   currency: 'Rs.',
   logo_url: 'brand/mark.svg',
   payments: [
-    { id: 'wallet', label: 'Mobile Wallet', note: 'Instant — wallet to wallet', bank: 'Demo Wallet', title: 'NovaKey Digital', number: '0300-0000000', extra: 'Account title must match exactly' },
-    { id: 'bank', label: 'Bank Transfer', note: 'IBFT / online transfer', bank: 'Demo Bank Limited', title: 'NovaKey Digital', number: 'PK00DEMO0000000000000000', extra: 'Branch code 0000' },
+    { id: 'wallet', label: 'Mobile Wallet', note: 'Instant — wallet to wallet', bank: 'Demo Wallet', title: 'Octal Solution', number: '0300-0000000', extra: 'Account title must match exactly' },
+    { id: 'bank', label: 'Bank Transfer', note: 'IBFT / online transfer', bank: 'Demo Bank Limited', title: 'Octal Solution', number: 'PK00DEMO0000000000000000', extra: 'Branch code 0000' },
   ],
   categories: CATEGORIES,
   about_team: DEFAULT_TEAM,

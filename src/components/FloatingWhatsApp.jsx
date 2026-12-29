@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { WhatsAppIcon } from './Shared';
 
 export default function FloatingWhatsApp({ settings }) {
   const [show, setShow] = useState(false);
@@ -20,7 +20,7 @@ export default function FloatingWhatsApp({ settings }) {
         show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
       }`}
     >
-      <MessageCircle size={20} />
+      <WhatsAppIcon size={20} />
       <span className="hidden text-sm sm:inline">Order on WhatsApp</span>
       <span className="text-sm sm:hidden">WhatsApp</span>
     </a>

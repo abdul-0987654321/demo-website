@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Plus, Minus, MessageCircle, Mail, Instagram, Facebook, MousePointerClick, CreditCard, Send, PackageCheck, ShieldCheck, Clock, Users, Target, Download, KeyRound, Check, UserRound } from 'lucide-react';
-import { PageHead, SectionHead, FinalCta } from '../components/Shared';
+import { Plus, Minus, Mail, Instagram, Facebook, MousePointerClick, CreditCard, Send, PackageCheck, ShieldCheck, Clock, Users, Target, Download, KeyRound, Check, UserRound } from 'lucide-react';
+import { PageHead, SectionHead, FinalCta, WhatsAppIcon } from '../components/Shared';
 import { useReveal, cardSpotlight, go, asset } from '../lib/hooks';
 import { getContent, getTeam } from '../lib/seed';
 
@@ -219,7 +219,7 @@ export function Guides({ kind, settings }) {
 export function Contact({ settings }) {
   const ref = useReveal();
   const cards = [
-    { icon: MessageCircle, label: 'WhatsApp', value: settings.whatsapp_display, href: `https://wa.me/${settings.whatsapp}`, note: 'Fastest — usually a reply within minutes', tone: 'text-emerald-400' },
+    { icon: WhatsAppIcon, label: 'WhatsApp', value: settings.whatsapp_display, href: `https://wa.me/${settings.whatsapp}`, note: 'Fastest — usually a reply within minutes', tone: 'text-emerald-400' },
     { icon: Mail, label: 'Email', value: settings.email, href: `mailto:${settings.email}`, note: 'For invoices and business enquiries', tone: 'text-accent-soft' },
     { icon: Instagram, label: 'Instagram', value: settings.instagram, href: '#', note: 'Deals and customer reviews', tone: 'text-pink-400' },
     { icon: Facebook, label: 'Facebook', value: settings.facebook, href: '#', note: 'Announcements and support posts', tone: 'text-blue-400' },

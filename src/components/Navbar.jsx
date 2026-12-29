@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X, MessageCircle, Search as SearchIcon, ChevronDown, Check } from 'lucide-react';
+import { Menu, X, Search as SearchIcon, ChevronDown, Check } from 'lucide-react';
+import { WhatsAppIcon } from './Shared';
 import { go, useScrollProgress, useBodyLock, useRoute, asset } from '../lib/hooks';
 import { getCategories, getContent } from '../lib/seed';
 
@@ -109,11 +110,13 @@ export default function Navbar({ settings, products, onSearch }) {
         <div className="shell flex h-16 items-center justify-between gap-3 md:h-[68px]">
           <button onClick={() => go('/')} className="group flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl transition hover:opacity-90">
             {settings.logo_url
-              ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
-              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">N</span>}
+              ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[160px] object-contain" />
+              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] font-display text-lg font-extrabold text-[#070B14] transition-transform group-hover:scale-105">{String(settings.store_name || 'O').charAt(0)}</span>}
             <span className="text-left leading-tight">
               <span className="block font-display text-[15px] font-extrabold tracking-tight text-white md:text-[17px]">{settings.store_name}</span>
-              <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-accent-soft/85">{settings.store_suffix}</span>
+              {settings.store_suffix && (
+                <span className="block text-[9px] font-semibold uppercase tracking-[.2em] text-accent-soft/85">{settings.store_suffix}</span>
+              )}
             </span>
           </button>
 
@@ -187,7 +190,7 @@ export default function Navbar({ settings, products, onSearch }) {
               <SearchIcon size={17} />
             </button>
             <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" className="hidden h-11 w-11 place-items-center rounded-full bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-400/30 transition hover:bg-emerald-500/25 hover:ring-emerald-400/50 active:scale-95 sm:grid">
-              <MessageCircle size={17} />
+              <WhatsAppIcon size={18} />
             </a>
             <button onClick={() => go('/products')} className="accent-glow shimmer hidden min-h-[44px] rounded-full bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.97] sm:block">
               Shop now
@@ -239,7 +242,7 @@ export default function Navbar({ settings, products, onSearch }) {
 
             <div className="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
               <button onClick={() => go('/products')} className="accent-glow min-h-[44px] rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-4 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98]">Shop now</button>
-              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="grid min-h-[44px] place-items-center rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#052e22] transition hover:bg-emerald-400 active:scale-[.98]">WhatsApp</a>
+              <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-[#052e22] transition hover:bg-emerald-400 active:scale-[.98]"><WhatsAppIcon size={16} /> WhatsApp</a>
             </div>
           </div>
         </div>

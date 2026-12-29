@@ -3,7 +3,7 @@ import { ArrowLeft, ShieldCheck, Lock, Check, Loader2 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import { go } from '../lib/hooks';
 import { createOrder, newOrderRef, sendOrderEmail } from '../lib/db';
-import { getCategories } from '../lib/seed';
+import { getCategories, getProductPlans, isOutOfStock } from '../lib/seed';
 
 const BUSINESS = {
   id: 'business-quote', name: 'Volume Licensing (5+ seats)', category: 'bundle',
@@ -12,8 +12,12 @@ const BUSINESS = {
   features: ['Volume pricing', 'Single invoice', 'One point of contact', 'Priority delivery'],
 };
 
-export default function Checkout({ productId, products, settings }) {
+export default function Checkout({ productId, search = '', products, settings }) {
   const product = productId === 'business-quote' ? BUSINESS : products.find((p) => p.id === productId);
+  const plans = product ? getProductPlans(product) : [];
+  const requestedPlanId = new URLSearchParams(search || window.location.search || '').get('plan') || '';
+  const activePlan = plans.find((pl) => pl.id === requestedPlanId) || plans[0] || null;
+
   const [form, setForm] = useState({ name: '', whatsapp: '', email: '', city: '', quantity: 1, seats: 5, organization: '', method: settings.payments[0]?.id ?? 'wallet', notes: '' });
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,12 +33,16 @@ export default function Checkout({ productId, products, settings }) {
   }
 
   const isQuote = Boolean(product.is_quote);
+  const unitPrice = isQuote ? 0 : Number(activePlan ? activePlan.price : product.price);
+  const activeUnit = activePlan ? activePlan.unit : product.unit;
+  const activeName = activePlan ? `${product.name} — ${activePlan.name}` : product.name;
+  const activeFeatures = activePlan?.features?.length ? activePlan.features : (product.features || []);
   const tracked = !isQuote && Boolean(product.track_stock);
   const stockQty = Math.max(0, Number(product.stock_quantity) || 0);
-  const outOfStock = tracked && stockQty === 0;
+  const outOfStock = !isQuote && isOutOfStock(product);
   const rawQty = Math.max(1, Number(form.quantity) || 1);
   const qty = tracked && stockQty > 0 ? Math.min(rawQty, stockQty) : rawQty;
-  const total = isQuote ? 0 : Number(product.price) * qty;
+  const total = isQuote ? 0 : unitPrice * qty;
   const set = (k) => (e) => {
     const val = e.target.value;
     if (k === 'quantity' && tracked && stockQty > 0) {
@@ -63,10 +71,10 @@ export default function Checkout({ productId, products, settings }) {
         status: 'Awaiting payment',
         is_quote: isQuote,
         product_id: product.id,
-        product_name: product.name,
-        unit: product.unit,
+        product_name: activeName,
+        unit: activeUnit,
         quantity: isQuote ? Number(form.seats) || 5 : qty,
-        unit_price: isQuote ? 0 : Number(product.price),
+        unit_price: unitPrice,
         total,
         method: settings.payments.find((p) => p.id === form.method)?.label ?? form.method,
         method_id: form.method,
@@ -187,19 +195,19 @@ export default function Checkout({ productId, products, settings }) {
               <ProductImage src={product.image_url} name={product.name} size={52} />
               <div className="min-w-0">
                 {cat && <p className="text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500">{cat}</p>}
-                <h3 className="font-display text-base font-extrabold leading-snug text-white">{product.name}</h3>
+                <h3 className="font-display text-base font-extrabold leading-snug text-white">{activeName}</h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-400">{product.tagline}</p>
               </div>
             </div>
             <ul className="mt-5 space-y-1.5 border-t border-white/10 pt-5">
-              {(product.features || []).map((f) => (
+              {activeFeatures.map((f) => (
                 <li key={f} className="flex items-start gap-2 text-[13px] text-slate-400"><Check size={13} className="mt-[3px] shrink-0 text-success" /><span className="min-w-0">{f}</span></li>
               ))}
             </ul>
             <dl className="mt-5 space-y-2.5 border-t border-white/10 pt-5 text-sm">
               {!isQuote && (
                 <>
-                  <div className="flex justify-between gap-3"><dt className="text-slate-400">Unit price</dt><dd className="text-white">{settings.currency} {Number(product.price).toLocaleString('en-US')}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">Unit price</dt><dd className="text-white">{settings.currency} {Number(unitPrice).toLocaleString('en-US')}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">Quantity</dt><dd className="text-white">× {qty}</dd></div>
                 </>
               )}

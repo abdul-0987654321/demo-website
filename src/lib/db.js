@@ -190,34 +190,114 @@ function localWrite(next) {
 }
 
 /* ---------- public API ---------- */
+function hydrateProducts(rawProducts, settings) {
+  const planMap = settings?.site_content?.product_plans || {};
+  const termMap = settings?.site_content?.product_terms || {};
+  const list = rawProducts?.length ? rawProducts : SEED_PRODUCTS;
+  return list.map((p) => {
+    const dbPlans = Array.isArray(p.plans) && p.plans.length ? p.plans : (Array.isArray(planMap[p.id]) ? planMap[p.id] : []);
+    const term = p.licence_term || termMap[p.id] || '';
+    return { ...p, plans: dbPlans, licence_term: term };
+  });
+}
+
 export async function loadAll() {
-  if (MODE === 'local') return localRead();
+  if (MODE === 'local') {
+    const s = localRead();
+    return { ...s, products: hydrateProducts(s.products, s.settings) };
+  }
   const [products, settingsRows, orders] = await Promise.all([
     sb('products?select=*&order=sort.asc'),
     sb('settings?select=*&id=eq.1'),
     sb('orders?select=*&order=created_at.desc&limit=200'),
   ]);
+  const settings = mergeSettings(settingsRows?.[0]);
   return {
-    products: products?.length ? products : SEED_PRODUCTS,
-    settings: mergeSettings(settingsRows?.[0]),
+    products: hydrateProducts(products, settings),
+    settings,
     orders: orders || [],
   };
 }
 
 export async function upsertProduct(product) {
+  const plans = Array.isArray(product.plans) ? product.plans : [];
+  const licenceTerm = String(product.licence_term || '').trim();
+  const payload = { ...product, plans };
+  delete payload.licence_term;
+
   if (MODE === 'local') {
     const s = localRead();
+    const saveItem = { ...payload, licence_term: licenceTerm };
     const exists = s.products.some((p) => p.id === product.id);
-    localWrite({ ...s, products: exists ? s.products.map((p) => (p.id === product.id ? product : p)) : [...s.products, product] });
-    return product;
+    const nextSettings = {
+      ...s.settings,
+      site_content: {
+        ...(s.settings.site_content || {}),
+        product_plans: { ...(s.settings.site_content?.product_plans || {}), [product.id]: plans },
+        product_terms: { ...(s.settings.site_content?.product_terms || {}), [product.id]: licenceTerm },
+      },
+    };
+    localWrite({
+      ...s,
+      settings: nextSettings,
+      products: exists ? s.products.map((p) => (p.id === product.id ? saveItem : p)) : [...s.products, saveItem],
+    });
+    return saveItem;
   }
-  const [row] = await sb('products?on_conflict=id', {
-    method: 'POST',
-    headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
-    body: JSON.stringify(product),
-  });
+
+  // Persist optional metadata (licence_term + fallback product_plans if DB hasn't run SQL migration yet)
+  const savePlanAndTermToSettings = async (includePlansFallback) => {
+    const rows = await sb('settings?select=*&id=eq.1').catch(() => []);
+    const cur = mergeSettings(rows?.[0]);
+    const nextContent = {
+      ...(cur.site_content || {}),
+      product_terms: { ...(cur.site_content?.product_terms || {}), [product.id]: licenceTerm },
+    };
+    if (includePlansFallback) {
+      nextContent.product_plans = { ...(cur.site_content?.product_plans || {}), [product.id]: plans };
+    }
+    await sb('settings?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify({ ...cur, id: 1, site_content: nextContent }),
+    });
+  };
+
+  let row;
+  let usedPlansFallback = false;
+  try {
+    const resRows = await sb('products?on_conflict=id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify(payload),
+    });
+    row = resRows?.[0];
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (/column.*plans|PGRST204.*plans|track_stock|stock_quantity/i.test(msg)) {
+      const stripped = { ...payload };
+      if (/plans/i.test(msg)) {
+        delete stripped.plans;
+        usedPlansFallback = true;
+      }
+      if (/track_stock/i.test(msg)) delete stripped.track_stock;
+      if (/stock_quantity/i.test(msg)) delete stripped.stock_quantity;
+      const resRows = await sb('products?on_conflict=id', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+        body: JSON.stringify(stripped),
+      });
+      row = resRows?.[0];
+    } else {
+      throw err;
+    }
+  }
+
+  if (usedPlansFallback || licenceTerm) {
+    await savePlanAndTermToSettings(usedPlansFallback);
+  }
   emit();
-  return row;
+  return { ...(row || payload), plans, licence_term: licenceTerm };
 }
 
 export async function deleteProduct(id) {
@@ -277,7 +357,7 @@ export async function sendOrderEmail(order, settings) {
     },
     body: JSON.stringify({
       to_email: toEmail,
-      store_name: settings?.store_name || 'NovaKey Digital',
+      store_name: settings?.store_name || 'Octal Solution',
       dashboard_url: `${window.location.origin}${import.meta.env.BASE_URL}admin`,
       order_ref: order.ref || '',
       order_type: isQuote ? 'Quote Request' : 'New Order',
@@ -355,6 +435,31 @@ export async function adminSignIn(email, password) {
   }
 }
 
+export async function adminChangePassword(newPassword) {
+  if (MODE === 'local') {
+    return { ok: false, error: 'Password changes work in live Supabase mode. Local demo password is fixed.' };
+  }
+  if (!accessToken) {
+    return { ok: false, error: 'Please sign in again before changing your password.' };
+  }
+  const res = await fetchWithAuthRetry(() =>
+    fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: 'PUT',
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ password: newPassword }),
+    })
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    return { ok: false, error: data?.msg || data?.message || data?.error_description || 'Could not update password.' };
+  }
+  return { ok: true };
+}
+
 export function adminSignOut() {
   setAccessToken(null);
   refreshToken = null;
@@ -395,6 +500,8 @@ export async function uploadImage(file, folder = 'products') {
   }
 
   const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+  const mimeMap = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+  const contentType = file.type || mimeMap[ext] || 'application/octet-stream';
   const cleanFolder = String(folder || 'products').replace(/[^a-z0-9_-]/gi, '') || 'products';
   const path = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const res = await fetchWithAuthRetry(() =>
@@ -403,7 +510,7 @@ export async function uploadImage(file, folder = 'products') {
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
-        'Content-Type': file.type,
+        'Content-Type': contentType,
         'x-upsert': 'true',
       },
       body: file,

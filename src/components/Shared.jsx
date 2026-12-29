@@ -1,6 +1,21 @@
-import { MessageCircle, Mail, Instagram, Facebook, ShieldCheck, ArrowRight } from 'lucide-react';
+import { Mail, Instagram, Facebook, ShieldCheck, ArrowRight } from 'lucide-react';
 import { go, asset } from '../lib/hooks';
 import { getCategories, getContent } from '../lib/seed';
+
+export function WhatsAppIcon({ size = 18, className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.1.55 4.16 1.6 5.97L0 24l6.25-1.64a11.9 11.9 0 0 0 5.81 1.48h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.2-1.24-6.2-3.51-8.4ZM12.07 21.82h-.01a9.89 9.89 0 0 1-5.04-1.38l-.36-.22-3.71.97.99-3.62-.24-.37a9.9 9.9 0 0 1-1.52-5.24c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.13 1.03 7 2.9a9.83 9.83 0 0 1 2.9 7c0 5.46-4.44 9.9-9.92 9.9Zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z" />
+    </svg>
+  );
+}
 
 export function PageHead({ eyebrow, title, accent, lead, children }) {
   return (
@@ -53,7 +68,7 @@ export function MissingSoftware({ settings }) {
             <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">{c.missing_body}</p>
           </div>
           <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="relative inline-flex min-h-[46px] shrink-0 items-center gap-2 rounded-full bg-emerald-500 px-6 py-3.5 font-bold text-[#052e22] shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-            <MessageCircle size={18} /> {c.missing_cta}
+            <WhatsAppIcon size={18} /> {c.missing_cta}
           </a>
         </div>
       </div>
@@ -77,7 +92,7 @@ export function FinalCta({ settings }) {
                 {c.hero_primary_cta} <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
               </button>
               <a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-emerald-500 px-8 py-4 font-bold text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]">
-                <MessageCircle size={18} /> {c.hero_whatsapp_cta}
+                <WhatsAppIcon size={18} /> {c.hero_whatsapp_cta}
               </a>
             </div>
           </div>
@@ -107,9 +122,9 @@ export function Footer({ settings, products }) {
         <div>
           <div className="flex items-center gap-2.5">
             {settings.logo_url
-              ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[150px] object-contain" />
-              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] font-display text-lg font-extrabold text-[#070B14]">N</span>}
-            <span className="font-display text-lg font-extrabold text-white">{settings.store_name} <span className="text-accent-soft/85">{settings.store_suffix}</span></span>
+              ? <img src={asset(settings.logo_url)} alt={settings.store_name} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-auto max-w-[160px] object-contain" />
+              : <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-[#FDE68A] via-gold to-[#D97706] font-display text-lg font-extrabold text-[#070B14]">{String(settings.store_name || 'O').charAt(0)}</span>}
+            <span className="font-display text-lg font-extrabold text-white">{settings.store_name}{settings.store_suffix ? <span className="ml-1.5 text-accent-soft/85">{settings.store_suffix}</span> : null}</span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
             {content.footer_blurb}
@@ -125,7 +140,7 @@ export function Footer({ settings, products }) {
         <div>
           <h3 className="font-display text-sm font-bold uppercase tracking-wider text-white">Contact</h3>
           <ul className="mt-4 space-y-3 text-sm text-slate-400">
-            <li><a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-2 transition hover:text-white"><MessageCircle size={14} className="text-emerald-400" /> {settings.whatsapp_display}</a></li>
+            <li><a href={`https://wa.me/${settings.whatsapp}`} target="_blank" rel="noreferrer" className="inline-flex min-h-[44px] items-center gap-2 transition hover:text-white"><WhatsAppIcon size={15} className="text-emerald-400" /> {settings.whatsapp_display}</a></li>
             <li className="inline-flex items-center gap-2 break-all"><Mail size={14} className="text-accent-soft" /> {settings.email}</li>
             <li className="inline-flex items-center gap-2"><Instagram size={14} className="text-pink-400" /> {settings.instagram}</li>
             <li className="inline-flex items-center gap-2"><Facebook size={14} className="text-blue-400" /> {settings.facebook}</li>
@@ -135,7 +150,7 @@ export function Footer({ settings, products }) {
 
       <div className="border-t border-white/10">
         <div className="shell flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {settings.store_name} {settings.store_suffix}. Demo project.</p>
+          <p>© {new Date().getFullYear()} {settings.store_name}{settings.store_suffix ? ` ${settings.store_suffix}` : ''}. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
             <button onClick={() => go('/faq')} className="inline-flex min-h-[44px] min-w-[44px] items-center transition hover:text-accent-soft lg:min-h-0">Refund policy</button>
             <button onClick={() => go('/guides/download')} className="inline-flex min-h-[44px] min-w-[44px] items-center transition hover:text-accent-soft lg:min-h-0">Delivery guide</button>

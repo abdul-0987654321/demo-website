@@ -9,10 +9,12 @@ function readRoute() {
   const hash = window.location.hash || '';
   if (hash.startsWith('#/')) {
     const legacy = hash.slice(1);
-    const [clean, anchor] = legacy.split('#');
+    const [pathWithQ, anchor] = legacy.split('#');
+    const [clean, q = ''] = pathWithQ.split('?');
     return {
       path: clean || '/',
       parts: (clean || '/').split('/').filter(Boolean),
+      search: q ? `?${q}` : '',
       anchor: anchor || '',
     };
   }
@@ -25,6 +27,7 @@ function readRoute() {
   return {
     path: clean,
     parts: clean.split('/').filter(Boolean),
+    search: window.location.search || '',
     anchor,
   };
 }
@@ -46,10 +49,11 @@ export function useRoute() {
 }
 
 export function go(to) {
-  const [p, a] = to.split('#');
+  const [beforeHash, a = ''] = to.split('#');
+  const [p, q = ''] = beforeHash.split('?');
   const norm = p.startsWith('/') ? p : `/${p}`;
-  const targetUrl = `${ROUTE_BASE}${norm}${a ? `#${a}` : ''}` || '/';
-  if (window.location.pathname + window.location.hash !== targetUrl) {
+  const targetUrl = `${ROUTE_BASE}${norm}${q ? `?${q}` : ''}${a ? `#${a}` : ''}` || '/';
+  if (window.location.pathname + window.location.search + window.location.hash !== targetUrl) {
     window.history.pushState(null, '', targetUrl);
   }
   window.dispatchEvent(new Event(NAV_EVENT));

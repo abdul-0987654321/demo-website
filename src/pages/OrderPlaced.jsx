@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CheckCircle2, Copy, Check, MessageCircle, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, Copy, Check, ArrowLeft, AlertTriangle } from 'lucide-react';
+import { WhatsAppIcon } from '../components/Shared';
 import { go } from '../lib/hooks';
 
 function CopyRow({ label, value }) {
@@ -91,7 +92,7 @@ export default function OrderPlaced({ orderRef, orders, settings }) {
                 rel="noreferrer"
                 className="shimmer inline-flex min-h-[48px] flex-1 items-center justify-center gap-2.5 rounded-xl bg-emerald-500 px-6 py-4 font-display text-lg font-extrabold tracking-tight text-[#052e22] shadow-xl shadow-emerald-500/20 transition hover:bg-emerald-400 active:scale-[.98]"
               >
-                <MessageCircle size={20} /> {settings.whatsapp_display}
+                <WhatsAppIcon size={20} /> {settings.whatsapp_display}
               </a>
               <button onClick={() => go('/products')} className="min-h-[48px] rounded-xl bg-white/8 px-6 py-4 font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14 hover:ring-white/25">Keep shopping</button>
             </div>

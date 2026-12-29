@@ -26,12 +26,14 @@ import {
   ChevronDown,
   Mail,
   Send,
+  Layers,
+  KeyRound,
 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
 import { go, useBodyLock, useCounter, cardSpotlight } from '../lib/hooks';
-import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, sendOrderEmail, adminSignIn, adminSignOut, restoreSession, onAuthExpired, MODE } from '../lib/db';
-import { getCategories, getContent, getTeam, DEFAULT_CONTENT } from '../lib/seed';
+import { upsertProduct, deleteProduct, saveSettings, updateOrderStatus, sendOrderEmail, adminSignIn, adminSignOut, adminChangePassword, restoreSession, onAuthExpired, MODE } from '../lib/db';
+import { getCategories, getContent, getTeam, DEFAULT_CONTENT, DEFAULT_TEAM, isOutOfStock, getProductPlans, formatLicenceTerm } from '../lib/seed';
 
 const FIELD = 'w-full rounded-lg border border-white/12 bg-white/[.04] px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-accent-soft/50';
 const LABEL = 'mb-1 block text-[11px] font-semibold uppercase tracking-wider text-slate-400';
@@ -49,9 +51,9 @@ const uniqueSlug = (s, existing = []) => {
 
 const blank = () => ({
   id: '', name: '', category: 'creative', tagline: '', description: '',
-  price: 1000, compare_at: 2000, unit: '/year', delivery: 'Licence key',
+  price: 1000, compare_at: 2000, unit: '/month', licence_term: '', delivery: 'Licence key',
   badge: '', featured: false, best_seller: false, image_url: '',
-  features: [], stock: 'In stock', sort: 99, track_stock: false, stock_quantity: 0,
+  features: [], plans: [], stock: 'In stock', sort: 99, track_stock: false, stock_quantity: 0,
 });
 
 /* ---------------- dashboard stat card ---------------- */
@@ -226,10 +228,20 @@ const FORM_STEPS = [
 ];
 
 function ProductFormModal({ value, categories, existingIds, onAddCategory, onSave, onCancel }) {
-  const [p, setP] = useState(value);
+  const [p, setP] = useState(() => ({
+    ...value,
+    plans: Array.isArray(value.plans)
+      ? value.plans.map((pl, idx) => ({
+          ...pl,
+          id: pl.id || `plan-${idx + 1}`,
+          featuresText: Array.isArray(pl.features) ? pl.features.join('\n') : (pl.featuresText || ''),
+        }))
+      : [],
+  }));
   const [featuresText, setFeaturesText] = useState(() => (value.features || []).join('\n'));
   const [step, setStep] = useState(1);
   const [busy, setBusy] = useState(false);
+  const [imgBusy, setImgBusy] = useState(false);
   const [error, setError] = useState('');
   const [newCatOpen, setNewCatOpen] = useState(false);
   const [newCatLabel, setNewCatLabel] = useState('');
@@ -308,14 +320,30 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
     setBusy(true);
     try {
       const parsedFeatures = featuresText.split('\n').map((s) => s.trim()).filter(Boolean);
+      const parsedPlans = (p.plans || [])
+        .filter((pl) => String(pl.name || '').trim())
+        .map((pl, idx) => ({
+          id: pl.id || slug(pl.name) || `plan-${idx + 1}`,
+          name: String(pl.name).trim(),
+          badge: String(pl.badge || '').trim(),
+          price: Number(pl.price) || 0,
+          compare_at: Number(pl.compare_at) || 0,
+          unit: String(pl.unit ?? p.unit ?? '').trim(),
+          licence_term: String(pl.licence_term || '').trim(),
+          delivery: String(pl.delivery || '').trim(),
+          features: String(pl.featuresText || '').split('\n').map((s) => s.trim()).filter(Boolean),
+        }));
       await onSave({
         ...p,
         name: p.name.trim(),
         id: p.id || uniqueSlug(p.name, existingIds),
         features: parsedFeatures,
+        plans: parsedPlans,
+        licence_term: String(p.licence_term || '').trim(),
         price: Number(p.price) || 0,
         compare_at: Number(p.compare_at) || 0,
         sort: Number(p.sort) || 99,
+        stock: p.stock || 'In stock',
         track_stock: Boolean(p.track_stock),
         stock_quantity: Math.max(0, Math.floor(Number(p.stock_quantity) || 0)),
       });
@@ -325,6 +353,9 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
     }
   };
 
+  const stockMode = p.track_stock ? 'limited' : (isOutOfStock(p) ? 'out' : 'in');
+  const setPlan = (idx, patch) => set('plans', (p.plans || []).map((pl, j) => (j === idx ? { ...pl, ...patch } : pl)));
+
   return (
     <div
       role="dialog"
@@ -333,13 +364,16 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
       <div
-        onClick={() => { if (!busy) onCancel(); }}
+        onClick={() => { if (!busy && !imgBusy) onCancel(); }}
         className="fade-in absolute inset-0 bg-[#070B14]/82 backdrop-blur-sm"
       />
 
       <form
         noValidate
         onSubmit={handleSubmit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && step === 3) e.preventDefault();
+        }}
         onClick={(e) => e.stopPropagation()}
         className="sheet-up glass relative flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden border border-white/15 bg-[#0B1220]/98 shadow-2xl"
       >
@@ -536,9 +570,36 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
               </label>
 
               <label>
-                <span className={LABEL}>Unit</span>
-                <input className={FIELD} value={p.unit || ''} onChange={(e) => set('unit', e.target.value)} placeholder="/year or lifetime" />
-                <span className={HELP}>How the licence is sold — for example /year, /month or lifetime. This appears next to the price.</span>
+                <span className={LABEL}>Unit (e.g. /month, /year, lifetime)</span>
+                <input className={FIELD} value={p.unit || ''} onChange={(e) => set('unit', e.target.value)} placeholder="/month, /year or lifetime" />
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {[
+                    ['Monthly', '/month'],
+                    ['3 Months', '/3 months'],
+                    ['Yearly', '/year'],
+                    ['Lifetime', 'lifetime'],
+                  ].map(([lbl, val]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => set('unit', val)}
+                      className={`rounded-md px-2 py-1 text-[11px] font-semibold ring-1 transition ${p.unit === val ? 'bg-accent/25 text-white ring-accent-soft/50' : 'bg-white/5 text-slate-400 ring-white/10 hover:text-white'}`}
+                    >
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              </label>
+
+              <label>
+                <span className={LABEL}>Licence term label (optional)</span>
+                <input
+                  className={FIELD}
+                  value={p.licence_term || ''}
+                  onChange={(e) => set('licence_term', e.target.value)}
+                  placeholder={`Auto: ${formatLicenceTerm(p.unit)}`}
+                />
+                <span className={HELP}>Shows automatically from Unit (e.g. /month → Monthly), or type a custom label like &quot;3 Months&quot;.</span>
               </label>
 
               <label>
@@ -560,21 +621,44 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
                 <span className={HELP}>Lower numbers appear first in the catalog.</span>
               </label>
 
+              {/* Availability & Stock Control */}
               <div className="rounded-xl border border-white/10 bg-white/[.02] p-4 sm:col-span-2">
-                <label className="flex min-h-[44px] items-start gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={!!p.track_stock}
-                    onChange={(e) => set('track_stock', e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
-                  />
-                  <span>
-                    <span className="block text-sm font-semibold text-white">Track stock for this product</span>
-                    <span className={HELP}>Turn this on for limited items. The quantity counts down automatically as orders come in. Leave it off for digital licences you can sell any number of.</span>
-                  </span>
-                </label>
+                <span className={LABEL}>Availability</span>
+                <div className="mt-2 grid grid-cols-3 gap-2">
+                  {[
+                    ['in', 'In stock'],
+                    ['out', 'Out of stock'],
+                    ['limited', 'Limited qty'],
+                  ].map(([mode, lbl]) => {
+                    const active = stockMode === mode;
+                    const activeStyle = mode === 'out'
+                      ? 'border-rose-500/60 bg-rose-500/15 text-rose-200'
+                      : 'border-accent-soft/60 bg-accent/18 text-white';
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => {
+                          if (mode === 'in') setP((x) => ({ ...x, stock: 'In stock', track_stock: false }));
+                          else if (mode === 'out') setP((x) => ({ ...x, stock: 'Out of stock', track_stock: false }));
+                          else setP((x) => ({ ...x, stock: 'In stock', track_stock: true }));
+                        }}
+                        className={`min-h-[40px] rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${active ? activeStyle : 'border-white/10 bg-white/[.03] text-slate-400 hover:text-white'}`}
+                      >
+                        {lbl}
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className={HELP}>
+                  {stockMode === 'out'
+                    ? 'Product appears greyed out with a red Out of stock badge and cannot be ordered.'
+                    : stockMode === 'limited'
+                      ? 'Quantity counts down automatically as orders are placed. Reaching 0 marks it Out of stock.'
+                      : 'Unlimited digital stock — customers can always order.'}
+                </span>
 
-                {!!p.track_stock && (
+                {stockMode === 'limited' && (
                   <label className="mt-4 block border-t border-white/10 pt-4">
                     <span className={LABEL}>Quantity in stock</span>
                     <input
@@ -588,12 +672,82 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
                   </label>
                 )}
               </div>
+
+              {/* Packages / Variants Builder */}
+              <div className="rounded-xl border border-accent-soft/20 bg-accent/[.04] p-4 sm:col-span-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-white">
+                      <Layers size={14} className="text-accent-soft" /> Packages / Variants (optional)
+                    </span>
+                    <p className="mt-0.5 text-xs text-slate-400">Add multiple plans (e.g. Standard, Individual, Pro or 1 Month / 3 Months / Yearly) inside this single product.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => set('plans', [
+                      ...(p.plans || []),
+                      {
+                        id: `plan-${Date.now().toString(36)}`,
+                        name: '',
+                        badge: '',
+                        price: p.price || 1000,
+                        compare_at: p.compare_at || 0,
+                        unit: p.unit || '/month',
+                        licence_term: '',
+                        delivery: '',
+                        featuresText: '',
+                      },
+                    ])}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/16"
+                  >
+                    <Plus size={14} /> Add plan
+                  </button>
+                </div>
+
+                {!!(p.plans || []).length && (
+                  <div className="mt-4 space-y-3">
+                    {(p.plans || []).map((pl, idx) => (
+                      <div key={pl.id || idx} className="rounded-xl border border-white/10 bg-[#070B14]/65 p-3.5 space-y-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-accent-soft">Plan #{idx + 1}</span>
+                          <button
+                            type="button"
+                            onClick={() => set('plans', (p.plans || []).filter((_, j) => j !== idx))}
+                            aria-label="Remove plan"
+                            className="grid h-8 w-8 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                        <div className="grid gap-2.5 sm:grid-cols-2">
+                          <label><span className={LABEL}>Plan name *</span><input className={FIELD} value={pl.name || ''} placeholder="e.g. Standard / 1 Month / Pro" onChange={(e) => setPlan(idx, { name: e.target.value })} /></label>
+                          <label><span className={LABEL}>Badge (optional)</span><input className={FIELD} value={pl.badge || ''} placeholder="e.g. Popular" onChange={(e) => setPlan(idx, { badge: e.target.value })} /></label>
+                          <label><span className={LABEL}>Price</span><input className={FIELD} type="number" min="0" value={pl.price} onChange={(e) => setPlan(idx, { price: e.target.value })} /></label>
+                          <label><span className={LABEL}>Compare-at</span><input className={FIELD} type="number" min="0" value={pl.compare_at} onChange={(e) => setPlan(idx, { compare_at: e.target.value })} /></label>
+                          <label><span className={LABEL}>Unit</span><input className={FIELD} value={pl.unit ?? ''} placeholder="/month or /year" onChange={(e) => setPlan(idx, { unit: e.target.value })} /></label>
+                          <label>
+                            <span className={LABEL}>Delivery override (optional)</span>
+                            <select className={FIELD} value={pl.delivery || ''} onChange={(e) => setPlan(idx, { delivery: e.target.value })}>
+                              <option value="" className="bg-[#0B1220]">Use main product delivery</option>
+                              {['Licence key', 'Own Email activation', 'Ready account', 'Mixed delivery'].map((d) => <option key={d} value={d} className="bg-[#0B1220]">{d}</option>)}
+                            </select>
+                          </label>
+                        </div>
+                        <label className="block">
+                          <span className={LABEL}>Plan-specific features (one per line, leave empty to use main product features)</span>
+                          <textarea className={`${FIELD} min-h-16 resize-y`} value={pl.featuresText || ''} onChange={(e) => setPlan(idx, { featuresText: e.target.value })} placeholder={'All 20+ apps\nOwn email invite'} />
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
           {step === 3 && (
             <div className="grid gap-5">
-              <ImageUpload value={p.image_url} onChange={(url) => set('image_url', url)} label="Product image" />
+              <ImageUpload value={p.image_url} onBusyChange={setImgBusy} onChange={(url) => set('image_url', url)} label="Product image" />
 
               <label>
                 <span className={LABEL}>Features (one per line)</span>
@@ -660,10 +814,10 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
           ) : (
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy || imgBusy}
               className="accent-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-70"
             >
-              {busy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Save product
+              {busy || imgBusy ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} {imgBusy ? 'Uploading image…' : 'Save product'}
             </button>
           )}
         </div>
@@ -723,6 +877,9 @@ export default function Admin({ products, settings, orders }) {
   const [busy, setBusy] = useState(false);
   const [openAcc, setOpenAcc] = useState(null);
   const [testMailState, setTestMailState] = useState({ sending: false, ok: false, msg: '' });
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwState, setPwState] = useState({ saving: false, ok: false, msg: '' });
 
   useEffect(() => {
     const token = restoreSession();
@@ -750,7 +907,7 @@ export default function Admin({ products, settings, orders }) {
     const revenue = orders
       .filter((o) => o.status === 'Delivered' && !o.is_quote)
       .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
-    const outOfStock = products.filter((p) => Boolean(p.track_stock) && Math.max(0, Number(p.stock_quantity) || 0) === 0).length;
+    const outOfStock = products.filter((p) => isOutOfStock(p)).length;
     return { totalOrders, awaiting, delivered, revenue, totalProducts: products.length, outOfStock };
   }, [orders, products]);
 
@@ -931,32 +1088,54 @@ export default function Admin({ products, settings, orders }) {
                 {products.map((p) => {
                   const tracked = Boolean(p.track_stock);
                   const stockQty = Math.max(0, Number(p.stock_quantity) || 0);
-                  const stockTone = stockQty === 0
-                    ? 'bg-rose-500/15 text-rose-300 ring-rose-400/30'
+                  const oos = isOutOfStock(p);
+                  const planCount = getProductPlans(p).length;
+                  const stockTone = oos
+                    ? 'bg-rose-500/20 text-rose-300 ring-rose-400/35'
                     : stockQty <= 5
                       ? 'bg-warm/15 text-warm-soft ring-warm/30'
                       : 'bg-white/8 text-slate-300 ring-white/12';
 
                   return (
-                    <div key={p.id} className="glass relative flex flex-wrap items-center gap-4 p-4">
+                    <div key={p.id} className={`glass relative flex flex-wrap items-center gap-4 p-4 ${oos ? 'opacity-75' : ''}`}>
                       <ProductImage src={p.image_url} name={p.name} size={44} />
                       <div className="min-w-[180px] flex-1">
                         <p className="font-display text-sm font-bold text-white">
                           {p.name}
                           {p.featured && <span className="ml-2 rounded bg-accent/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-accent-soft">Featured</span>}
                           {p.best_seller && <span className="ml-1.5 rounded bg-violet-400/15 px-1.5 py-0.5 text-[9px] font-bold uppercase text-violet-300">Best seller</span>}
+                          {planCount > 0 && <span className="ml-1.5 rounded bg-white/10 px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-300">{planCount} plans</span>}
                         </p>
                         <p className="text-xs text-slate-500">{categories.find((c) => c.id === p.category)?.label ?? p.category} · {p.delivery}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2.5">
-                        {tracked && (
+                        {oos ? (
+                          <span className="rounded-full bg-rose-500/20 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-500/40">
+                            Out of stock
+                          </span>
+                        ) : tracked ? (
                           <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ${stockTone}`}>
                             {stockQty} left
                           </span>
-                        )}
+                        ) : null}
                         <p className="font-display text-sm font-extrabold text-white">{settings.currency} {Number(p.price).toLocaleString('en-US')}<span className="ml-1 text-[11px] font-normal text-slate-500">{p.unit}</span></p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => run(
+                            () => upsertProduct({ ...p, stock: oos ? 'In stock' : 'Out of stock', track_stock: false }),
+                            oos ? `${p.name} marked In stock.` : `${p.name} marked Out of stock.`
+                          )}
+                          className={`min-h-[44px] rounded-lg px-3 py-2 text-xs font-semibold ring-1 transition ${
+                            oos
+                              ? 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30 hover:bg-emerald-500/25'
+                              : 'bg-rose-500/12 text-rose-300 ring-rose-400/25 hover:bg-rose-500/22'
+                          }`}
+                        >
+                          {oos ? 'Mark In stock' : 'Mark Out of stock'}
+                        </button>
                         <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
                         <button
                           disabled={busy}
@@ -1380,16 +1559,25 @@ export default function Admin({ products, settings, orders }) {
                         <p className="text-xs text-slate-400">Founder, CEO, and Manager profiles on the About page.</p>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setDraft((d) => ({
-                        ...d,
-                        about_team: [...getTeam(d), { id: `member-${Date.now()}`, name: '', role: '', bio: '', image_url: '' }],
-                      }))}
-                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/8 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
-                    >
-                      <Plus size={14} /> Add member
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setDraft((d) => ({ ...d, about_team: DEFAULT_TEAM }))}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/6 px-3.5 py-2 text-xs font-semibold text-slate-300 ring-1 ring-white/10 transition hover:bg-white/12 hover:text-white"
+                      >
+                        Load 3 roles (Founder, CEO, Ops)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDraft((d) => ({
+                          ...d,
+                          about_team: [...getTeam(d), { id: `member-${Date.now()}`, name: '', role: '', bio: '', image_url: '' }],
+                        }))}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-white/8 px-3.5 py-2 text-xs font-semibold text-white ring-1 ring-white/12 transition hover:bg-white/14"
+                      >
+                        <Plus size={14} /> Add member
+                      </button>
+                    </div>
                   </div>
 
                   <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -1404,14 +1592,42 @@ export default function Admin({ products, settings, orders }) {
                       <div key={m.id || idx} className="rounded-xl border border-white/10 bg-white/[.03] p-4 space-y-3">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Member #{idx + 1}</span>
-                          <button
-                            type="button"
-                            onClick={() => setDraft((d) => ({ ...d, about_team: getTeam(d).filter((_, j) => j !== idx) }))}
-                            aria-label="Remove team member"
-                            className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
-                          >
-                            <Trash2 size={14} />
-                          </button>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={idx === 0}
+                              aria-label="Move member earlier"
+                              onClick={() => setDraft((d) => {
+                                const list = [...getTeam(d)];
+                                [list[idx - 1], list[idx]] = [list[idx], list[idx - 1]];
+                                return { ...d, about_team: list };
+                              })}
+                              className="grid h-9 w-9 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/10 transition hover:bg-white/12 disabled:opacity-30"
+                            >
+                              <ArrowLeft size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={idx === draftTeam.length - 1}
+                              aria-label="Move member later"
+                              onClick={() => setDraft((d) => {
+                                const list = [...getTeam(d)];
+                                [list[idx], list[idx + 1]] = [list[idx + 1], list[idx]];
+                                return { ...d, about_team: list };
+                              })}
+                              className="grid h-9 w-9 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/10 transition hover:bg-white/12 disabled:opacity-30"
+                            >
+                              <ArrowRight size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDraft((d) => ({ ...d, about_team: getTeam(d).filter((_, j) => j !== idx) }))}
+                              aria-label="Remove team member"
+                              className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
                         <ImageUpload
                           value={m.image_url}
@@ -1554,6 +1770,64 @@ export default function Admin({ products, settings, orders }) {
                 )}
               </div>
 
+              {/* Change Admin Password */}
+              <div className="mt-6 rounded-2xl border border-white/12 bg-white/[.03] p-5">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-slate-200 ring-1 ring-white/15">
+                    <KeyRound size={16} />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-white">Change Admin Password</h3>
+                    <p className="text-xs text-slate-400">Update your admin login password directly (stored in Supabase Authentication).</p>
+                  </div>
+                </div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                  <label>
+                    <span className={LABEL}>New password (min 6 chars)</span>
+                    <input type="password" className={FIELD} value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder="New password" autoComplete="new-password" />
+                  </label>
+                  <label>
+                    <span className={LABEL}>Confirm new password</span>
+                    <input type="password" className={FIELD} value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} placeholder="Confirm password" autoComplete="new-password" />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={pwState.saving}
+                    onClick={async () => {
+                      if (newPw.length < 6) {
+                        setPwState({ saving: false, ok: false, msg: 'Password must be at least 6 characters.' });
+                        return;
+                      }
+                      if (newPw !== confirmPw) {
+                        setPwState({ saving: false, ok: false, msg: 'Passwords do not match.' });
+                        return;
+                      }
+                      setPwState({ saving: true, ok: false, msg: '' });
+                      try {
+                        const res = await adminChangePassword(newPw);
+                        if (res.ok) {
+                          setNewPw('');
+                          setConfirmPw('');
+                          setPwState({ saving: false, ok: true, msg: 'Admin password updated! Use your new password next time you sign in.' });
+                        } else {
+                          setPwState({ saving: false, ok: false, msg: res.error || 'Could not update password.' });
+                        }
+                      } catch (err) {
+                        setPwState({ saving: false, ok: false, msg: err?.message || 'Could not update password.' });
+                      }
+                    }}
+                    className="min-h-[42px] rounded-xl bg-white/10 px-4 py-2.5 text-xs font-bold text-white ring-1 ring-white/15 transition hover:bg-white/16 disabled:opacity-60"
+                  >
+                    {pwState.saving ? 'Updating…' : 'Update password'}
+                  </button>
+                </div>
+                {pwState.msg && (
+                  <p className={`mt-3 rounded-xl px-3.5 py-2 text-xs ring-1 ${pwState.ok ? 'bg-success/10 text-success ring-success/25' : 'bg-rose-500/10 text-rose-300 ring-rose-400/25'}`}>
+                    {pwState.msg}
+                  </p>
+                )}
+              </div>
+
               <h3 className="mt-7 font-display text-sm font-extrabold uppercase tracking-wider text-white">Payment accounts</h3>
               <p className="mt-1 text-xs text-slate-500">Shown to the customer after checkout.</p>
               <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -1580,7 +1854,7 @@ export default function Admin({ products, settings, orders }) {
 
       {editing && (
         <ProductFormModal
-          key={editing.id || 'new'}
+          key={editing.id || editing._draftKey || 'new'}
           value={editing}
           categories={categories}
           existingIds={products.map((x) => x.id)}
