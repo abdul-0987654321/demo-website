@@ -28,6 +28,8 @@ import {
   Send,
   Layers,
   KeyRound,
+  Search as SearchIcon,
+  HelpCircle,
 } from 'lucide-react';
 import ProductImage from '../components/ProductImage';
 import ImageUpload from '../components/ImageUpload';
@@ -222,9 +224,9 @@ function OrdersChart({ orders }) {
 
 /* ---------------- 3-step centered product modal ---------------- */
 const FORM_STEPS = [
-  { id: 1, title: 'Basics', short: 'Basics' },
-  { id: 2, title: 'Pricing and delivery', short: 'Pricing' },
-  { id: 3, title: 'Image and visibility', short: 'Media' },
+  { id: 1, title: 'Product info', short: 'Info', hint: 'Enter the product name, short summary, full details, and pick or create a category.' },
+  { id: 2, title: 'Price, stock & plans', short: 'Pricing', hint: 'Set the price, pick Monthly / Yearly / Lifetime, set stock, or add multiple plans.' },
+  { id: 3, title: 'Photo & highlights', short: 'Photo', hint: 'Upload your product photo or logo, list bullet highlights, then save.' },
 ];
 
 function ProductFormModal({ value, categories, existingIds, onAddCategory, onSave, onCancel }) {
@@ -457,6 +459,9 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
 
         {/* Scrollable Step Body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+          <p className="mb-4 rounded-xl border border-white/10 bg-white/[.03] px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">
+            {FORM_STEPS[step - 1].hint}
+          </p>
           {step === 1 && (
             <div className="grid gap-4">
               <label>
@@ -564,9 +569,9 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
               </label>
 
               <label>
-                <span className={LABEL}>Compare-at price</span>
+                <span className={LABEL}>Old / Original price (crossed out)</span>
                 <input className={FIELD} type="number" min="0" value={p.compare_at} onChange={(e) => set('compare_at', e.target.value)} />
-                <span className={HELP}>The old or list price, shown crossed out to display the discount. Leave as 0 to hide it.</span>
+                <span className={HELP}>Shown crossed out to display the discount. Leave as 0 to hide it.</span>
               </label>
 
               <label>
@@ -603,22 +608,22 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
               </label>
 
               <label>
-                <span className={LABEL}>Delivery</span>
+                <span className={LABEL}>How customer receives it</span>
                 <select className={FIELD} value={p.delivery} onChange={(e) => set('delivery', e.target.value)}>
                   {['Licence key', 'Own Email activation', 'Ready account', 'Mixed delivery'].map((d) => <option key={d} value={d} className="bg-[#0B1220]">{d}</option>)}
                 </select>
               </label>
 
               <label>
-                <span className={LABEL}>Badge (optional)</span>
+                <span className={LABEL}>Tag on card (optional)</span>
                 <input className={FIELD} value={p.badge || ''} onChange={(e) => set('badge', e.target.value)} placeholder="Best seller" />
-                <span className={HELP}>Small label shown on the product card, for example Best seller. Leave empty for none.</span>
+                <span className={HELP}>Small badge shown at top of card, e.g. Best seller. Leave blank for none.</span>
               </label>
 
               <label className="sm:col-span-2">
-                <span className={LABEL}>Sort order</span>
+                <span className={LABEL}>Display position</span>
                 <input className={FIELD} type="number" value={p.sort} onChange={(e) => set('sort', e.target.value)} />
-                <span className={HELP}>Lower numbers appear first in the catalog.</span>
+                <span className={HELP}>Lower numbers show first (1 shows before 2).</span>
               </label>
 
               {/* Availability & Stock Control */}
@@ -880,6 +885,9 @@ export default function Admin({ products, settings, orders }) {
   const [newPw, setNewPw] = useState('');
   const [confirmPw, setConfirmPw] = useState('');
   const [pwState, setPwState] = useState({ saving: false, ok: false, msg: '' });
+  const [prodQuery, setProdQuery] = useState('');
+  const [orderFilter, setOrderFilter] = useState('All');
+  const [guideOpen, setGuideOpen] = useState(false);
 
   useEffect(() => {
     const token = restoreSession();
@@ -1037,16 +1045,25 @@ export default function Admin({ products, settings, orders }) {
               </h1>
             </div>
             <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
-              <Database size={12} /> {MODE === 'supabase' ? 'Connected to Supabase' : 'Local storage — add Supabase keys to go live'}
+              <Database size={12} /> {MODE === 'supabase' ? 'Live store — changes update your website automatically' : 'Local browser mode (demo)'}
             </p>
           </div>
 
-          <button
-            onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"
-          >
-            <LogOut size={15} /> Sign out
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGuideOpen((v) => !v)}
+              className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-semibold ring-1 transition ${guideOpen ? 'bg-accent/20 text-white ring-accent-soft/45' : 'bg-white/6 text-slate-300 ring-white/12 hover:bg-white/12 hover:text-white'}`}
+            >
+              <HelpCircle size={15} /> How to use
+            </button>
+            <button
+              onClick={() => { adminSignOut(); sessionStorage.removeItem(SESSION); setAuthed(false); setPw(''); setEmail(''); }}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"
+            >
+              <LogOut size={15} /> Sign out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1059,6 +1076,15 @@ export default function Admin({ products, settings, orders }) {
               </button>
             ))}
           </div>
+
+          {guideOpen && (
+            <div className="mt-4 grid gap-3 rounded-2xl border border-accent-soft/25 bg-accent/[.06] p-4 text-xs leading-relaxed text-slate-300 sm:grid-cols-2 lg:grid-cols-4">
+              <div><p className="font-bold text-white">1. Products & Plans</p><p className="mt-1 text-slate-400">Click <strong>Add product</strong> for a 3-step form. Add multiple plans (like 1 Month / Pro) inside Step 2, or tap <strong>Mark Out of stock</strong> to pause sales.</p></div>
+              <div><p className="font-bold text-white">2. Orders</p><p className="mt-1 text-slate-400">Filter pending orders, update status to <strong>Delivered</strong> after payment, and reply on WhatsApp in one tap.</p></div>
+              <div><p className="font-bold text-white">3. Site Content</p><p className="mt-1 text-slate-400">Click any section tag to open it, edit text, FAQs, Reviews, or Meet the Team (Founder, CEO, Ops), then click <strong>Save site content</strong>.</p></div>
+              <div><p className="font-bold text-white">4. Settings & Password</p><p className="mt-1 text-slate-400">Upload your store logo, change your Order Alert Email anytime, edit payment accounts, or update your admin password.</p></div>
+            </div>
+          )}
 
           {flash && <p className="mt-4 rounded-xl bg-success/10 px-4 py-2.5 text-sm text-success ring-1 ring-success/20">{flash}</p>}
 
@@ -1077,15 +1103,28 @@ export default function Admin({ products, settings, orders }) {
               {/* 14-day Orders Inline SVG Bar Chart */}
               <OrdersChart orders={orders} />
 
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-base font-extrabold text-white">Catalog</h2>
-                <button onClick={() => setEditing(blank())} className="accent-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98]">
-                  <Plus size={16} /> Add product
-                </button>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <h2 className="font-display text-base font-extrabold text-white">Catalog ({products.length})</h2>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+                  <div className="relative">
+                    <SearchIcon size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                    <input
+                      value={prodQuery}
+                      onChange={(e) => setProdQuery(e.target.value)}
+                      placeholder="Search products…"
+                      className="min-h-[44px] w-full rounded-xl border border-white/12 bg-white/[.04] pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-accent-soft/50 sm:w-56"
+                    />
+                  </div>
+                  <button onClick={() => setEditing(blank())} className="accent-glow inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98]">
+                    <Plus size={16} /> Add product
+                  </button>
+                </div>
               </div>
 
               <div className="grid gap-3">
-                {products.map((p) => {
+                {products
+                  .filter((p) => !prodQuery.trim() || `${p.name} ${p.category} ${p.tagline}`.toLowerCase().includes(prodQuery.trim().toLowerCase()))
+                  .map((p) => {
                   const tracked = Boolean(p.track_stock);
                   const stockQty = Math.max(0, Number(p.stock_quantity) || 0);
                   const oos = isOutOfStock(p);
@@ -1152,9 +1191,31 @@ export default function Admin({ products, settings, orders }) {
           )}
 
           {tab === 'orders' && (
-            <div className="mt-6 grid gap-3">
-              {!orders.length && <p className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-500">No orders yet.</p>}
-              {orders.map((o) => (
+            <div className="mt-6 space-y-4">
+              <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                {['All', 'Awaiting payment', 'Payment received', 'Delivered', 'Cancelled'].map((status) => {
+                  const count = status === 'All' ? orders.length : orders.filter((o) => o.status === status).length;
+                  const active = orderFilter === status;
+                  return (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setOrderFilter(status)}
+                      className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${active ? 'bg-accent text-white' : 'bg-white/5 text-slate-300 ring-1 ring-white/10 hover:bg-white/10 hover:text-white'}`}
+                    >
+                      {status} <span className="opacity-70">({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid gap-3">
+                {!orders.filter((o) => orderFilter === 'All' || o.status === orderFilter).length && (
+                  <p className="rounded-2xl border border-dashed border-white/15 p-10 text-center text-slate-500">No orders in this filter.</p>
+                )}
+                {orders
+                  .filter((o) => orderFilter === 'All' || o.status === orderFilter)
+                  .map((o) => (
                 <div key={o.ref} className="glass relative p-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="font-mono text-sm font-bold text-accent-soft">{o.ref}</p>
@@ -1175,7 +1236,8 @@ export default function Admin({ products, settings, orders }) {
                   {o.notes && <p className="mt-2 rounded-lg bg-white/4 px-3 py-2 text-xs text-slate-400">{o.notes}</p>}
                   <a href={`https://wa.me/${String(o.customer_whatsapp).replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-xs font-semibold text-emerald-400 hover:text-emerald-300">Message customer on WhatsApp →</a>
                 </div>
-              ))}
+                ))}
+              </div>
             </div>
           )}
 
@@ -1199,7 +1261,7 @@ export default function Admin({ products, settings, orders }) {
               className="mt-6 space-y-3"
             >
               <p className="text-xs text-slate-400">
-                Click any section tag below to expand and edit its content, then click <span className="font-semibold text-white">Save site content</span> at the bottom.
+                Tap any section below to expand and edit it, then click <span className="font-semibold text-white">Save site content</span> at the bottom to publish your changes.
               </p>
 
               {/* 1. Hero & Trust Stats */}
@@ -1307,31 +1369,31 @@ export default function Admin({ products, settings, orders }) {
               {/* 3. Section Headings */}
               <Accordion
                 title="Section Headings & Copy"
-                subtitle="Eyebrows, titles, gradient accent words, and subtitles for Home sections"
+                subtitle="Small labels, headings, highlighted words, and subtitles for Home sections"
                 open={openAcc === 'headings'}
                 onToggle={() => toggleAcc('headings')}
               >
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <label><span className={LABEL}>Featured eyebrow</span><input className={FIELD} value={draftContent.featured_eyebrow} onChange={(e) => setContent('featured_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Featured small label</span><input className={FIELD} value={draftContent.featured_eyebrow} onChange={(e) => setContent('featured_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>Featured title</span><input className={FIELD} value={draftContent.featured_title} onChange={(e) => setContent('featured_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Featured gradient word</span><input className={FIELD} value={draftContent.featured_accent} onChange={(e) => setContent('featured_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Featured highlighted word</span><input className={FIELD} value={draftContent.featured_accent} onChange={(e) => setContent('featured_accent', e.target.value)} /></label>
                   <label className="sm:col-span-2 lg:col-span-3"><span className={LABEL}>Featured subtitle</span><input className={FIELD} value={draftContent.featured_lead} onChange={(e) => setContent('featured_lead', e.target.value)} /></label>
 
-                  <label><span className={LABEL}>Categories eyebrow</span><input className={FIELD} value={draftContent.categories_eyebrow} onChange={(e) => setContent('categories_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Categories small label</span><input className={FIELD} value={draftContent.categories_eyebrow} onChange={(e) => setContent('categories_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>Categories title</span><input className={FIELD} value={draftContent.categories_title} onChange={(e) => setContent('categories_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Categories gradient word</span><input className={FIELD} value={draftContent.categories_accent} onChange={(e) => setContent('categories_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Categories highlighted word</span><input className={FIELD} value={draftContent.categories_accent} onChange={(e) => setContent('categories_accent', e.target.value)} /></label>
                   <label className="sm:col-span-2 lg:col-span-3"><span className={LABEL}>Categories subtitle</span><input className={FIELD} value={draftContent.categories_lead} onChange={(e) => setContent('categories_lead', e.target.value)} /></label>
 
-                  <label><span className={LABEL}>Best sellers eyebrow</span><input className={FIELD} value={draftContent.best_eyebrow} onChange={(e) => setContent('best_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Best sellers small label</span><input className={FIELD} value={draftContent.best_eyebrow} onChange={(e) => setContent('best_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>Best sellers title</span><input className={FIELD} value={draftContent.best_title} onChange={(e) => setContent('best_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Best sellers gradient word</span><input className={FIELD} value={draftContent.best_accent} onChange={(e) => setContent('best_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Best sellers highlighted word</span><input className={FIELD} value={draftContent.best_accent} onChange={(e) => setContent('best_accent', e.target.value)} /></label>
 
                   <label><span className={LABEL}>Comparison title</span><input className={FIELD} value={draftContent.comparison_title} onChange={(e) => setContent('comparison_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Comparison gradient word</span><input className={FIELD} value={draftContent.comparison_accent} onChange={(e) => setContent('comparison_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Comparison highlighted word</span><input className={FIELD} value={draftContent.comparison_accent} onChange={(e) => setContent('comparison_accent', e.target.value)} /></label>
                   <label><span className={LABEL}>Comparison subtitle</span><input className={FIELD} value={draftContent.comparison_lead} onChange={(e) => setContent('comparison_lead', e.target.value)} /></label>
 
                   <label><span className={LABEL}>Payments title</span><input className={FIELD} value={draftContent.payments_title} onChange={(e) => setContent('payments_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Payments gradient word</span><input className={FIELD} value={draftContent.payments_accent} onChange={(e) => setContent('payments_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Payments highlighted word</span><input className={FIELD} value={draftContent.payments_accent} onChange={(e) => setContent('payments_accent', e.target.value)} /></label>
                   <label><span className={LABEL}>Payments subtitle</span><input className={FIELD} value={draftContent.payments_lead} onChange={(e) => setContent('payments_lead', e.target.value)} /></label>
                 </div>
               </Accordion>
@@ -1344,7 +1406,7 @@ export default function Admin({ products, settings, orders }) {
                 onToggle={() => toggleAcc('why_comp')}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label><span className={LABEL}>Why section eyebrow</span><input className={FIELD} value={draftContent.why_eyebrow} onChange={(e) => setContent('why_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Why section small label</span><input className={FIELD} value={draftContent.why_eyebrow} onChange={(e) => setContent('why_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>Why section title prefix</span><input className={FIELD} value={draftContent.why_title} onChange={(e) => setContent('why_title', e.target.value)} /></label>
                 </div>
 
@@ -1398,7 +1460,7 @@ export default function Admin({ products, settings, orders }) {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="grid flex-1 gap-3 sm:grid-cols-3">
                     <label><span className={LABEL}>Section title</span><input className={FIELD} value={draftContent.reviews_title} onChange={(e) => setContent('reviews_title', e.target.value)} /></label>
-                    <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.reviews_accent} onChange={(e) => setContent('reviews_accent', e.target.value)} /></label>
+                    <label><span className={LABEL}>Highlighted word</span><input className={FIELD} value={draftContent.reviews_accent} onChange={(e) => setContent('reviews_accent', e.target.value)} /></label>
                     <label><span className={LABEL}>Subtitle</span><input className={FIELD} value={draftContent.reviews_lead} onChange={(e) => setContent('reviews_lead', e.target.value)} /></label>
                   </div>
                   <button
@@ -1448,7 +1510,7 @@ export default function Admin({ products, settings, orders }) {
               >
                 <div className="grid gap-4 sm:grid-cols-3">
                   <label><span className={LABEL}>How section title</span><input className={FIELD} value={draftContent.how_title} onChange={(e) => setContent('how_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.how_accent} onChange={(e) => setContent('how_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Highlighted word</span><input className={FIELD} value={draftContent.how_accent} onChange={(e) => setContent('how_accent', e.target.value)} /></label>
                   <label><span className={LABEL}>Walkthrough link label</span><input className={FIELD} value={draftContent.steps_link} onChange={(e) => setContent('steps_link', e.target.value)} /></label>
                 </div>
 
@@ -1502,7 +1564,7 @@ export default function Admin({ products, settings, orders }) {
                 onToggle={() => toggleAcc('banners')}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label><span className={LABEL}>Business banner eyebrow</span><input className={FIELD} value={draftContent.business_eyebrow} onChange={(e) => setContent('business_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>Business banner small label</span><input className={FIELD} value={draftContent.business_eyebrow} onChange={(e) => setContent('business_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>Business banner heading</span><input className={FIELD} value={draftContent.business_title} onChange={(e) => setContent('business_title', e.target.value)} /></label>
                   <label><span className={LABEL}>Business button</span><input className={FIELD} value={draftContent.business_cta} onChange={(e) => setContent('business_cta', e.target.value)} /></label>
                   <label className="sm:col-span-2"><span className={LABEL}>Business banner text</span><textarea className={`${FIELD} min-h-20 resize-y`} value={draftContent.business_body} onChange={(e) => setContent('business_body', e.target.value)} /></label>
@@ -1510,7 +1572,7 @@ export default function Admin({ products, settings, orders }) {
                   <label><span className={LABEL}>Missing software button</span><input className={FIELD} value={draftContent.missing_cta} onChange={(e) => setContent('missing_cta', e.target.value)} /></label>
                   <label className="sm:col-span-2"><span className={LABEL}>Missing software body</span><textarea className={`${FIELD} min-h-16 resize-y`} value={draftContent.missing_body} onChange={(e) => setContent('missing_body', e.target.value)} /></label>
                   <label><span className={LABEL}>Bottom CTA title</span><input className={FIELD} value={draftContent.final_title} onChange={(e) => setContent('final_title', e.target.value)} /></label>
-                  <label><span className={LABEL}>Bottom CTA gradient word</span><input className={FIELD} value={draftContent.final_accent} onChange={(e) => setContent('final_accent', e.target.value)} /></label>
+                  <label><span className={LABEL}>Bottom CTA highlighted word</span><input className={FIELD} value={draftContent.final_accent} onChange={(e) => setContent('final_accent', e.target.value)} /></label>
                   <label className="sm:col-span-2"><span className={LABEL}>Bottom CTA subtitle</span><input className={FIELD} value={draftContent.final_body} onChange={(e) => setContent('final_body', e.target.value)} /></label>
                 </div>
               </Accordion>
@@ -1524,7 +1586,7 @@ export default function Admin({ products, settings, orders }) {
                 onToggle={() => toggleAcc('about_team')}
               >
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <label><span className={LABEL}>About eyebrow</span><input className={FIELD} value={draftContent.about_eyebrow} onChange={(e) => setContent('about_eyebrow', e.target.value)} /></label>
+                  <label><span className={LABEL}>About page small label</span><input className={FIELD} value={draftContent.about_eyebrow} onChange={(e) => setContent('about_eyebrow', e.target.value)} /></label>
                   <label><span className={LABEL}>About intro (after tagline)</span><textarea className={`${FIELD} min-h-16 resize-y`} value={draftContent.about_lead_extra} onChange={(e) => setContent('about_lead_extra', e.target.value)} /></label>
                 </div>
 
@@ -1581,9 +1643,9 @@ export default function Admin({ products, settings, orders }) {
                   </div>
 
                   <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <label><span className={LABEL}>Section eyebrow</span><input className={FIELD} value={draftContent.team_eyebrow} onChange={(e) => setContent('team_eyebrow', e.target.value)} /></label>
+                    <label><span className={LABEL}>Section small label</span><input className={FIELD} value={draftContent.team_eyebrow} onChange={(e) => setContent('team_eyebrow', e.target.value)} /></label>
                     <label><span className={LABEL}>Section title</span><input className={FIELD} value={draftContent.team_title} onChange={(e) => setContent('team_title', e.target.value)} /></label>
-                    <label><span className={LABEL}>Gradient word</span><input className={FIELD} value={draftContent.team_accent} onChange={(e) => setContent('team_accent', e.target.value)} /></label>
+                    <label><span className={LABEL}>Highlighted word</span><input className={FIELD} value={draftContent.team_accent} onChange={(e) => setContent('team_accent', e.target.value)} /></label>
                     <label><span className={LABEL}>Section subtitle</span><input className={FIELD} value={draftContent.team_lead} onChange={(e) => setContent('team_lead', e.target.value)} /></label>
                   </div>
 
@@ -1736,7 +1798,7 @@ export default function Admin({ products, settings, orders }) {
                     </span>
                     <div>
                       <h3 className="font-display text-sm font-extrabold uppercase tracking-wider text-white">Order Email Alerts (Resend)</h3>
-                      <p className="text-xs text-slate-400">Sent via Supabase Edge Function (<code className="text-slate-300">order-alert</code>) using Resend (<code className="text-slate-300">orders@octalsolution.com</code>). Change the recipient email anytime and save.</p>
+                      <p className="text-xs text-slate-400">New order notifications are sent automatically to the email below from <code className="text-slate-300">orders@octalsolution.com</code>.</p>
                     </div>
                   </div>
                   <button
