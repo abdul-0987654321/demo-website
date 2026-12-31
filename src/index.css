@@ -45,7 +45,8 @@ button:disabled, [aria-disabled="true"] {
 ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
 /* ---------- layout helpers ---------- */
-.shell { width: 100%; max-width: 1400px; margin-inline: auto; padding-inline: 24px; }
+.shell { width: 100%; max-width: 1400px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 640px) { .shell { padding-inline: 24px; } }
 @media (min-width: 768px) { .shell { padding-inline: 32px; } }
 @media (min-width: 1024px) { .shell { padding-inline: 48px; } }
 
@@ -114,6 +115,8 @@ button:disabled, [aria-disabled="true"] {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   overflow: hidden;
+  overflow-wrap: break-word;
+  word-break: break-word;
   transition: border-color .3s ease, transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s ease;
 }
 .glass::before {
@@ -189,8 +192,12 @@ button:disabled, [aria-disabled="true"] {
 }
 
 /* ---------- reveal on scroll ---------- */
-.reveal { opacity: 0; transform: translateY(24px); }
-.reveal.in { animation: revealUp .65s cubic-bezier(.22,1,.36,1) forwards; }
+.reveal { opacity: 0; transform: translateY(20px); }
+.reveal.in { animation: revealUp .55s cubic-bezier(.22,1,.36,1) forwards; }
+@media (max-width: 767px) {
+  .reveal { opacity: 0; transform: translateY(6px); }
+  .reveal.in { animation-duration: .24s; }
+}
 @keyframes revealUp { to { opacity: 1; transform: none; } }
 
 /* ---------- marquee ---------- */

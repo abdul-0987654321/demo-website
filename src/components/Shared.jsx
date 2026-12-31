@@ -149,7 +149,7 @@ export function Footer({ settings, products }) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="shell flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="shell flex flex-col gap-2 py-5 pb-24 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
           <p>© {new Date().getFullYear()} {settings.store_name}{settings.store_suffix ? ` ${settings.store_suffix}` : ''}. All rights reserved.</p>
           <div className="flex flex-wrap gap-4">
             <button onClick={() => go('/faq')} className="inline-flex min-h-[44px] min-w-[44px] items-center transition hover:text-accent-soft lg:min-h-0">Refund policy</button>

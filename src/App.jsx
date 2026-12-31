@@ -3,7 +3,7 @@ import { Loader2, AlertTriangle, ArrowUp } from 'lucide-react';
 import Navbar from './components/Navbar';
 import SearchOverlay from './components/Search';
 import { Footer, WhatsAppIcon } from './components/Shared';
-import { useData, useRoute } from './lib/hooks';
+import { asset, useData, useRoute } from './lib/hooks';
 
 const Home = lazy(() => import('./pages/Home'));
 const Products = lazy(() => import('./pages/Products'));
@@ -35,7 +35,7 @@ function useScrolledPast(threshold = 400) {
   return show;
 }
 
-function FloatingWhatsApp({ settings }) {
+function FloatingWhatsApp({ settings, hideMobile = false }) {
   const show = useScrolledPast(400);
   return (
     <a
@@ -43,7 +43,7 @@ function FloatingWhatsApp({ settings }) {
       target="_blank"
       rel="noreferrer"
       aria-label="Order on WhatsApp"
-      className={`fixed bottom-5 right-4 z-40 inline-flex min-h-[46px] items-center gap-2.5 rounded-full bg-emerald-500 py-3 pl-4 pr-5 font-bold text-[#052e22] shadow-2xl shadow-emerald-500/30 transition-all duration-300 hover:bg-emerald-400 active:scale-95 sm:bottom-7 sm:right-7 ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
+      className={`fixed bottom-5 right-4 z-40 items-center gap-2.5 rounded-full bg-emerald-500 py-3 pl-4 pr-5 font-bold text-[#052e22] shadow-2xl shadow-emerald-500/30 transition-all duration-300 hover:bg-emerald-400 active:scale-95 sm:bottom-7 sm:right-7 ${hideMobile ? 'hidden lg:inline-flex' : 'inline-flex min-h-[46px]'} ${show ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'}`}
     >
       <WhatsAppIcon size={20} />
       <span className="hidden text-sm sm:inline">Order on WhatsApp</span>
@@ -52,10 +52,10 @@ function FloatingWhatsApp({ settings }) {
   );
 }
 
-function BackToTop({ hasWhatsApp }) {
+function BackToTop({ hasWhatsApp, isMobileProduct = false }) {
   const show = useScrolledPast(400);
   const pos = hasWhatsApp
-    ? 'bottom-[78px] right-4 sm:bottom-[88px] sm:right-7'
+    ? (isMobileProduct ? 'bottom-20 right-4 lg:bottom-[88px] lg:right-7' : 'bottom-[78px] right-4 sm:bottom-[88px] sm:right-7')
     : 'bottom-5 right-4 sm:bottom-7 sm:right-7';
 
   return (
@@ -85,9 +85,50 @@ export default function App() {
 
   useEffect(() => {
     if (settings?.store_name) {
-      document.title = `${settings.store_name}${settings.store_suffix ? ` ${settings.store_suffix}` : ''} — Authentic Software. Unbeatable Prices.`;
+      document.title = settings.store_name;
     }
-  }, [settings?.store_name, settings?.store_suffix]);
+  }, [settings?.store_name]);
+
+  useEffect(() => {
+    const logoUrl = settings?.logo_url;
+    if (!logoUrl || logoUrl === 'brand/mark.svg') return undefined;
+    let cancelled = false;
+    const setFaviconHref = (href) => {
+      document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((el) => {
+        el.href = href;
+      });
+    };
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const size = 64;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, size, size);
+        g.addColorStop(0, '#8B5CF6');
+        g.addColorStop(1, '#5B21B6');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, size, size, 16);
+        ctx.fill();
+        const pad = 10;
+        const ratio = Math.min((size - pad * 2) / (img.width || size), (size - pad * 2) / (img.height || size));
+        const w = (img.width || size) * ratio;
+        const h = (img.height || size) * ratio;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        setFaviconHref(canvas.toDataURL('image/png'));
+      } catch {
+        setFaviconHref(asset(logoUrl));
+      }
+    };
+    img.onerror = () => { /* keep default favicon */ };
+    img.src = asset(logoUrl);
+    return () => { cancelled = true; };
+  }, [settings?.logo_url]);
 
   /* in-page anchors */
   useEffect(() => {
@@ -131,6 +172,7 @@ export default function App() {
   else page = <Home products={products} settings={settings} />;
 
   const isAdmin = a === 'admin';
+  const isProductPage = a === 'product' && Boolean(b);
 
   return (
     <div className="relative min-h-screen overflow-x-clip">
@@ -147,8 +189,8 @@ export default function App() {
       </div>
 
       {!isAdmin && <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} products={products} settings={settings} />}
-      {!isAdmin && <FloatingWhatsApp settings={settings} />}
-      <BackToTop hasWhatsApp={!isAdmin} />
+      {!isAdmin && <FloatingWhatsApp settings={settings} hideMobile={isProductPage} />}
+      <BackToTop hasWhatsApp={!isAdmin} isMobileProduct={isProductPage} />
     </div>
   );
 }

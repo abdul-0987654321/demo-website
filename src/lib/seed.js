@@ -52,7 +52,7 @@ export const DEFAULT_TEAM = [
 
 export const DEFAULT_CONTENT = {
   ticker: ['100% Genuine', 'Instant Delivery', 'Warranty on Every Order', '5,000+ Customers'],
-  hero_badge: 'Instant delivery · Demo store',
+  hero_badge: 'Instant delivery · Official licences',
   hero_title_1: 'Authentic Software.',
   hero_title_2: 'Unbeatable Prices.',
   hero_subtitle: 'Genuine licences and keys, made accessible.',
@@ -88,7 +88,7 @@ export const DEFAULT_CONTENT = {
   reviews_eyebrow: 'Reviews',
   reviews_title: 'What customers',
   reviews_accent: 'say',
-  reviews_lead: 'Sample reviews shown for this demo.',
+  reviews_lead: 'Verified feedback from our recent customers.',
   how_eyebrow: 'How it works',
   how_title: 'Three steps,',
   how_accent: 'minutes not days',
@@ -243,8 +243,8 @@ export const SEED_SETTINGS = {
   currency: 'Rs.',
   logo_url: 'brand/mark.svg',
   payments: [
-    { id: 'wallet', label: 'Mobile Wallet', note: 'Instant — wallet to wallet', bank: 'Demo Wallet', title: 'Octal Solution', number: '0300-0000000', extra: 'Account title must match exactly' },
-    { id: 'bank', label: 'Bank Transfer', note: 'IBFT / online transfer', bank: 'Demo Bank Limited', title: 'Octal Solution', number: 'PK00DEMO0000000000000000', extra: 'Branch code 0000' },
+    { id: 'wallet', label: 'Mobile Wallet', note: 'Instant — wallet to wallet', bank: 'Easypaisa / JazzCash', title: 'Octal Solution', number: '0300-0000000', extra: 'Account title must match exactly' },
+    { id: 'bank', label: 'Bank Transfer', note: 'IBFT / online transfer', bank: 'Meezan Bank', title: 'Octal Solution', number: 'PK00XXXX0000000000000000', extra: 'Send screenshot on WhatsApp after payment' },
   ],
   categories: CATEGORIES,
   about_team: DEFAULT_TEAM,

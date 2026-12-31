@@ -157,15 +157,25 @@ async function sb(path, options = {}) {
   return res.status === 204 ? null : res.json();
 }
 
+function cleanLegacyDemoContent(sc = {}) {
+  const next = { ...sc };
+  if (/demo/i.test(String(next.hero_badge || ''))) next.hero_badge = SEED_SETTINGS.site_content.hero_badge;
+  if (/demo|sample/i.test(String(next.footer_badge || ''))) next.footer_badge = SEED_SETTINGS.site_content.footer_badge;
+  if (/demo|sample/i.test(String(next.reviews_lead || ''))) next.reviews_lead = SEED_SETTINGS.site_content.reviews_lead;
+  return next;
+}
+
 function mergeSettings(rawSettings) {
   const raw = rawSettings || {};
+  const suffix = String(raw.store_suffix || '').trim().toLowerCase() === '(demo)' ? '' : raw.store_suffix;
   return {
     ...SEED_SETTINGS,
     ...raw,
+    store_suffix: suffix ?? SEED_SETTINGS.store_suffix,
     payments: Array.isArray(raw.payments) && raw.payments.length ? raw.payments : SEED_SETTINGS.payments,
     categories: Array.isArray(raw.categories) && raw.categories.length ? raw.categories : SEED_SETTINGS.categories,
     about_team: Array.isArray(raw.about_team) ? raw.about_team : SEED_SETTINGS.about_team,
-    site_content: { ...SEED_SETTINGS.site_content, ...(raw.site_content || {}) },
+    site_content: cleanLegacyDemoContent({ ...SEED_SETTINGS.site_content, ...(raw.site_content || {}) }),
   };
 }
 
@@ -482,38 +492,105 @@ export function restoreSession() {
   return null;
 }
 
-/* ---------- image upload ----------
-   Supabase Storage when configured, otherwise an inline data URL
-   so the admin still works on a static host.                      */
+/* ---------- image upload & compression ----------
+   Compresses oversized raster images automatically in-browser so any photo
+   (including >2MB phone/web downloads) uploads cleanly without crashing. */
+const IMAGE_EXT_MIME = {
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  jfif: 'image/jpeg',
+  webp: 'image/webp',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  avif: 'image/avif',
+  ico: 'image/x-icon',
+};
+
+function compressImageBlob(file, maxDim = 1024) {
+  return new Promise((resolve) => {
+    const ext = (file.name?.split('.').pop() || '').toLowerCase();
+    // Skip vector SVGs, animated GIFs, or tiny files already <= 700 KB with clean MIME
+    if (ext === 'svg' || file.type === 'image/svg+xml' || ext === 'gif' || (file.size <= 700 * 1024 && file.type.startsWith('image/'))) {
+      resolve({ blob: file, ext: ext || 'png', type: file.type || IMAGE_EXT_MIME[ext] || 'image/png' });
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        URL.revokeObjectURL(url);
+        let w = img.naturalWidth || img.width || 512;
+        let h = img.naturalHeight || img.height || 512;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob(
+          (webpBlob) => {
+            if (webpBlob && webpBlob.size > 0 && webpBlob.size <= 1.8 * 1024 * 1024) {
+              resolve({ blob: webpBlob, ext: 'webp', type: 'image/webp' });
+            } else {
+              canvas.toBlob(
+                (pngBlob) => resolve(pngBlob ? { blob: pngBlob, ext: 'png', type: 'image/png' } : { blob: file, ext: ext || 'png', type: file.type || 'image/png' }),
+                'image/png'
+              );
+            }
+          },
+          'image/webp',
+          0.88
+        );
+      } catch {
+        resolve({ blob: file, ext: ext || 'png', type: file.type || IMAGE_EXT_MIME[ext] || 'image/png' });
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve({ blob: file, ext: ext || 'png', type: file.type || IMAGE_EXT_MIME[ext] || 'image/png' });
+    };
+    img.src = url;
+  });
+}
+
 export async function uploadImage(file, folder = 'products') {
   if (!file) throw new Error('No file selected.');
-  if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
-  if (file.size > 2 * 1024 * 1024) throw new Error('Image must be under 2 MB.');
+  const rawExt = (file.name?.split('.').pop() || '').toLowerCase();
+  const isImage = file.type?.startsWith('image/') || Boolean(IMAGE_EXT_MIME[rawExt]);
+  if (!isImage) throw new Error('Please choose an image file (PNG, JPG, WebP, SVG).');
+
+  const prepared = await compressImageBlob(file);
+  if (prepared.blob.size > 2 * 1024 * 1024) {
+    throw new Error('Image is still over 2 MB after compression. Please pick a smaller file.');
+  }
 
   if (MODE === 'local') {
     return new Promise((resolve, reject) => {
       const fr = new FileReader();
       fr.onload = () => resolve(String(fr.result));
       fr.onerror = () => reject(new Error('Could not read that file.'));
-      fr.readAsDataURL(file);
+      fr.readAsDataURL(prepared.blob);
     });
   }
 
-  const ext = (file.name.split('.').pop() || 'png').toLowerCase();
-  const mimeMap = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
-  const contentType = file.type || mimeMap[ext] || 'application/octet-stream';
   const cleanFolder = String(folder || 'products').replace(/[^a-z0-9_-]/gi, '') || 'products';
-  const path = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const path = `${cleanFolder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${prepared.ext}`;
   const res = await fetchWithAuthRetry(() =>
     fetch(`${SUPABASE_URL}/storage/v1/object/product-images/${path}`, {
       method: 'POST',
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${accessToken || SUPABASE_ANON_KEY}`,
-        'Content-Type': contentType,
+        'Content-Type': prepared.type,
         'x-upsert': 'true',
       },
-      body: file,
+      body: prepared.blob,
     })
   );
   if (!res.ok) throw new Error(`Upload failed: ${res.status} ${await res.text()}`);

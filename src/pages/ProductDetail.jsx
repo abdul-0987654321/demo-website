@@ -46,19 +46,19 @@ export default function ProductDetail({ id, products, settings }) {
 
   return (
     <>
-      <section className="pt-[128px] pb-16 md:pt-[160px] md:pb-24">
+      <section className="pt-[108px] pb-14 md:pt-[152px] md:pb-24">
         <div className="shell">
-          <nav className="flex flex-wrap items-center gap-1.5 text-sm text-slate-500">
-            <button onClick={() => go('/products')} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0"><ArrowLeft size={14} /> Products</button>
+          <nav className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-slate-500 sm:text-sm">
+            <button onClick={() => go('/products')} className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0"><ArrowLeft size={14} /> Products</button>
             <span>/</span>
-            {cat && <><button onClick={() => go(`/products/${cat.id}`)} className="inline-flex min-h-[44px] items-center rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0">{cat.label}</button><span>/</span></>}
-            <span className="text-slate-400">{p.name}</span>
+            {cat && <><button onClick={() => go(`/products/${cat.id}`)} className="inline-flex min-h-[36px] items-center rounded-lg px-1 transition hover:text-white hover:underline md:min-h-0">{cat.label}</button><span>/</span></>}
+            <span className="truncate text-slate-400">{p.name}</span>
           </nav>
 
-          <div className="mt-7 grid gap-8 lg:grid-cols-[1fr_.85fr] lg:items-start">
-            <div className={`sheet-up glass relative p-7 md:p-10 ${outOfStock ? 'opacity-85' : ''}`}>
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <ProductImage src={p.image_url} name={p.name} size={88} rounded="20%" />
+          <div className="mt-5 grid gap-6 lg:mt-7 lg:grid-cols-[1fr_.85fr] lg:items-start lg:gap-8">
+            <div className={`sheet-up glass relative min-w-0 p-5 sm:p-7 md:p-10 ${outOfStock ? 'opacity-85' : ''}`}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <ProductImage src={p.image_url} name={p.name} size={76} rounded="20%" />
                 {outOfStock ? (
                   <span className="rounded-full bg-rose-500/20 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-300 ring-1 ring-rose-500/45">
                     Out of stock
@@ -69,9 +69,23 @@ export default function ProductDetail({ id, products, settings }) {
                   </span>
                 ) : null}
               </div>
-              <p className="mt-6 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">{cat?.label}</p>
-              <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">{p.name}</h1>
-              <p className="mt-3 text-base leading-relaxed text-slate-400">{p.tagline}</p>
+              <p className="mt-5 text-[11px] font-semibold uppercase tracking-[.16em] text-slate-500">{cat?.label}</p>
+              <h1 className="mt-1.5 break-words font-display text-2xl font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-4xl lg:text-[2.75rem]">{p.name}</h1>
+              <p className="mt-2.5 text-sm leading-relaxed text-slate-400 sm:text-base">{p.tagline}</p>
+
+              {/* Mobile / Tablet inline quick price header (mirrors desktop aside at the top!) */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-y border-white/10 py-3.5 lg:hidden">
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <span className="font-display text-2xl font-extrabold text-white sm:text-3xl">{settings.currency} {Number(activePrice).toLocaleString('en-US')}</span>
+                  <span className="text-xs text-slate-400">{activeUnit}</span>
+                </div>
+                {off > 0 && (
+                  <div className="flex items-center gap-2 text-xs">
+                    <s className="text-slate-500">{settings.currency} {Number(activeCompare).toLocaleString('en-US')}</s>
+                    <span className="rounded bg-success/15 px-2 py-0.5 font-bold text-success">Save {off}%</span>
+                  </div>
+                )}
+              </div>
 
               {/* Multi-plan selector bar (when product has variants/plans) */}
               {plans.length > 0 && (
@@ -210,6 +224,41 @@ export default function ProductDetail({ id, products, settings }) {
       )}
 
       <FinalCta settings={settings} />
+
+      {/* Mobile / Tablet sticky bottom bar (clean & iOS safe-area aware) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/12 bg-[#070B14]/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-[11px] font-semibold text-slate-400">
+              {p.name}{activePlan ? ` · ${activePlan.name}` : ''}
+            </p>
+            <p className="flex items-baseline gap-1.5 font-display text-lg font-extrabold text-white">
+              <span>{settings.currency} {Number(activePrice).toLocaleString('en-US')}</span>
+              <span className="text-xs font-normal text-slate-400">{activeUnit}</span>
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(`Hi, I'd like to ask about ${p.name}${activePlan ? ` (${activePlan.name})` : ''}.`)}`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Ask on WhatsApp"
+              className="grid h-11 w-11 place-items-center rounded-xl bg-emerald-500/18 text-emerald-300 ring-1 ring-emerald-400/35 transition hover:bg-emerald-500/28"
+            >
+              <WhatsAppIcon size={18} />
+            </a>
+            {outOfStock ? (
+              <button type="button" disabled className="min-h-[44px] cursor-not-allowed rounded-xl bg-slate-700/60 px-4 py-2.5 text-sm font-bold text-slate-300 ring-1 ring-white/10">
+                Out of stock
+              </button>
+            ) : (
+              <button onClick={() => go(checkoutUrl)} className="accent-glow shimmer min-h-[44px] rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.97]">
+                Order now
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
     </>
   );
 }

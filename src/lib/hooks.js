@@ -93,16 +93,17 @@ export function useReveal(deps = []) {
       items.forEach((el) => el.classList.add('in'));
       return undefined;
     }
+    const mobile = window.innerWidth < 768;
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => {
         if (!e.isIntersecting) return;
-        e.target.style.animationDelay = `${Math.min(Number(e.target.dataset.reveal) || 0, 8) * 70}ms`;
+        e.target.style.animationDelay = mobile ? '0ms' : `${Math.min(Number(e.target.dataset.reveal) || 0, 8) * 60}ms`;
         e.target.classList.add('in');
         io.unobserve(e.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 });
+    }, { rootMargin: mobile ? '0px 0px 120px 0px' : '0px 0px -6% 0px', threshold: 0.01 });
     items.forEach((el) => io.observe(el));
-    const safety = setTimeout(() => items.forEach((el) => el.classList.add('in')), 2500);
+    const safety = setTimeout(() => items.forEach((el) => el.classList.add('in')), mobile ? 650 : 2000);
     return () => { io.disconnect(); clearTimeout(safety); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

@@ -186,7 +186,7 @@ export default function Checkout({ productId, search = '', products, settings })
               {busy && <Loader2 size={17} className="animate-spin" />}
               {outOfStock ? 'Out of stock' : busy ? 'Placing order…' : isQuote ? 'Request quote' : 'Place order & get payment details'}
             </button>
-            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><Lock size={12} /> Demo checkout — nothing is charged.</p>
+            <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500"><Lock size={12} /> Pay locally after placing your order.</p>
           </form>
 
           <aside className="sheet-up glass relative p-6 lg:sticky lg:top-[120px]" style={{ animationDelay: '90ms' }}>
