@@ -52,6 +52,7 @@ const uniqueSlug = (s, existing = []) => {
 };
 
 const blank = () => ({
+  _draftKey: `new-${Date.now()}`,
   id: '', name: '', category: 'creative', tagline: '', description: '',
   price: 1000, compare_at: 2000, unit: '/month', licence_term: '', delivery: 'Licence key',
   badge: '', featured: false, best_seller: false, image_url: '',
@@ -253,11 +254,11 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape' && !busy) onCancel();
+      if (e.key === 'Escape' && !busy && !imgBusy) onCancel();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [busy, onCancel]);
+  }, [busy, imgBusy, onCancel]);
 
   const set = (k, v) => {
     setError('');
@@ -300,7 +301,8 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    e?.preventDefault?.();
+    if (busy || imgBusy) return;
     if (step < 3) {
       handleNext();
       return;
@@ -337,6 +339,7 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
         }));
       await onSave({
         ...p,
+        _draftKey: undefined,
         name: p.name.trim(),
         id: p.id || uniqueSlug(p.name, existingIds),
         features: parsedFeatures,
@@ -365,17 +368,12 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
       aria-labelledby="product-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
     >
-      <div
-        onClick={() => { if (!busy && !imgBusy) onCancel(); }}
-        className="fade-in absolute inset-0 bg-[#070B14]/82 backdrop-blur-sm"
-      />
+      {/* Dimmed backdrop intentionally does not discard an open product draft */}
+      <div className="fade-in absolute inset-0 bg-[#070B14]/82 backdrop-blur-sm" />
 
       <form
         noValidate
-        onSubmit={handleSubmit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' && e.target.tagName === 'INPUT' && step === 3) e.preventDefault();
-        }}
+        onSubmit={(e) => e.preventDefault()}
         onClick={(e) => e.stopPropagation()}
         className="sheet-up glass relative flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden border border-white/15 bg-[#0B1220]/98 shadow-2xl"
       >
@@ -818,7 +816,8 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
             </button>
           ) : (
             <button
-              type="submit"
+              type="button"
+              onClick={handleSubmit}
               disabled={busy || imgBusy}
               className="accent-glow inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-gradient-to-r from-accent-soft to-accent-deep px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110 active:scale-[.98] disabled:opacity-70"
             >
@@ -827,6 +826,62 @@ function ProductFormModal({ value, categories, existingIds, onAddCategory, onSav
           )}
         </div>
       </form>
+    </div>
+  );
+}
+
+/* ---------------- stylish dark-glass confirmation modal ---------------- */
+function ConfirmModal({ title, message, confirmLabel = 'Delete', tone = 'danger', busy = false, onCancel, onConfirm }) {
+  useBodyLock(true);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && !busy) onCancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [busy, onCancel]);
+
+  const isDanger = tone === 'danger';
+
+  return (
+    <div role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+      <div onClick={() => { if (!busy) onCancel(); }} className="fade-in absolute inset-0 bg-[#070B14]/82 backdrop-blur-sm" />
+      <div className="sheet-up glass relative w-full max-w-md border border-white/15 bg-[#0B1220]/98 p-6 shadow-2xl">
+        <div className="flex items-start gap-4">
+          <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 ${isDanger ? 'bg-rose-500/15 text-rose-300 ring-rose-500/35' : 'bg-accent/18 text-accent-soft ring-accent-soft/35'}`}>
+            {isDanger ? <Trash2 size={18} /> : <AlertTriangle size={18} />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 id="confirm-modal-title" className="font-display text-lg font-extrabold text-white">{title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-slate-400">{message}</p>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onCancel}
+            className="min-h-[44px] rounded-xl bg-white/8 px-4 py-2.5 text-sm font-semibold text-slate-200 ring-1 ring-white/12 transition hover:bg-white/14 disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={onConfirm}
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold text-white transition active:scale-[.98] disabled:opacity-60 ${
+              isDanger
+                ? 'bg-gradient-to-r from-rose-500 to-rose-600 shadow-lg shadow-rose-500/25 hover:brightness-110'
+                : 'accent-glow bg-gradient-to-r from-accent-soft to-accent-deep hover:brightness-110'
+            }`}
+          >
+            {busy && <Loader2 size={15} className="animate-spin" />}
+            {confirmLabel}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -888,6 +943,7 @@ export default function Admin({ products, settings, orders }) {
   const [prodQuery, setProdQuery] = useState('');
   const [orderFilter, setOrderFilter] = useState('All');
   const [guideOpen, setGuideOpen] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
 
   useEffect(() => {
     const token = restoreSession();
@@ -1178,7 +1234,14 @@ export default function Admin({ products, settings, orders }) {
                         <button onClick={() => setEditing(p)} aria-label={`Edit ${p.name}`} className="grid h-11 w-11 place-items-center rounded-lg bg-white/6 text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"><Pencil size={15} /></button>
                         <button
                           disabled={busy}
-                          onClick={() => { if (window.confirm(`Delete “${p.name}”?`)) run(() => deleteProduct(p.id), 'Product deleted.'); }}
+                          onClick={() => setConfirmDialog({
+                            title: 'Delete product?',
+                            message: `This will permanently remove “${p.name}” from your catalog.`,
+                            confirmLabel: 'Yes, delete',
+                            tone: 'danger',
+                            action: () => deleteProduct(p.id),
+                            doneMsg: `“${p.name}” deleted.`,
+                          })}
                           aria-label={`Delete ${p.name}`}
                           className="grid h-11 w-11 place-items-center rounded-lg bg-rose-500/12 text-rose-300 ring-1 ring-rose-400/25 transition hover:bg-rose-500/25"
                         ><Trash2 size={15} /></button>
@@ -1765,7 +1828,14 @@ export default function Admin({ products, settings, orders }) {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => setDraft((d) => ({ ...d, site_content: DEFAULT_CONTENT }))}
+                  onClick={() => setConfirmDialog({
+                    title: 'Reset text to defaults?',
+                    message: 'This restores all headings, reviews, and FAQs back to the default store text. Click Save site content afterward to publish.',
+                    confirmLabel: 'Reset text',
+                    tone: 'accent',
+                    action: async () => { setDraft((d) => ({ ...d, site_content: DEFAULT_CONTENT })); },
+                    doneMsg: 'Default text restored in draft — click Save site content to publish.',
+                  })}
                   className="min-h-[44px] rounded-xl bg-white/8 px-4 py-3 text-xs font-semibold text-slate-300 ring-1 ring-white/12 transition hover:bg-white/14 hover:text-white"
                 >
                   Reset text to defaults
@@ -1922,7 +1992,29 @@ export default function Admin({ products, settings, orders }) {
           existingIds={products.map((x) => x.id)}
           onAddCategory={addCategory}
           onCancel={() => setEditing(null)}
-          onSave={async (p) => { await upsertProduct(p); setEditing(null); note('Product saved.'); }}
+          onSave={async (p) => {
+            const clean = { ...p };
+            delete clean._draftKey;
+            await upsertProduct(clean);
+            setEditing(null);
+            note('Product saved.');
+          }}
+        />
+      )}
+
+      {confirmDialog && (
+        <ConfirmModal
+          title={confirmDialog.title}
+          message={confirmDialog.message}
+          confirmLabel={confirmDialog.confirmLabel}
+          tone={confirmDialog.tone}
+          busy={busy}
+          onCancel={() => setConfirmDialog(null)}
+          onConfirm={async () => {
+            const { action, doneMsg } = confirmDialog;
+            await run(action, doneMsg);
+            setConfirmDialog(null);
+          }}
         />
       )}
     </div>

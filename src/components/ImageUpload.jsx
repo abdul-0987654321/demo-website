@@ -44,7 +44,14 @@ export default function ImageUpload({ value, onChange, onBusyChange, label = 'Im
         </div>
 
         <div className="min-w-0 flex-1">
-          <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => pick(e.target.files?.[0])}
+          />
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
